@@ -1,0 +1,6 @@
+salary_band_key,salary_band_label,min_salary,max_salary,band_sort_order
+1,Band 1: < $60k,0,59999,1
+2,Band 2: $60k - $84.9k,60000,84999,2
+3,Band 3: $85k - $109.9k,85000,109999,3
+4,Band 4: $110k - $134.9k,110000,134999,4
+5,Band 5: >= $135k,135000,,5

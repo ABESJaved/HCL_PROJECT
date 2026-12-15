@@ -1,0 +1,531 @@
+{
+  "overall_kpis": {
+    "active_headcount": 200,
+    "overall_avg_base_salary": 88430.0,
+    "total_base_payroll": 17686000,
+    "total_compensation": 18443500,
+    "distinct_hire_months": 35,
+    "rank_vs_dense_rank_divergent_rows": 144
+  },
+  "department_comparison": [
+    {
+      "department_name": "Academic Instruction",
+      "department_group": "Academic",
+      "headcount": 36,
+      "sql_avg_salary": 102388.89,
+      "manual_avg_salary": 102388.89,
+      "diff": 0.0,
+      "min_salary": 55000,
+      "max_salary": 165000,
+      "total_payroll": 3686000,
+      "avg_total_comp": 105763.89,
+      "dept_rank": 1,
+      "dept_dense_rank": 1
+    },
+    {
+      "department_name": "Educational Technology",
+      "department_group": "Technology",
+      "headcount": 34,
+      "sql_avg_salary": 95132.35,
+      "manual_avg_salary": 95132.35,
+      "diff": 0.0,
+      "min_salary": 60000,
+      "max_salary": 172000,
+      "total_payroll": 3234500,
+      "avg_total_comp": 98367.65,
+      "dept_rank": 2,
+      "dept_dense_rank": 2
+    },
+    {
+      "department_name": "Institutional Research",
+      "department_group": "Analytics",
+      "headcount": 32,
+      "sql_avg_salary": 88531.25,
+      "manual_avg_salary": 88531.25,
+      "diff": 0.0,
+      "min_salary": 59500,
+      "max_salary": 162000,
+      "total_payroll": 2833000,
+      "avg_total_comp": 91843.75,
+      "dept_rank": 3,
+      "dept_dense_rank": 3
+    },
+    {
+      "department_name": "Finance & Grants",
+      "department_group": "Administration",
+      "headcount": 32,
+      "sql_avg_salary": 87218.75,
+      "manual_avg_salary": 87218.75,
+      "diff": 0.0,
+      "min_salary": 54000,
+      "max_salary": 154500,
+      "total_payroll": 2791000,
+      "avg_total_comp": 91046.88,
+      "dept_rank": 4,
+      "dept_dense_rank": 4
+    },
+    {
+      "department_name": "Student Services",
+      "department_group": "Operations",
+      "headcount": 36,
+      "sql_avg_salary": 78375.0,
+      "manual_avg_salary": 78375.0,
+      "diff": 0.0,
+      "min_salary": 50500,
+      "max_salary": 137000,
+      "total_payroll": 2821500,
+      "avg_total_comp": 82777.78,
+      "dept_rank": 5,
+      "dept_dense_rank": 5
+    },
+    {
+      "department_name": "Human Resources",
+      "department_group": "Administration",
+      "headcount": 30,
+      "sql_avg_salary": 77333.33,
+      "manual_avg_salary": 77333.33,
+      "diff": 0.0,
+      "min_salary": 51000,
+      "max_salary": 117500,
+      "total_payroll": 2320000,
+      "avg_total_comp": 81966.67,
+      "dept_rank": 6,
+      "dept_dense_rank": 6
+    }
+  ],
+  "salary_tie_groups": [
+    {
+      "department_name": "Academic Instruction",
+      "base_salary": 152000,
+      "tied_employees": 2,
+      "rank_assigned": 4,
+      "dense_rank_assigned": 4
+    },
+    {
+      "department_name": "Academic Instruction",
+      "base_salary": 120000,
+      "tied_employees": 3,
+      "rank_assigned": 8,
+      "dense_rank_assigned": 7
+    },
+    {
+      "department_name": "Academic Instruction",
+      "base_salary": 115000,
+      "tied_employees": 3,
+      "rank_assigned": 11,
+      "dense_rank_assigned": 8
+    },
+    {
+      "department_name": "Academic Instruction",
+      "base_salary": 101500,
+      "tied_employees": 2,
+      "rank_assigned": 18,
+      "dense_rank_assigned": 13
+    },
+    {
+      "department_name": "Academic Instruction",
+      "base_salary": 75500,
+      "tied_employees": 2,
+      "rank_assigned": 29,
+      "dense_rank_assigned": 23
+    },
+    {
+      "department_name": "Educational Technology",
+      "base_salary": 128000,
+      "tied_employees": 2,
+      "rank_assigned": 4,
+      "dense_rank_assigned": 4
+    },
+    {
+      "department_name": "Educational Technology",
+      "base_salary": 104000,
+      "tied_employees": 2,
+      "rank_assigned": 12,
+      "dense_rank_assigned": 11
+    },
+    {
+      "department_name": "Educational Technology",
+      "base_salary": 88500,
+      "tied_employees": 2,
+      "rank_assigned": 17,
+      "dense_rank_assigned": 15
+    },
+    {
+      "department_name": "Educational Technology",
+      "base_salary": 62500,
+      "tied_employees": 2,
+      "rank_assigned": 30,
+      "dense_rank_assigned": 27
+    },
+    {
+      "department_name": "Finance & Grants",
+      "base_salary": 92000,
+      "tied_employees": 2,
+      "rank_assigned": 11,
+      "dense_rank_assigned": 11
+    },
+    {
+      "department_name": "Finance & Grants",
+      "base_salary": 81000,
+      "tied_employees": 2,
+      "rank_assigned": 16,
+      "dense_rank_assigned": 15
+    },
+    {
+      "department_name": "Finance & Grants",
+      "base_salary": 70500,
+      "tied_employees": 2,
+      "rank_assigned": 25,
+      "dense_rank_assigned": 23
+    },
+    {
+      "department_name": "Human Resources",
+      "base_salary": 91500,
+      "tied_employees": 2,
+      "rank_assigned": 7,
+      "dense_rank_assigned": 7
+    },
+    {
+      "department_name": "Human Resources",
+      "base_salary": 82000,
+      "tied_employees": 2,
+      "rank_assigned": 12,
+      "dense_rank_assigned": 11
+    },
+    {
+      "department_name": "Human Resources",
+      "base_salary": 69500,
+      "tied_employees": 2,
+      "rank_assigned": 20,
+      "dense_rank_assigned": 18
+    },
+    {
+      "department_name": "Human Resources",
+      "base_salary": 54500,
+      "tied_employees": 2,
+      "rank_assigned": 27,
+      "dense_rank_assigned": 24
+    },
+    {
+      "department_name": "Institutional Research",
+      "base_salary": 98500,
+      "tied_employees": 3,
+      "rank_assigned": 9,
+      "dense_rank_assigned": 9
+    },
+    {
+      "department_name": "Institutional Research",
+      "base_salary": 84000,
+      "tied_employees": 2,
+      "rank_assigned": 16,
+      "dense_rank_assigned": 14
+    },
+    {
+      "department_name": "Institutional Research",
+      "base_salary": 83500,
+      "tied_employees": 2,
+      "rank_assigned": 18,
+      "dense_rank_assigned": 15
+    },
+    {
+      "department_name": "Institutional Research",
+      "base_salary": 68000,
+      "tied_employees": 2,
+      "rank_assigned": 24,
+      "dense_rank_assigned": 20
+    },
+    {
+      "department_name": "Institutional Research",
+      "base_salary": 62500,
+      "tied_employees": 3,
+      "rank_assigned": 27,
+      "dense_rank_assigned": 22
+    },
+    {
+      "department_name": "Student Services",
+      "base_salary": 82000,
+      "tied_employees": 2,
+      "rank_assigned": 14,
+      "dense_rank_assigned": 14
+    },
+    {
+      "department_name": "Student Services",
+      "base_salary": 61500,
+      "tied_employees": 2,
+      "rank_assigned": 21,
+      "dense_rank_assigned": 20
+    },
+    {
+      "department_name": "Student Services",
+      "base_salary": 60000,
+      "tied_employees": 4,
+      "rank_assigned": 24,
+      "dense_rank_assigned": 22
+    },
+    {
+      "department_name": "Student Services",
+      "base_salary": 59500,
+      "tied_employees": 2,
+      "rank_assigned": 28,
+      "dense_rank_assigned": 23
+    },
+    {
+      "department_name": "Student Services",
+      "base_salary": 56000,
+      "tied_employees": 2,
+      "rank_assigned": 30,
+      "dense_rank_assigned": 24
+    },
+    {
+      "department_name": "Student Services",
+      "base_salary": 54500,
+      "tied_employees": 2,
+      "rank_assigned": 32,
+      "dense_rank_assigned": 25
+    }
+  ],
+  "salary_band_distribution": [
+    {
+      "salary_band_label": "Band 1: < $60k",
+      "band_sort_order": 1,
+      "headcount": 20,
+      "avg_salary": 55125.0
+    },
+    {
+      "salary_band_label": "Band 2: $60k - $84.9k",
+      "band_sort_order": 2,
+      "headcount": 88,
+      "avg_salary": 71903.41
+    },
+    {
+      "salary_band_label": "Band 3: $85k - $109.9k",
+      "band_sort_order": 3,
+      "headcount": 51,
+      "avg_salary": 95637.25
+    },
+    {
+      "salary_band_label": "Band 4: $110k - $134.9k",
+      "band_sort_order": 4,
+      "headcount": 29,
+      "avg_salary": 121344.83
+    },
+    {
+      "salary_band_label": "Band 5: >= $135k",
+      "band_sort_order": 5,
+      "headcount": 12,
+      "avg_salary": 154958.33
+    }
+  ],
+  "monthly_hiring_trends": [
+    {
+      "hire_month": "2024-01",
+      "monthly_hires": 4,
+      "cumulative_hires": 4,
+      "avg_hire_salary": 90500.0
+    },
+    {
+      "hire_month": "2024-02",
+      "monthly_hires": 5,
+      "cumulative_hires": 9,
+      "avg_hire_salary": 84200.0
+    },
+    {
+      "hire_month": "2024-03",
+      "monthly_hires": 8,
+      "cumulative_hires": 17,
+      "avg_hire_salary": 93125.0
+    },
+    {
+      "hire_month": "2024-04",
+      "monthly_hires": 3,
+      "cumulative_hires": 20,
+      "avg_hire_salary": 91833.33
+    },
+    {
+      "hire_month": "2024-05",
+      "monthly_hires": 11,
+      "cumulative_hires": 31,
+      "avg_hire_salary": 78772.73
+    },
+    {
+      "hire_month": "2024-06",
+      "monthly_hires": 4,
+      "cumulative_hires": 35,
+      "avg_hire_salary": 79750.0
+    },
+    {
+      "hire_month": "2024-07",
+      "monthly_hires": 8,
+      "cumulative_hires": 43,
+      "avg_hire_salary": 101750.0
+    },
+    {
+      "hire_month": "2024-08",
+      "monthly_hires": 8,
+      "cumulative_hires": 51,
+      "avg_hire_salary": 89750.0
+    },
+    {
+      "hire_month": "2024-09",
+      "monthly_hires": 7,
+      "cumulative_hires": 58,
+      "avg_hire_salary": 79714.29
+    },
+    {
+      "hire_month": "2024-10",
+      "monthly_hires": 4,
+      "cumulative_hires": 62,
+      "avg_hire_salary": 78875.0
+    },
+    {
+      "hire_month": "2024-11",
+      "monthly_hires": 5,
+      "cumulative_hires": 67,
+      "avg_hire_salary": 101600.0
+    },
+    {
+      "hire_month": "2024-12",
+      "monthly_hires": 4,
+      "cumulative_hires": 71,
+      "avg_hire_salary": 92125.0
+    },
+    {
+      "hire_month": "2025-01",
+      "monthly_hires": 3,
+      "cumulative_hires": 74,
+      "avg_hire_salary": 87666.67
+    },
+    {
+      "hire_month": "2025-02",
+      "monthly_hires": 5,
+      "cumulative_hires": 79,
+      "avg_hire_salary": 88900.0
+    },
+    {
+      "hire_month": "2025-03",
+      "monthly_hires": 3,
+      "cumulative_hires": 82,
+      "avg_hire_salary": 99333.33
+    },
+    {
+      "hire_month": "2025-04",
+      "monthly_hires": 9,
+      "cumulative_hires": 91,
+      "avg_hire_salary": 78555.56
+    },
+    {
+      "hire_month": "2025-05",
+      "monthly_hires": 5,
+      "cumulative_hires": 96,
+      "avg_hire_salary": 86200.0
+    },
+    {
+      "hire_month": "2025-06",
+      "monthly_hires": 4,
+      "cumulative_hires": 100,
+      "avg_hire_salary": 68125.0
+    },
+    {
+      "hire_month": "2025-07",
+      "monthly_hires": 8,
+      "cumulative_hires": 108,
+      "avg_hire_salary": 93750.0
+    },
+    {
+      "hire_month": "2025-08",
+      "monthly_hires": 7,
+      "cumulative_hires": 115,
+      "avg_hire_salary": 77857.14
+    },
+    {
+      "hire_month": "2025-09",
+      "monthly_hires": 2,
+      "cumulative_hires": 117,
+      "avg_hire_salary": 110750.0
+    },
+    {
+      "hire_month": "2025-10",
+      "monthly_hires": 9,
+      "cumulative_hires": 126,
+      "avg_hire_salary": 83000.0
+    },
+    {
+      "hire_month": "2025-11",
+      "monthly_hires": 5,
+      "cumulative_hires": 131,
+      "avg_hire_salary": 78500.0
+    },
+    {
+      "hire_month": "2025-12",
+      "monthly_hires": 6,
+      "cumulative_hires": 137,
+      "avg_hire_salary": 85750.0
+    },
+    {
+      "hire_month": "2026-01",
+      "monthly_hires": 5,
+      "cumulative_hires": 142,
+      "avg_hire_salary": 91800.0
+    },
+    {
+      "hire_month": "2026-02",
+      "monthly_hires": 9,
+      "cumulative_hires": 151,
+      "avg_hire_salary": 80277.78
+    },
+    {
+      "hire_month": "2026-03",
+      "monthly_hires": 5,
+      "cumulative_hires": 156,
+      "avg_hire_salary": 80200.0
+    },
+    {
+      "hire_month": "2026-04",
+      "monthly_hires": 6,
+      "cumulative_hires": 162,
+      "avg_hire_salary": 80750.0
+    },
+    {
+      "hire_month": "2026-05",
+      "monthly_hires": 7,
+      "cumulative_hires": 169,
+      "avg_hire_salary": 99928.57
+    },
+    {
+      "hire_month": "2026-06",
+      "monthly_hires": 10,
+      "cumulative_hires": 179,
+      "avg_hire_salary": 96800.0
+    },
+    {
+      "hire_month": "2026-07",
+      "monthly_hires": 9,
+      "cumulative_hires": 188,
+      "avg_hire_salary": 93500.0
+    },
+    {
+      "hire_month": "2026-08",
+      "monthly_hires": 2,
+      "cumulative_hires": 190,
+      "avg_hire_salary": 95250.0
+    },
+    {
+      "hire_month": "2026-10",
+      "monthly_hires": 4,
+      "cumulative_hires": 194,
+      "avg_hire_salary": 111875.0
+    },
+    {
+      "hire_month": "2026-11",
+      "monthly_hires": 4,
+      "cumulative_hires": 198,
+      "avg_hire_salary": 97000.0
+    },
+    {
+      "hire_month": "2026-12",
+      "monthly_hires": 2,
+      "cumulative_hires": 200,
+      "avg_hire_salary": 113250.0
+    }
+  ]
+}

@@ -1,0 +1,217 @@
+employee_id,full_name,department_name,job_title,job_level,education_level,employment_type,location,hire_date,base_salary,bonus,record_updated_at
+EMP-1134,Elena O'Connor,Student Services,Financial Aid Specialist,Mid,Bachelor's,Full-Time,Downtown Center,2024-08-24,60000,3000,2024-08-24T09:00:00
+EMP-1193,Sophia Morgan,  human resources ,HR Business Partner,Senior,Bachelor's,Full-Time,Downtown Center,2024-11-27,91500,9000,2024-11-27T09:00:00
+EMP-1108,Aarav Rao,Student Services,Academic Advisor I,Junior,Associate's,Full-Time,Remote,2024-06-06,56000,1000,2024-06-06T09:00:00
+EMP-1022,Sophia Kulkarni,Academic Instruction,Adjunct Lecturer,Junior,Master's,Contract,Downtown Center,2025-03-18,64500,3500,2025-03-18T09:00:00
+EMP-1121,Omar Hassan,Student Services,Academic Advisor I,Junior,PhD,Full-Time,Remote,2026-10-28,54500,2500,2026-10-28T09:00:00
+EMP-1101,Mateo Bennett,Institutional Research,Principal Analytics Lead,Lead,Associate's,Full-Time,Downtown Center,2025-07-17,129000,9000,2025-07-17T09:00:00
+EMP-1010,Noah Murphy,Academic Instruction,Department Chair,Director,PhD,Contract,Downtown Center,2025-03-15,164500,6000,2025-03-15T09:00:00
+EMP-1114,Ananya Martinez,  student services ,Senior Career Counselor,Senior,Associate's,Full-Time,North Campus,2024-01-24,86500,5000,2024-01-24T09:00:00
+EMP-1172,Benjamin Brooks,Human Resources,Talent Acquisition Specialist,Mid,PhD,Contract,Downtown Center,2025-02-05,62500,3500,2025-06-15T08:00:00
+EMP-1173,Aisha Price,Human Resources,Talent Acquisition Specialist,Mid,Master's,Full-Time,North Campus,2026-05-11,70000,4000,2026-05-11T09:00:00
+EMP-1176,Isaac Murphy,Human Resources,HR Business Partner,Senior,PhD,Full-Time,Downtown Center,2026-10-29,82000,3000,2026-10-29T09:00:00
+EMP-1163,Mateo Ramirez,Finance & Grants,Budget Analyst,Mid,Master's,Full-Time,North Campus,2026-11-03,78500,500,2026-11-03T09:00:00
+EMP-1084,Owen Bennett,INSTITUTIONAL RESEARCH,Institutional Research Analyst,Mid,Associate's,Full-Time,Main Campus,2025-06-05,79500,0,2025-06-05T09:00:00
+EMP-1006,Nora Nguyen,Academic Instruction,Associate Professor,Senior,PhD,Full-Time,North Campus,2025-04-15,115000,0,2025-04-15T09:00:00
+EMP-1122,Owen Cooper,Student Services,Financial Aid Specialist,Mid,Associate's,Full-Time,North Campus,2024-08-27,71500,2500,2024-08-27T09:00:00
+EMP-1030,Owen Kulkarni,Academic Instruction,Full Professor,Lead,PhD,Full-Time,Main Campus,2024-04-30,134500,3500,2024-04-30T09:00:00
+EMP-1162,Vikram Martinez,Finance & Grants,Senior Sponsored Programs Manager,Senior,PhD,Part-Time,Downtown Center,2025-01-24,89000,8000,2025-01-24T09:00:00
+EMP-1088,Maya Morgan,Institutional Research,Junior Data Analyst,Junior,Master's,Full-Time,Downtown Center,2024-06-06,59500,1000,2024-06-06T09:00:00
+EMP-1002,Leila Ramirez,Academic Instruction,Department Chair,Director,Bachelor's,Part-Time,North Campus,2026-11-04,152000,1500,2026-11-04T09:00:00
+EMP-1022,Sophia Kulkarni,Academic Instruction,Adjunct Lecturer,Junior,Master's,Contract,Downtown Center,2025-03-18,64500,3500,2025-03-18T09:00:00
+EMP-1112,Isaac Alvarez,Student Services,Financial Aid Specialist,Mid,Master's,Full-Time,North Campus,2026-04-27,61500,4000,2026-04-27T09:00:00
+EMP-1056,Aisha Ramirez,Educational Technology,LMS Administrator,Mid,Associate's,Contract,Remote,2024-10-04,79500,3500,2024-10-04T09:00:00
+EMP-1020,Benjamin Torres,Academic Instruction,Assistant Professor,Mid,Bachelor's,Full-Time,Main Campus,2025-04-09,77500,1500,2025-04-09T09:00:00
+EMP-1039,Liam Chen,Educational Technology,Director of EdTech,Director,PhD,Part-Time,North Campus,2024-03-18,172000,3000,2024-03-18T09:00:00
+EMP-1086,Daniel Brooks,Institutional Research,Junior Data Analyst,Junior,Associate's,Full-Time,Downtown Center,2025-04-11,68000,3000,2025-04-11T09:00:00
+EMP-1186,Marcus Silva,Human Resources,HR Coordinator,Junior,PhD,Part-Time,Downtown Center,2025-10-12,51000,0,2025-10-12T09:00:00
+EMP-1194,Marcus Kim,Human Resources,HR Coordinator,Junior,Associate's,Part-Time,Main Campus,2026-01-15,60000,2500,2026-01-15T09:00:00
+EMP-1072,Nora Chen,Institutional Research,Institutional Research Analyst,Mid,Associate's,Full-Time,Downtown Center,2026-05-14,78500,0,2025-06-15T08:00:00
+EMP-1146,Claire Alvarez,Finance & Grants,Grants Coordinator,Junior,Master's,Contract,Main Campus,2024-05-26,54000,3000,2024-05-26T09:00:00
+EMP-1090,Aisha Chen,Institutional Research,Senior BI Engineer,Senior,Associate's,Full-Time,North Campus,2025-02-13,104000,11000,2025-02-13T09:00:00
+EMP-1076,Fatima Hassan,Institutional Research,Senior BI Engineer,Senior,PhD,Part-Time,Main Campus,2025-07-30,98500,2500,2025-07-30T09:00:00
+EMP-1053,Daniel Howard,Educational Technology,Director of EdTech,Director,Master's,Full-Time,North Campus,2025-10-01,157500,11500,2025-10-01T09:00:00
+EMP-1081,Grace Hassan,Institutional Research,Senior BI Engineer,Senior,PhD,Full-Time,North Campus,2026-12-14,104500,10000,2026-12-14T09:00:00
+EMP-1099,Hannah Murphy,Institutional Research,Institutional Research Analyst,Mid,Master's,Contract,North Campus,2024-03-04,89500,500,2024-03-04T09:00:00
+EMP-1138,Ethan Reed,Student Services,Senior Career Counselor,Senior,Associate's,Part-Time,Downtown Center,2025-08-30,82000,7000,2025-08-30T09:00:00
+EMP-1018,Daniel Rao,Academic Instruction,Assistant Professor,Mid,Master's,Contract,Downtown Center,2024-09-18,76000,4000,2024-09-18T09:00:00
+EMP-1168,Leila Kulkarni,Finance & Grants,Budget Analyst,Mid,Master's,Full-Time,Downtown Center,2025-01-08,79500,2000,2025-01-08T09:00:00
+EMP-1029,Mateo Hassan,Academic Instruction,Assistant Professor,Mid,PhD,Full-Time,Main Campus,2024-05-08,75500,4000,2024-05-08T09:00:00
+EMP-1156,Leila Nguyen,Finance & Grants,Budget Analyst,Mid,PhD,Full-Time,Remote,2025-10-01,70500,3000,2025-10-01T09:00:00
+EMP-1085,Julia Bennett,Institutional Research,Junior Data Analyst,Junior,Master's,Part-Time,Remote,2024-11-10,66000,0,2024-11-10T09:00:00
+EMP-1005,Maya Cooper,Academic Instruction,Adjunct Lecturer,Junior,Associate's,Full-Time,Remote,2024-09-16,61000,4000,2024-09-16T09:00:00
+EMP-1097,Aisha Chen,INSTITUTIONAL RESEARCH,Institutional Research Analyst,Mid,Bachelor's,Contract,Downtown Center,2026-04-11,84000,500,2026-04-11T09:00:00
+EMP-1070,Nadia Nguyen,  educational technology ,Instructional Technologist,Junior,Master's,Full-Time,North Campus,2026-03-27,62500,3000,2026-03-27T09:00:00
+EMP-1136,Aisha Desai,  student services ,Dean of Student Services,Director,Associate's,Contract,Main Campus,2026-04-06,117500,8500,2026-04-06T09:00:00
+EMP-1096,Nadia Ward,Institutional Research,Junior Data Analyst,Junior,Associate's,Part-Time,Main Campus,2025-08-17,62500,3500,2025-08-17T09:00:00
+EMP-1205,Tariq Mansour,Finance & Grants,Budget Analyst,Mid,Master's,Full-Time,Downtown Center,2027-05-12,79000,2500,2026-12-10T10:00:00
+EMP-1189,Fatima Carter,Human Resources,Talent Acquisition Specialist,Mid,Bachelor's,Contract,Downtown Center,2025-07-04,76500,4000,2025-07-04T09:00:00
+EMP-1004,Mateo Hassan,Academic Instruction,Department Chair,Director,PhD,Full-Time,Remote,2024-07-12,152500,2500,2024-07-12T09:00:00
+EMP-1113,Daniel Reed,Student Services,Associate Dean of Students,Lead,Associate's,Part-Time,North Campus,2025-05-12,111500,11500,2025-05-12T09:00:00
+EMP-1131,Priya Cooper,Student Services,Financial Aid Specialist,Mid,Master's,Part-Time,North Campus,2024-05-24,60000,1500,2024-05-24T09:00:00
+EMP-1091,Mateo Murphy,Institutional Research,Institutional Research Analyst,Mid,Master's,Full-Time,Remote,2024-05-06,78500,500,2024-05-06T09:00:00
+EMP-1026,Aisha Brooks,Academic Instruction,Full Professor,Lead,Master's,Part-Time,Main Campus,2024-07-23,120000,8000,2024-07-23T09:00:00
+EMP-1049,Caleb Morgan,Educational Technology,LMS Administrator,Mid,Master's,Full-Time,Downtown Center,2024-09-21,88500,2000,2024-09-21T09:00:00
+EMP-1153,Sophia Thompson,Finance & Grants,Controller,Lead,Associate's,Full-Time,Remote,2024-02-12,115000,7500,2024-02-12T09:00:00
+EMP-1177,Daniel Alvarez,Human Resources,HR Coordinator,Junior,Master's,Full-Time,Main Campus,2025-11-21,53000,500,2025-11-21T09:00:00
+EMP-1110,Marcus Reed,Student Services,Academic Advisor I,Junior,Bachelor's,Full-Time,Main Campus,2025-04-14,56000,2000,2026-11-01T14:30:00
+EMP-1126,Caleb Desai,Student Services,Financial Aid Specialist,Mid,PhD,Full-Time,Main Campus,2024-03-21,60000,0,2024-03-21T09:00:00
+EMP-1009,Rohan Howard,Academic Instruction,Associate Professor,Senior,PhD,Full-Time,Main Campus,2024-03-10,95500,4500,2024-03-10T09:00:00
+EMP-1203,Devon Brooks,Institutional Research,Senior BI Engineer,Senior,Master's,Full-Time,Main Campus,2027-03-15,105000,4000,2026-12-10T10:00:00
+EMP-1141,Nora Kim,Finance & Grants,Senior Sponsored Programs Manager,Senior,Bachelor's,Full-Time,Downtown Center,2024-07-09,103000,2000,2024-07-09T09:00:00
+EMP-1055,Vikram Bennett,Educational Technology,LMS Administrator,Mid,Associate's,Full-Time,North Campus,2024-08-10,80500,0,2024-08-10T09:00:00
+EMP-1001,Liam Patel,  academic instruction ,Associate Professor,Senior,Master's,Contract,Main Campus,2024-10-16,101500,4500,2024-10-16T09:00:00
+EMP-1100,Caleb Foster,Institutional Research,Junior Data Analyst,Junior,Bachelor's,Full-Time,Main Campus,2025-04-09,62500,500,2025-04-09T09:00:00
+EMP-1067,Elena Rao,Educational Technology,LMS Administrator,Mid,Bachelor's,Full-Time,North Campus,2024-05-24,87000,1500,2024-05-24T09:00:00
+EMP-1204,Meera Kapoor,Student Services,Academic Advisor I,Junior,Bachelor's,Full-Time,North Campus,2027-04-05,54000,1000,2026-12-10T10:00:00
+EMP-1197,Fatima Kulkarni,HUMAN RESOURCES,Talent Acquisition Specialist,Mid,PhD,Contract,Downtown Center,2025-06-24,72500,500,2025-06-24T09:00:00
+EMP-1037,Maya Torres,  educational technology ,Lead Learning Architect,Lead,PhD,Full-Time,Main Campus,2026-05-21,127500,2000,2026-05-21T09:00:00
+EMP-1069,Noah Martinez,Educational Technology,EdTech Solutions Engineer,Senior,Bachelor's,Full-Time,Remote,2024-12-13,126500,6500,2024-12-13T09:00:00
+EMP-1038,Claire Price,Educational Technology,Instructional Technologist,Junior,Associate's,Part-Time,Main Campus,2026-06-27,56000,1000,2025-06-15T08:00:00
+EMP-1046,Maya Ramirez,Educational Technology,Instructional Technologist,Junior,Associate's,Part-Time,Main Campus,2025-10-08,64500,2500,2025-10-08T09:00:00
+EMP-1028,Priya O'Connor,Academic Instruction,Assistant Professor,Mid,PhD,Full-Time,Downtown Center,2026-07-24,86000,2000,2026-07-24T09:00:00
+EMP-1103,Samuel Williams,  student services ,Associate Dean of Students,Lead,PhD,Contract,Remote,2024-01-10,108000,5000,2024-01-10T09:00:00
+EMP-1059,Ethan Martinez,  educational technology ,Instructional Technologist,Junior,PhD,Full-Time,Main Campus,2025-07-14,62500,1500,2025-07-14T09:00:00
+EMP-1160,Mateo Martinez,Finance & Grants,Grants Coordinator,Junior,Bachelor's,Full-Time,Main Campus,2025-07-20,59000,2000,2025-07-20T09:00:00
+EMP-1159,Omar Price,Finance & Grants,Senior Sponsored Programs Manager,Senior,PhD,Contract,Remote,2026-07-12,102500,10000,2026-07-12T09:00:00
+EMP-1158,Mateo Brooks,Finance & Grants,Grants Coordinator,Junior,Master's,Contract,Main Campus,2024-12-25,56000,1500,2024-12-25T09:00:00
+EMP-1003,Samuel Brooks,Academic Instruction,Department Chair,Director,Associate's,Full-Time,Remote,2024-11-26,152000,0,2024-11-26T09:00:00
+EMP-1200,Zara Torres,Human Resources,Talent Acquisition Specialist,Mid,Master's,Full-Time,North Campus,2026-01-14,66500,1000,2026-01-14T09:00:00
+EMP-1150,Liam Alvarez,  finance & grants ,Budget Analyst,Mid,Bachelor's,Full-Time,Downtown Center,2025-09-27,77000,3500,2025-09-27T09:00:00
+EMP-1166,Vikram Silva,Finance & Grants,Budget Analyst,Mid,Master's,Full-Time,Remote,2024-06-19,72500,2500,2024-06-19T09:00:00
+EMP-1199,Omar Torres,Human Resources,HR Business Partner,Senior,PhD,Contract,Main Campus,2025-10-20,82500,11500,2025-10-20T09:00:00
+EMP-1139,Nadia Cooper,  finance & grants ,Senior Sponsored Programs Manager,Senior,Associate's,Full-Time,Downtown Center,2026-06-03,105500,4000,2026-06-03T09:00:00
+EMP-1064,Chloe Howard,Educational Technology,LMS Administrator,Mid,Associate's,Part-Time,Main Campus,2024-02-29,80000,4000,2024-02-29T09:00:00
+EMP-1179,Maya Hassan,Human Resources,Compensation & Benefits Lead,Lead,Bachelor's,Full-Time,North Campus,2026-05-20,117500,10500,2026-05-20T09:00:00
+EMP-1025,Nadia Brooks,Academic Instruction,Adjunct Lecturer,Junior,Associate's,Full-Time,Remote,2024-10-18,62500,3500,2024-10-18T09:00:00
+EMP-1132,Ananya Williams,Student Services,Senior Career Counselor,Senior,Master's,Part-Time,Remote,2024-10-27,72000,5000,2024-10-27T09:00:00
+EMP-1074,Owen Martinez,Institutional Research,Institutional Research Analyst,Mid,Bachelor's,Full-Time,Downtown Center,2025-05-21,82500,2500,2025-05-21T09:00:00
+EMP-1167,Julia Kim,Finance & Grants,Senior Sponsored Programs Manager,Senior,PhD,Full-Time,Main Campus,2026-02-14,90500,5500,2026-02-14T09:00:00
+EMP-1202,Sienna Park,Educational Technology,EdTech Solutions Engineer,Senior,Master's,Full-Time,Remote,2027-02-01,118000,5000,2026-12-10T10:00:00
+EMP-1109,Julia Desai,Student Services,Academic Advisor I,Junior,PhD,Contract,Downtown Center,2026-02-21,51000,4000,2026-02-21T09:00:00
+EMP-1125,Owen Patel,  student services ,Senior Career Counselor,Senior,Bachelor's,Contract,Downtown Center,2025-04-02,82000,10500,2025-04-02T09:00:00
+EMP-1079,Owen Foster,Institutional Research,Institutional Research Analyst,Mid,PhD,Contract,Downtown Center,2025-11-12,87500,4000,2025-11-12T09:00:00
+EMP-1050,Omar Reed,EDUCATIONAL TECHNOLOGY,LMS Administrator,Mid,PhD,Full-Time,North Campus,2024-01-05,88500,4000,2024-01-05T09:00:00
+EMP-1038,Claire Price,Educational Technology,Instructional Technologist,Junior,Associate's,Part-Time,Main Campus,2026-06-27,62000,1000,2026-11-01T14:30:00
+EMP-1201,Jordan Ellis,Academic Instruction,Assistant Professor,Mid,PhD,Full-Time,Main Campus,2027-01-10,86000,2000,2026-12-10T10:00:00
+EMP-1013,Chloe Cooper,Academic Instruction,Associate Professor,Senior,Master's,Full-Time,Remote,2026-03-03,113000,2000,2026-03-03T09:00:00
+EMP-1119,Maya Morgan,Student Services,Senior Career Counselor,Senior,Bachelor's,Full-Time,Downtown Center,2024-07-21,76000,11000,2024-07-21T09:00:00
+EMP-1172,Benjamin Brooks,Human Resources,Talent Acquisition Specialist,Mid,PhD,Contract,Downtown Center,2025-02-05,68500,3500,2026-11-01T14:30:00
+EMP-1188,Ethan Johnson,Human Resources,HR Business Partner,Senior,Associate's,Full-Time,North Campus,2026-06-23,93500,7000,2026-06-23T09:00:00
+EMP-1035,Aarav Morgan,Academic Instruction,Associate Professor,Senior,PhD,Full-Time,Main Campus,2024-08-04,103500,11500,2024-08-04T09:00:00
+EMP-1154,Leila Nguyen,Finance & Grants,Budget Analyst,Mid,Associate's,Full-Time,Remote,2024-08-27,81000,2000,2024-08-27T09:00:00
+EMP-1196,Nora Thompson,Human Resources,Talent Acquisition Specialist,Mid,Bachelor's,Contract,North Campus,2024-08-24,68000,1500,2024-08-24T09:00:00
+EMP-1031,Lucas Thompson,Academic Instruction,Adjunct Lecturer,Junior,Bachelor's,Full-Time,Remote,2024-03-26,68000,1500,2024-03-26T09:00:00
+EMP-1115,Sophia Martinez,Student Services,Dean of Student Services,Director,PhD,Full-Time,Remote,2026-05-22,134500,5500,2026-05-22T09:00:00
+EMP-1014,Aarav Morgan,ACADEMIC INSTRUCTION,Associate Professor,Senior,PhD,Full-Time,North Campus,2025-12-01,111000,5000,2025-12-01T09:00:00
+EMP-1072,Nora Chen,Institutional Research,Institutional Research Analyst,Mid,Associate's,Full-Time,Downtown Center,2026-05-14,84500,0,2026-11-01T14:30:00
+EMP-1066,Noah Martinez,Educational Technology,LMS Administrator,Mid,PhD,Full-Time,Downtown Center,2026-05-17,88000,2000,2026-05-17T09:00:00
+EMP-1048,Nora Singh,  educational technology ,Instructional Technologist,Junior,Bachelor's,Contract,Remote,2025-10-08,68500,2500,2025-10-08T09:00:00
+EMP-1098,Samuel Ramirez,Institutional Research,Junior Data Analyst,Junior,Bachelor's,Full-Time,Remote,2026-06-28,61500,3500,2026-06-28T09:00:00
+EMP-1005,Maya Cooper,Academic Instruction,Adjunct Lecturer,Junior,Associate's,Full-Time,Remote,2024-09-16,61000,4000,2024-09-16T09:00:00
+EMP-1052,Owen Cooper,Educational Technology,Lead Learning Architect,Lead,PhD,Part-Time,Remote,2024-06-26,131000,11500,2024-06-26T09:00:00
+EMP-1045,Isaac Desai,Educational Technology,LMS Administrator,Mid,Bachelor's,Full-Time,North Campus,2024-03-01,93000,2500,2024-03-01T09:00:00
+EMP-1130,Priya Thompson,Student Services,Financial Aid Specialist,Mid,Master's,Contract,Main Campus,2024-07-10,59500,3500,2024-07-10T09:00:00
+EMP-1094,Ethan Nguyen,Institutional Research,Junior Data Analyst,Junior,Associate's,Full-Time,North Campus,2026-08-25,68000,1000,2026-08-25T09:00:00
+EMP-1118,Fatima Howard,Student Services,Associate Dean of Students,Lead,Master's,Contract,North Campus,2025-12-26,101000,4500,2025-12-26T09:00:00
+EMP-1092,Benjamin Johnson,Institutional Research,Institutional Research Analyst,Mid,Associate's,Full-Time,Main Campus,2025-07-15,83500,3000,2025-07-15T09:00:00
+EMP-1198,Noah Reed,Human Resources,Talent Acquisition Specialist,Mid,Master's,Full-Time,Downtown Center,2024-09-12,71500,1500,2024-09-12T09:00:00
+EMP-1041,Nadia Alvarez,Educational Technology,Lead Learning Architect,Lead,Master's,Full-Time,North Campus,2024-11-16,128000,10500,2024-11-16T09:00:00
+EMP-1152,Aarav Bennett,FINANCE & GRANTS,Senior Sponsored Programs Manager,Senior,Master's,Part-Time,Remote,2026-02-21,93500,3000,2026-02-21T09:00:00
+EMP-1195,Mateo Morgan,Human Resources,Talent Acquisition Specialist,Mid,Bachelor's,Part-Time,North Campus,2026-07-02,69500,2500,2026-07-02T09:00:00
+EMP-1192,Marcus Rao,Human Resources,Compensation & Benefits Lead,Lead,PhD,Contract,Main Campus,2026-06-13,111000,10500,2026-06-13T09:00:00
+EMP-1027,Daniel Murphy,ACADEMIC INSTRUCTION,Associate Professor,Senior,PhD,Full-Time,Downtown Center,2026-04-16,101500,3500,2026-04-16T09:00:00
+EMP-1060,Hannah Kim,Educational Technology,Instructional Technologist,Junior,Bachelor's,Full-Time,Downtown Center,2025-03-18,69000,1000,2025-03-18T09:00:00
+EMP-1062,Vikram Bennett,Educational Technology,Instructional Technologist,Junior,Associate's,Part-Time,North Campus,2026-03-13,63500,2000,2026-03-13T09:00:00
+EMP-1140,Claire Howard,Finance & Grants,Budget Analyst,Mid,Associate's,Full-Time,Remote,2025-10-06,81000,500,2025-10-06T09:00:00
+EMP-1057,Benjamin Reed,Educational Technology,EdTech Solutions Engineer,Senior,Master's,Contract,Downtown Center,2026-07-06,118000,7500,2026-07-06T09:00:00
+EMP-1143,Samuel Alvarez,Finance & Grants,Controller,Lead,PhD,Full-Time,Main Campus,2025-08-16,127500,1500,2025-08-16T09:00:00
+EMP-1016,Grace Kim,Academic Instruction,Assistant Professor,Mid,PhD,Full-Time,Main Campus,2024-01-06,79000,4000,2024-01-06T09:00:00
+EMP-1187,Owen Nair,Human Resources,HR Coordinator,Junior,PhD,Full-Time,Remote,2025-08-12,58000,1500,2025-08-12T09:00:00
+EMP-1117,Zara Patel,Student Services,Dean of Student Services,Director,Bachelor's,Part-Time,Main Campus,2025-07-20,137000,7000,2025-07-20T09:00:00
+EMP-1077,Grace Chen,Institutional Research,Junior Data Analyst,Junior,Associate's,Contract,Downtown Center,2025-05-11,62500,3500,2025-05-11T09:00:00
+EMP-1104,Fatima Ward,Student Services,Academic Advisor I,Junior,PhD,Part-Time,Downtown Center,2025-12-11,54500,3500,2025-12-11T09:00:00
+EMP-1063,Fatima Brooks,EDUCATIONAL TECHNOLOGY,LMS Administrator,Mid,PhD,Contract,Downtown Center,2026-03-11,91500,0,2026-03-11T09:00:00
+EMP-1124,Maya Foster,Student Services,Academic Advisor I,Junior,PhD,Full-Time,North Campus,2026-02-23,51500,2000,2026-02-23T09:00:00
+EMP-1155,Chloe Cooper,Finance & Grants,VP of Finance & Grants,Director,Associate's,Full-Time,North Campus,2024-07-03,154500,6500,2024-07-03T09:00:00
+EMP-1075,Lucas Price,Institutional Research,Senior BI Engineer,Senior,Associate's,Full-Time,North Campus,2024-03-03,98500,2500,2024-03-03T09:00:00
+EMP-1128,Mateo Torres,Student Services,Financial Aid Specialist,Mid,PhD,Full-Time,Remote,2026-04-19,59500,3500,2026-04-19T09:00:00
+EMP-1144,Noah Kim,Finance & Grants,Senior Sponsored Programs Manager,Senior,PhD,Full-Time,Remote,2025-12-22,95000,2500,2025-12-22T09:00:00
+EMP-1107,Hannah Kulkarni,Student Services,Dean of Student Services,Director,Bachelor's,Part-Time,Downtown Center,2026-06-24,126500,2500,2026-06-24T09:00:00
+EMP-1054,Elena Ramirez,Educational Technology,Instructional Technologist,Junior,Associate's,Contract,North Campus,2026-07-25,65500,500,2026-07-25T09:00:00
+EMP-1068,Grace Howard,Educational Technology,Instructional Technologist,Junior,Associate's,Contract,Main Campus,2024-09-19,60000,1500,2024-09-19T09:00:00
+EMP-1012,Nora Brooks,  academic instruction ,Department Chair,Director,PhD,Full-Time,North Campus,2026-10-11,146000,9000,2026-11-01T14:30:00
+EMP-1161,Caleb Martinez,  finance & grants ,Budget Analyst,Mid,Bachelor's,Contract,Main Campus,2025-08-14,69500,2500,2025-08-14T09:00:00
+EMP-1008,Sophia Reed,Academic Instruction,Associate Professor,Senior,PhD,Full-Time,North Campus,2024-12-04,115000,4500,2024-12-04T09:00:00
+EMP-1011,Mateo Nair,Academic Instruction,Adjunct Lecturer,Junior,Associate's,Part-Time,Downtown Center,2025-06-26,65500,4000,2025-06-26T09:00:00
+EMP-1145,Ananya Cooper,Finance & Grants,Budget Analyst,Mid,Master's,Full-Time,Remote,2024-03-04,68500,2000,2024-03-04T09:00:00
+EMP-1087,Caleb Ward,Institutional Research,Senior BI Engineer,Senior,Bachelor's,Full-Time,North Campus,2024-05-07,109500,5500,2024-05-07T09:00:00
+EMP-1178,Zara Murphy,Human Resources,Compensation & Benefits Lead,Lead,Bachelor's,Full-Time,Main Campus,2026-07-11,104000,8500,2026-07-11T09:00:00
+EMP-1170,Claire Torres,Finance & Grants,Senior Sponsored Programs Manager,Senior,Master's,Full-Time,North Campus,2026-02-14,92000,10500,2026-02-14T09:00:00
+EMP-1149,Daniel Nair,Finance & Grants,Budget Analyst,Mid,Associate's,Full-Time,North Campus,2026-06-28,81500,3500,2026-06-28T09:00:00
+EMP-1044,Ananya Brooks,Educational Technology,Instructional Technologist,Junior,PhD,Full-Time,Remote,2025-11-07,61000,3000,2025-11-07T09:00:00
+EMP-1174,Maya Ramirez,Human Resources,HR Business Partner,Senior,,Full-Time,Main Campus,2024-08-02,91500,9500,2024-08-02T09:00:00
+EMP-1024,Isaac Singh,Academic Instruction,Assistant Professor,Mid,Associate's,Contract,Remote,2024-05-08,75500,500,2024-05-08T09:00:00
+EMP-1137,Fatima Carter,Student Services,Associate Dean of Students,Lead,Master's,Full-Time,North Campus,2025-10-25,94000,2000,2025-10-25T09:00:00
+EMP-1169,Grace Brooks,Finance & Grants,VP of Finance & Grants,Director,Bachelor's,Part-Time,Main Campus,2025-09-01,144500,2000,2025-09-01T09:00:00
+EMP-1181,Lucas Carter,Human Resources,HR Coordinator,Junior,Master's,Part-Time,Downtown Center,2025-12-27,54500,0,2025-12-27T09:00:00
+EMP-1071,Nadia Carter,  institutional research ,Senior BI Engineer,Senior,Bachelor's,Full-Time,Downtown Center,2024-09-08,117500,10500,2024-09-08T09:00:00
+EMP-1180,Caleb Johnson,Human Resources,HR Coordinator,Junior,Bachelor's,Full-Time,Main Campus,2024-05-12,54500,3500,2024-05-12T09:00:00
+EMP-1051,Leila Cooper,Educational Technology,EdTech Solutions Engineer,Senior,Associate's,Full-Time,North Campus,2026-08-14,122500,6000,2026-08-14T09:00:00
+EMP-1065,Daniel Desai,Educational Technology,LMS Administrator,Mid,PhD,Full-Time,Remote,2024-04-16,90500,1000,2024-04-16T09:00:00
+EMP-1021,Ananya Nguyen,Academic Instruction,Adjunct Lecturer,Junior,Bachelor's,Full-Time,Remote,2025-04-17,55000,0,2025-04-17T09:00:00
+EMP-1073,Nora Desai,Institutional Research,Principal Analytics Lead,Lead,Master's,Contract,Remote,2026-06-14,134500,3000,2026-06-14T09:00:00
+EMP-1171,Chloe Rao,  human resources ,Talent Acquisition Specialist,Mid,Associate's,Part-Time,Remote,2025-05-05,70500,2500,2025-05-05T09:00:00
+EMP-1182,Omar Morgan,  human resources ,HR Business Partner,Senior,Bachelor's,Full-Time,Downtown Center,2024-05-22,96500,6500,2024-05-22T09:00:00
+EMP-1058,Benjamin Nair,Educational Technology,EdTech Solutions Engineer,Senior,Associate's,Contract,North Campus,2026-12-07,122000,5000,2026-12-07T09:00:00
+EMP-1083,Zara Carter,Institutional Research,Director of Analytics,Director,Bachelor's,Part-Time,Remote,2024-08-02,162000,8500,2024-08-02T09:00:00
+EMP-1042,Samuel Patel,Educational Technology,EdTech Solutions Engineer,Senior,PhD,Full-Time,Main Campus,2025-05-27,104000,3000,2025-05-27T09:00:00
+EMP-1043,Vikram Ward,Educational Technology,EdTech Solutions Engineer,Senior,Associate's,Full-Time,Remote,2025-02-16,104000,1500,2025-02-16T09:00:00
+EMP-1078,Benjamin Cooper,Institutional Research,Junior Data Analyst,Junior,Master's,Full-Time,Remote,2026-04-12,60500,1500,2026-04-12T09:00:00
+EMP-1040,Leila Kim,Educational Technology,EdTech Solutions Engineer,Senior,Master's,Contract,North Campus,2026-01-06,128000,0,2026-01-06T09:00:00
+EMP-1183,Marcus Desai,Human Resources,Talent Acquisition Specialist,Mid,PhD,Full-Time,Remote,2024-02-07,69500,2000,2024-02-07T09:00:00
+EMP-1032,Maya Hassan,Academic Instruction,Associate Professor,Senior,PhD,Contract,Remote,2025-07-01,104000,4500,2025-07-01T09:00:00
+EMP-1015,Aisha Patel,Academic Instruction,Department Chair,Director,Master's,Full-Time,Remote,2026-10-26,165000,5000,2026-10-26T09:00:00
+EMP-1129,Noah Martinez,STUDENT SERVICES,Financial Aid Specialist,Mid,PhD,Part-Time,Remote,2024-07-26,61500,2500,2024-07-26T09:00:00
+EMP-1111,Nadia Martinez,Student Services,Academic Advisor I,Junior,PhD,Full-Time,Remote,2024-04-08,50500,0,2024-04-08T09:00:00
+EMP-1088,Maya Morgan,Institutional Research,Junior Data Analyst,Junior,Master's,Full-Time,Downtown Center,2024-06-06,59500,1000,2024-06-06T09:00:00
+EMP-1047,Vikram Torres,Educational Technology,EdTech Solutions Engineer,Senior,Bachelor's,Part-Time,North Campus,2026-06-16,110000,1500,2026-06-16T09:00:00
+EMP-1151,Priya Patel,Finance & Grants,Grants Coordinator,Junior,PhD,Full-Time,Main Campus,2025-06-11,55000,1000,2025-06-11T09:00:00
+EMP-1164,Benjamin Martinez,Finance & Grants,Budget Analyst,Mid,PhD,Full-Time,Downtown Center,2026-02-06,73000,2500,2026-02-06T09:00:00
+EMP-1130,Priya Thompson,Student Services,Financial Aid Specialist,Mid,Master's,Contract,Main Campus,2024-07-10,59500,3500,2024-07-10T09:00:00
+EMP-1190,Daniel Singh,Human Resources,HR Business Partner,Senior,PhD,Full-Time,Main Campus,2025-08-28,85500,9500,2025-08-28T09:00:00
+EMP-1089,Benjamin Carter,Institutional Research,Senior BI Engineer,Senior,PhD,Contract,Remote,2025-04-23,105000,1500,2025-04-23T09:00:00
+EMP-1133,Omar Johnson,Student Services,Senior Career Counselor,Senior,PhD,Full-Time,Remote,2024-02-04,72500,3000,2024-02-04T09:00:00
+EMP-1175,Chloe Nair,Human Resources,HR Business Partner,Senior,Bachelor's,Full-Time,Downtown Center,2026-06-18,82000,1000,2026-06-18T09:00:00
+EMP-1012,Nora Brooks,  academic instruction ,Department Chair,Director,PhD,Full-Time,North Campus,2026-10-11,140000,9000,2025-06-15T08:00:00
+EMP-1116,Grace Thompson,STUDENT SERVICES,Associate Dean of Students,Lead,PhD,Part-Time,Remote,2026-02-24,95000,4500,2026-02-24T09:00:00
+EMP-1191,Rohan Morgan,Human Resources,Talent Acquisition Specialist,Mid,Associate's,Full-Time,Downtown Center,2024-12-11,71000,3000,2024-12-11T09:00:00
+EMP-1165,Claire Morgan,FINANCE & GRANTS,Senior Sponsored Programs Manager,Senior,Bachelor's,Full-Time,Main Campus,2025-11-20,108000,11000,2025-11-20T09:00:00
+EMP-1082,Zara Brooks,  institutional research ,Institutional Research Analyst,Mid,PhD,Full-Time,Main Campus,2024-09-20,83500,0,2024-09-20T09:00:00
+EMP-1033,Aisha Williams,Academic Instruction,Full Professor,Lead,,Part-Time,North Campus,2026-07-31,120000,1000,2026-07-31T09:00:00
+EMP-1019,Chloe Nair,Academic Instruction,Assistant Professor,Mid,PhD,Full-Time,Remote,2025-02-19,87500,1500,2025-02-19T09:00:00
+EMP-1148,Caleb Rao,Finance & Grants,Budget Analyst,Mid,Master's,Part-Time,Main Campus,2024-11-18,70500,0,2024-11-18T09:00:00
+EMP-1105,Aisha Murphy,Student Services,Financial Aid Specialist,Mid,Master's,Full-Time,Main Campus,2026-02-27,61000,1500,2026-02-27T09:00:00
+EMP-1106,Rohan Rao,Student Services,Financial Aid Specialist,Mid,Master's,Full-Time,Main Campus,2026-03-05,70500,3000,2026-03-05T09:00:00
+EMP-1135,Nora Kulkarni,Student Services,Senior Career Counselor,Senior,Bachelor's,Contract,Remote,2025-04-02,86000,9000,2025-04-02T09:00:00
+EMP-1123,Ananya Ward,Student Services,Senior Career Counselor,Senior,Bachelor's,Full-Time,Main Campus,2026-01-23,84500,9500,2026-01-23T09:00:00
+EMP-1185,Claire Howard,Human Resources,HR Business Partner,Senior,Master's,Full-Time,Downtown Center,2025-01-12,94500,8500,2025-01-12T09:00:00
+EMP-1184,Lucas Rao,HUMAN RESOURCES,HR Business Partner,Senior,Master's,Full-Time,Remote,2025-11-15,83000,10000,2025-11-15T09:00:00
+EMP-1102,Lucas Martinez,Institutional Research,Institutional Research Analyst,Mid,Master's,Full-Time,Remote,2026-11-10,86000,1500,2026-11-10T09:00:00
+EMP-1080,Ethan Silva,Institutional Research,Institutional Research Analyst,Mid,,Contract,North Campus,2025-10-12,77500,1500,2025-10-12T09:00:00
+EMP-1017,Liam Murphy,Academic Instruction,Assistant Professor,Mid,Master's,Part-Time,Main Campus,2024-05-02,83500,1500,2024-05-02T09:00:00
+EMP-1023,Lucas Cooper,  academic instruction ,Assistant Professor,Mid,Bachelor's,Contract,Downtown Center,2024-07-16,87000,1500,2024-07-16T09:00:00
+EMP-1157,Chloe Chen,Finance & Grants,Budget Analyst,Mid,Master's,Full-Time,Remote,2026-11-14,71500,4000,2026-11-14T09:00:00
+EMP-1034,Maya Kim,  academic instruction ,Full Professor,Lead,PhD,Full-Time,Remote,2026-01-30,120000,4500,2026-01-30T09:00:00
+EMP-1110,Marcus Reed,Student Services,Academic Advisor I,Junior,Bachelor's,Full-Time,Main Campus,2025-04-14,50000,2000,2025-06-15T08:00:00
+EMP-1120,Marcus Nguyen,Student Services,Financial Aid Specialist,Mid,PhD,Contract,Downtown Center,2025-08-31,60000,500,2025-08-31T09:00:00
+EMP-1095,Leila Desai,Institutional Research,Senior BI Engineer,Senior,Associate's,Full-Time,Remote,2025-12-17,98500,8500,2025-12-17T09:00:00
+EMP-1147,Daniel Rao,Finance & Grants,Budget Analyst,Mid,PhD,Full-Time,Remote,2026-07-22,80000,3000,2026-07-22T09:00:00
+EMP-1142,Nadia Rao,Finance & Grants,Senior Sponsored Programs Manager,Senior,PhD,Contract,Main Campus,2024-05-06,92000,9500,2024-05-06T09:00:00
+EMP-1093,Marcus Torres,  institutional research ,Institutional Research Analyst,Mid,Bachelor's,Full-Time,Main Campus,2024-02-26,84000,2000,2024-02-26T09:00:00
+EMP-1007,Nadia Thompson,Academic Instruction,Associate Professor,Senior,PhD,Full-Time,Remote,2026-02-01,115000,1000,2026-02-01T09:00:00
+EMP-1127,Nadia Brooks,Student Services,Associate Dean of Students,Lead,,Contract,Downtown Center,2026-07-22,96000,7000,2026-07-22T09:00:00
+EMP-1206,Clara Lindqvist,Human Resources,HR Business Partner,Senior,Master's,Full-Time,Main Campus,2027-06-20,91000,3000,2026-12-10T10:00:00
+EMP-1061,Claire Foster,Educational Technology,LMS Administrator,Mid,Associate's,Part-Time,Main Campus,2026-05-14,77500,1500,2026-05-14T09:00:00
+EMP-1036,Mateo Nair,Academic Instruction,Assistant Professor,Mid,PhD,Part-Time,Downtown Center,2025-02-24,80500,2500,2025-02-24T09:00:00
+EMP-1051,Leila Cooper,Educational Technology,EdTech Solutions Engineer,Senior,Associate's,Full-Time,North Campus,2026-08-14,122500,6000,2026-08-14T09:00:00

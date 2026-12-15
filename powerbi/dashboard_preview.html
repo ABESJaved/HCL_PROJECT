@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Salary &amp; Hiring Trends by Department — Interactive BI Preview</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel-alt: #263449;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-2: #818cf8;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --rose: #fb7185;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  header {
+    padding: 18px 28px;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  header h1 { margin: 0; font-size: 1.25rem; font-weight: 700; }
+  header p { margin: 2px 0 0; font-size: 0.85rem; color: var(--muted); }
+  .badge {
+    background: rgba(56, 189, 248, 0.14);
+    color: var(--accent);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+  .container { max-width: 1380px; margin: 0 auto; padding: 20px 24px 40px; }
+  .slicers {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+    background: var(--panel);
+    padding: 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+  .slicer label {
+    display: block;
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    margin-bottom: 5px;
+    font-weight: 600;
+  }
+  .slicer select, .slicer button {
+    width: 100%;
+    padding: 7px 10px;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.86rem;
+  }
+  .slicer button {
+    background: rgba(56, 189, 248, 0.16);
+    border-color: rgba(56, 189, 248, 0.4);
+    color: var(--accent);
+    cursor: pointer;
+    font-weight: 600;
+    margin-top: 19px;
+  }
+  .slicer button:hover { background: rgba(56, 189, 248, 0.28); }
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .kpi {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .kpi .label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .kpi .val { font-size: 1.55rem; font-weight: 700; margin-top: 4px; color: var(--text); }
+  .kpi .sub { font-size: 0.78rem; color: var(--green); margin-top: 2px; }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .card h2 {
+    margin: 0 0 4px;
+    font-size: 1rem;
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .card .subtitle { margin: 0 0 14px; font-size: 0.8rem; color: var(--muted); }
+  .bar-row {
+    display: grid;
+    grid-template-columns: 170px 1fr 92px;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 9px;
+    cursor: pointer;
+  }
+  .bar-row:hover .bar-label { color: var(--accent); }
+  .bar-label { font-size: 0.83rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar-track { background: var(--bg); height: 22px; border-radius: 6px; overflow: hidden; border: 1px solid var(--border); }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #818cf8); border-radius: 5px; transition: width 0.25s ease; }
+  .bar-val { font-size: 0.82rem; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+  .stacked-row {
+    display: grid;
+    grid-template-columns: 170px 1fr 48px;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .stacked-track {
+    display: flex;
+    height: 22px;
+    background: var(--bg);
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .legend { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; font-size: 0.76rem; color: var(--muted); }
+  .legend-item { display: flex; align-items: center; gap: 5px; }
+  .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { color: var(--muted); font-weight: 600; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.tie-diff { background: rgba(251, 191, 36, 0.08); }
+  .pill {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+  .pill-tie { background: rgba(251, 191, 36, 0.2); color: var(--amber); }
+  .scroll-table { max-height: 320px; overflow-y: auto; }
+  svg.chart { width: 100%; height: 230px; display: block; }
+  .drill-hint { font-size: 0.75rem; color: var(--accent); font-weight: 500; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Salary &amp; Hiring Trends by Department (HR &amp; Education)</h1>
+    <p>Interactive Power BI Layout Preview &mdash; Verified Star-Schema Dataset (As of 2026-12-15; 16 DQ rows quarantined)</p>
+  </div>
+  <span class="badge">200 Active Records &bull; RANK vs DENSE_RANK Verified</span>
+</header>
+
+<div class="container">
+  <div class="slicers">
+    <div class="slicer">
+      <label for="fDept">Department (Click bars to drill)</label>
+      <select id="fDept"><option value="ALL">All Departments</option></select>
+    </div>
+    <div class="slicer">
+      <label for="fLevel">Job Level</label>
+      <select id="fLevel"><option value="ALL">All Job Levels</option></select>
+    </div>
+    <div class="slicer">
+      <label for="fType">Employment Type</label>
+      <select id="fType"><option value="ALL">All Types</option></select>
+    </div>
+    <div class="slicer">
+      <label for="fYear">Hire Year</label>
+      <select id="fYear"><option value="ALL">All Years (2024–2026)</option></select>
+    </div>
+    <div class="slicer">
+      <button id="btnReset" type="button">Reset All Slicers</button>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="label">Active Headcount</div><div class="val" id="kHeadcount">-</div><div class="sub">Validated active employees</div></div>
+    <div class="kpi"><div class="label">Avg Base Salary</div><div class="val" id="kAvgSalary">-</div><div class="sub" id="kMedSalary">Median: -</div></div>
+    <div class="kpi"><div class="label">Total Base Payroll</div><div class="val" id="kPayroll">-</div><div class="sub" id="kTotalComp">Total Comp: -</div></div>
+    <div class="kpi"><div class="label">Salary Tie Divergence</div><div class="val" id="kTies">-</div><div class="sub">Rows where RANK &ne; DENSE_RANK</div></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2>
+        <span id="deptChartTitle">Average Base Salary by Department</span>
+        <span class="drill-hint" id="drillHint">Click a bar to drill into Job Levels</span>
+      </h2>
+      <p class="subtitle">Ranked descending by average base salary (click again or Reset to return)</p>
+      <div id="deptBars"></div>
+    </div>
+
+    <div class="card">
+      <h2>Salary Band Distribution by Department</h2>
+      <p class="subtitle">Headcount mix across 5 standardized compensation bands</p>
+      <div class="legend" id="bandLegend"></div>
+      <div id="bandBars"></div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2>Monthly Hiring Trend (2024&ndash;2026)</h2>
+      <p class="subtitle">Bars: monthly hires &bull; Line: cumulative validated headcount</p>
+      <svg class="chart" id="trendSvg" viewBox="0 0 640 230" preserveAspectRatio="none"></svg>
+    </div>
+
+    <div class="card">
+      <h2>Within-Department Salary Ranks (RANK vs DENSE_RANK)</h2>
+      <p class="subtitle">Highlighted rows show gap vs gapless ranking divergence from salary ties</p>
+      <div class="scroll-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Employee</th>
+              <th>Department</th>
+              <th class="num">Salary</th>
+              <th class="num">RANK</th>
+              <th class="num">DENSE</th>
+            </tr>
+          </thead>
+          <tbody id="rankTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const RAW_DATA = [{"employee_id": "EMP-1015", "full_name": "Aisha Patel", "department_name": "Academic Instruction", "job_level": "Director", "employment_type": "Full-Time", "hire_date": "2026-10-26", "hire_year_month": "2026-10", "base_salary": 165000, "total_compensation": 170000, "salary_band_label": "Band 5: >= $135k"}, {"employee_id": "EMP-1010", "full_name": "Noah Murphy", "department_name": "Academic Instruction", "job_level": "Director", "employment_type": "Contract", "hire_date": "2025-03-15", "hire_year_month": "2025-03", "base_salary": 164500, "total_compensation": 170500, "salary_band_label": "Band 5: >= $135k"}, {"employee_id": "EMP-1004", "full_name": "Mateo Hassan", "department_name": "Academic Instruction", "job_level": "Director", "employment_type": "Full-Time", "hire_date": "2024-07-12", "hire_year_month": "2024-07", "base_salary": 152500, "total_compensation": 155000, "salary_band_label": "Band 5: >= $135k"}, {"employee_id": "EMP-1002", "full_name": "Leila Ramirez", "department_name": "Academic Instruction", "job_level": "Director", "employment_type": "Part-Time", "hire_date": "2026-11-04", "hire_year_month": "2026-11", "base_salary": 152000, "total_compensation": 153500, "salary_band_label": "Band 5: >= $135k"}, {"employee_id": "EMP-1003", "full_name": "Samuel Brooks", "department_name": "Academic Instruction", "job_level": "Director", "employment_type": "Full-Time", "hire_date": "2024-11-26", "hire_year_month": "2024-11", "base_salary": 152000, "total_compensation": 152000, "salary_band_label": "Band 5: >= $135k"}, {"employee_id": "EMP-1012", "full_name": "Nora Brooks", "department_name": "Academic Instruction", "job_level": "Director", "employment_type": "Full-Time", "hire_date": "2026-10-11", "hire_year_month": "2026-10", "base_salary": 146000, "total_compensation": 155000, "salary_band_label": "Band 5: >= $135k"}, {"employee_id": "EMP-1030", "full_name": "Owen Kulkarni", "department_name": "Academic Instruction", "job_level": "Lead", "employment_type": "Full-Time", "hire_date": "2024-04-30", "hire_year_month": "2024-04", "base_salary": 134500, "total_compensation": 138000, "salary_band_label": "Band 4: $110k - $134.9k"}, {"employee_id": "EMP-1026", "full_name": "Aisha Brooks", "department_name": "Academic Instruction", "job_level": "Lead", "employment_type": "Part-Time", "hire_date": "2024-07-23", "hire_year_month": "2024-07", "base_salary": 120000, "total_compensation": 128000, "salary_band_label": "Band 4: $110k - $134.9k"}, {"employee_id": "EMP-1033", "full_name": "Aisha Williams", "department_name": "Academic Instruction", "job_level": "Lead", "employment_type": "Part-Time", "hire_date": "2026-07-31", "hire_year_month": "2026-07", "base_salary": 120000, "total_compensation": 121000, "salary_band_label": "Band 4: $110k - $134.9k"}, {"employee_id": "EMP-1034", "full_name": "Maya Kim", "department_name": "Academic Instruction", "job_level": "Lead", "employment_type": "Full-Time", "hire_date": "2026-01-30", "hire_year_month": "2026-01", "base_salary": 120000, "total_compensation": 124500, "salary_band_label": "Band 4: $110k - $134.9k"}, {"employee_id": "EMP-1006", "full_name": "Nora Nguyen", "department_name": "Academic Instruction", "job_level": "Senior", "employment_type": "Full-Time", "hire_date": "2025-04-15", "hire_year_month": "2025-04", "base_salary": 115000, "total_compensation": 115000, "salary_band_label": "Band 4: $110k - $134.9k"}, {"employee_id": "EMP-1007", "full_name": "Nadia Thompson", "department_name": "Academic Instruction", "job_level": "Senior", "employment_type": "Full-Time", "hire_date": "2026-02-01", "hire_year_month": "2026-02", "base_salary": 115000, "total_compensation": 116000, "salary_band_label": "Band 4: $110k - $134.9k"}, {"employee_id": "EMP-1008", "full_name": "Sophia Reed", "department_name": "Academic Instruction", "job_level": "Senior", "employment_type": "Full-Time", "hire_date": "2024-12-04", "hire_year_month": "2024-12", "base_salary": 115000, "total_compensation": 119500, "salary_band_label": "Band 4: $110k - $134.9k"}, {"employee_id": "EMP-1013", "full_name": "Chloe Cooper", "department_name": "Academic Instruction", "job_level": "Senior", "employment_type": "Full-Time", "hire_date": "2026-03-03", "hire_year_month": "2026-03", "base_salary": 113000, "total_compensation": 115000, "salary_band_label": "Band 4: $110k - $134.9k"}, {"employee_id": "EMP-1014", "full_name": "Aarav Morgan", "department_name": "Academic Instruction", "job_level": "Senior", "employment_type": "Full-Time", "hire_date": "2025-12-01", "hire_year_month": "2025-12", "base_salary": 111000, "total_compensation": 116000, "salary_band_label": "Band 4: $110k - $134.9k"}, {"employee_id": "EMP-1032", "full_name": "Maya Hassan", "department_name": "Academic Instruction", "job_level": "Senior", "employment_type": "Contract", "hire_date": "2025-07-01", "hire_year_month": "2025-07", "base_salary": 104000, "total_compensation": 108500, "salary_band_label": "Band 3: $85k - $109.9k"}, {"employee_id": "EMP-1035", "full_name": "Aarav Morgan", "department_name": "Academic Instruction", "job_level": "Senior", "employment_type": "Full-Time", "hire_date": "2024-08-04", "hire_year_month": "2024-08", "base_salary": 103500, "total_compensation": 115000, "salary_band_label": "Band 3: $85k - $109.9k"}, {"employee_id": "EMP-1001", "full_name": "Liam Patel", "department_name": "Academic Instruction", "job_level": "Senior", "employment_type": "Contract", "hire_date": "2024-10-16", "hire_year_month": "2024-10", "base_salary": 101500, "total_compensation": 106000, "salary_band_label": "Band 3: $85k - $109.9k"}, {"employee_id": "EMP-1027", "full_name": "Daniel Murphy", "department_name": "Academic Instruction", "job_level": "Senior", "employment_type": "Full-Time", "hire_date": "2026-04-16", "hire_year_month": "2026-04", "base_salary": 101500, "total_compensation": 105000, "salary_band_label": "Band 3: $85k - $109.9k"}, {"employee_id": "EMP-1009", "full_name": "Rohan Howard", "department_name": "Academic Instruction", "job_level": "Senior", "employment_type": "Full-Time", "hire_date": "2024-03-10", "hire_year_month": "2024-03", "base_salary": 95500, "total_compensation": 100000, "salary_band_label": "Band 3: $85k - $109.9k"}, {"employee_id": "EMP-1019", "full_name": "Chloe Nair", "department_name": "Academic Instruction", "job_level": "Mid", "employment_type": "Full-Time", "hire_date": "2025-02-19", "hire_year_month": "2025-02", "base_salary": 87500, "total_compensation": 89000, "salary_band_label": "Band 3: $85k - $109.9k"}, {"employee_id": "EMP-1023", "full_name": "Lucas Cooper", "department_name": "Academic Instruction", "job_level": "Mid", "employment_type": "Contract", "hire_date": "2024-07-16", "hire_year_month": "2024-07", "base_salary": 87000, "total_compensation": 88500, "salary_band_label": "Band 3: $85k - $109.9k"}, {"employee_id": "EMP-1028", "full_name": "Priya O'Connor", "department_name": "Academic Instruction", "job_level": "Mid", "employment_type": "Full-Time", "hire_date": "2026-07-24", "hire_year_month": "2026-07", "base_salary": 86000, "total_compensation": 88000, "salary_band_label": "Band 3: $85k - $109.9k"}, {"employee_id": "EMP-1017", "full_name": "Liam Murphy", "department_name": "Academic Instruction", "job_level": "Mid", "employment_type": "Part-Time", "hire_date": "2024-05-02", "hire_year_month": "2024-05", "base_salary": 83500, "total_compensation": 85000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1036", "full_name": "Mateo Nair", "department_name": "Academic Instruction", "job_level": "Mid", "employment_type": "Part-Time", "hire_date": "2025-02-24", "hire_year_month": "2025-02", "base_salary": 80500, "total_compensation": 83000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1016", "full_name": "Grace Kim", "department_name": "Academic Instruction", "job_level": "Mid", "employment_type": "Full-Time", "hire_date": "2024-01-06", "hire_year_month": "2024-01", "base_salary": 79000, "total_compensation": 83000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1020", "full_name": "Benjamin Torres", "department_name": "Academic Instruction", "job_level": "Mid", "employment_type": "Full-Time", "hire_date": "2025-04-09", "hire_year_month": "2025-04", "base_salary": 77500, "total_compensation": 79000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1018", "full_name": "Daniel Rao", "department_name": "Academic Instruction", "job_level": "Mid", "employment_type": "Contract", "hire_date": "2024-09-18", "hire_year_month": "2024-09", "base_salary": 76000, "total_compensation": 80000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1024", "full_name": "Isaac Singh", "department_name": "Academic Instruction", "job_level": "Mid", "employment_type": "Contract", "hire_date": "2024-05-08", "hire_year_month": "2024-05", "base_salary": 75500, "total_compensation": 76000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1029", "full_name": "Mateo Hassan", "department_name": "Academic Instruction", "job_level": "Mid", "employment_type": "Full-Time", "hire_date": "2024-05-08", "hire_year_month": "2024-05", "base_salary": 75500, "total_compensation": 79500, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1031", "full_name": "Lucas Thompson", "department_name": "Academic Instruction", "job_level": "Junior", "employment_type": "Full-Time", "hire_date": "2024-03-26", "hire_year_month": "2024-03", "base_salary": 68000, "total_compensation": 69500, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1011", "full_name": "Mateo Nair", "department_name": "Academic Instruction", "job_level": "Junior", "employment_type": "Part-Time", "hire_date": "2025-06-26", "hire_year_month": "2025-06", "base_salary": 65500, "total_compensation": 69500, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1022", "full_name": "Sophia Kulkarni", "department_name": "Academic Instruction", "job_level": "Junior", "employment_type": "Contract", "hire_date": "2025-03-18", "hire_year_month": "2025-03", "base_salary": 64500, "total_compensation": 68000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1025", "full_name": "Nadia Brooks", "department_name": "Academic Instruction", "job_level": "Junior", "employment_type": "Full-Time", "hire_date": "2024-10-18", "hire_year_month": "2024-10", "base_salary": 62500, "total_compensation": 66000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1005", "full_name": "Maya Cooper", "department_name": "Academic Instruction", "job_level": "Junior", "employment_type": "Full-Time", "hire_date": "2024-09-16", "hire_year_month": "2024-09", "base_salary": 61000, "total_compensation": 65000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1021", "full_name": "Ananya Nguyen", "department_name": "Academic Instruction", "job_level": "Junior", "employment_type": "Full-Time", "hire_date": "2025-04-17", "hire_year_month": "2025-04", "base_salary": 55000, "total_compensation": 55000, "salary_band_label": "Band 1: < $60k"}, {"employee_id": "EMP-1039", "full_name": "Liam Chen", "department_name": "Educational Technology", "job_level": "Director", "employment_type": "Part-Time", "hire_date": "2024-03-18", "hire_year_month": "2024-03", "base_salary": 172000, "total_compensation": 175000, "salary_band_label": "Band 5: >= $135k"}, {"employee_id": "EMP-1053", "full_name": "Daniel Howard", "department_name": "Educational Technology", "job_level": "Director", "employment_type": "Full-Time", "hire_date": "2025-10-01", "hire_year_month": "2025-10", "base_salary": 157500, "total_compensation": 169000, "salary_band_label": "Band 5: >= $135k"}, {"employee_id": "EMP-1052", "full_name": "Owen Cooper", "department_name": "Educational Technology", "job_level": "Lead", "employment_type": "Part-Time", "hire_date": "2024-06-26", "hire_year_month": "2024-06", "base_salary": 131000, "total_compensation": 142500, "salary_band_label": "Band 4: $110k - $134.9k"}, {"employee_id": "EMP-1040", "full_name": "Leila Kim", "department_name": "Educational Technology", "job_level": "Senior", "employment_type": "Contract", "hire_date": "2026-01-06", "hire_year_month": "2026-01", "base_salary": 128000, "total_compensation": 128000, "salary_band_label": "Band 4: $110k - $134.9k"}, {"employee_id": "EMP-1041", "full_name": "Nadia Alvarez", "department_name": "Educational Technology", "job_level": "Lead", "employment_type": "Full-Time", "hire_date": "2024-11-16", "hire_year_month": "2024-11", "base_salary": 128000, "total_compensation": 138500, "salary_band_label": "Band 4: $110k - $134.9k"}, {"employee_id": "EMP-1037", "full_name": "Maya Torres", "department_name": "Educational Technology", "job_level": "Lead", "employment_type": "Full-Time", "hire_date": "2026-05-21", "hire_year_month": "2026-05", "base_salary": 127500, "total_compensation": 129500, "salary_band_label": "Band 4: $110k - $134.9k"}, {"employee_id": "EMP-1069", "full_name": "Noah Martinez", "department_name": "Educational Technology", "job_level": "Senior", "employment_type": "Full-Time", "hire_date": "2024-12-13", "hire_year_month": "2024-12", "base_salary": 126500, "total_compensation": 133000, "salary_band_label": "Band 4: $110k - $134.9k"}, {"employee_id": "EMP-1051", "full_name": "Leila Cooper", "department_name": "Educational Technology", "job_level": "Senior", "employment_type": "Full-Time", "hire_date": "2026-08-14", "hire_year_month": "2026-08", "base_salary": 122500, "total_compensation": 128500, "salary_band_label": "Band 4: $110k - $134.9k"}, {"employee_id": "EMP-1058", "full_name": "Benjamin Nair", "department_name": "Educational Technology", "job_level": "Senior", "employment_type": "Contract", "hire_date": "2026-12-07", "hire_year_month": "2026-12", "base_salary": 122000, "total_compensation": 127000, "salary_band_label": "Band 4: $110k - $134.9k"}, {"employee_id": "EMP-1057", "full_name": "Benjamin Reed", "department_name": "Educational Technology", "job_level": "Senior", "employment_type": "Contract", "hire_date": "2026-07-06", "hire_year_month": "2026-07", "base_salary": 118000, "total_compensation": 125500, "salary_band_label": "Band 4: $110k - $134.9k"}, {"employee_id": "EMP-1047", "full_name": "Vikram Torres", "department_name": "Educational Technology", "job_level": "Senior", "employment_type": "Part-Time", "hire_date": "2026-06-16", "hire_year_month": "2026-06", "base_salary": 110000, "total_compensation": 111500, "salary_band_label": "Band 4: $110k - $134.9k"}, {"employee_id": "EMP-1042", "full_name": "Samuel Patel", "department_name": "Educational Technology", "job_level": "Senior", "employment_type": "Full-Time", "hire_date": "2025-05-27", "hire_year_month": "2025-05", "base_salary": 104000, "total_compensation": 107000, "salary_band_label": "Band 3: $85k - $109.9k"}, {"employee_id": "EMP-1043", "full_name": "Vikram Ward", "department_name": "Educational Technology", "job_level": "Senior", "employment_type": "Full-Time", "hire_date": "2025-02-16", "hire_year_month": "2025-02", "base_salary": 104000, "total_compensation": 105500, "salary_band_label": "Band 3: $85k - $109.9k"}, {"employee_id": "EMP-1045", "full_name": "Isaac Desai", "department_name": "Educational Technology", "job_level": "Mid", "employment_type": "Full-Time", "hire_date": "2024-03-01", "hire_year_month": "2024-03", "base_salary": 93000, "total_compensation": 95500, "salary_band_label": "Band 3: $85k - $109.9k"}, {"employee_id": "EMP-1063", "full_name": "Fatima Brooks", "department_name": "Educational Technology", "job_level": "Mid", "employment_type": "Contract", "hire_date": "2026-03-11", "hire_year_month": "2026-03", "base_salary": 91500, "total_compensation": 91500, "salary_band_label": "Band 3: $85k - $109.9k"}, {"employee_id": "EMP-1065", "full_name": "Daniel Desai", "department_name": "Educational Technology", "job_level": "Mid", "employment_type": "Full-Time", "hire_date": "2024-04-16", "hire_year_month": "2024-04", "base_salary": 90500, "total_compensation": 91500, "salary_band_label": "Band 3: $85k - $109.9k"}, {"employee_id": "EMP-1049", "full_name": "Caleb Morgan", "department_name": "Educational Technology", "job_level": "Mid", "employment_type": "Full-Time", "hire_date": "2024-09-21", "hire_year_month": "2024-09", "base_salary": 88500, "total_compensation": 90500, "salary_band_label": "Band 3: $85k - $109.9k"}, {"employee_id": "EMP-1050", "full_name": "Omar Reed", "department_name": "Educational Technology", "job_level": "Mid", "employment_type": "Full-Time", "hire_date": "2024-01-05", "hire_year_month": "2024-01", "base_salary": 88500, "total_compensation": 92500, "salary_band_label": "Band 3: $85k - $109.9k"}, {"employee_id": "EMP-1066", "full_name": "Noah Martinez", "department_name": "Educational Technology", "job_level": "Mid", "employment_type": "Full-Time", "hire_date": "2026-05-17", "hire_year_month": "2026-05", "base_salary": 88000, "total_compensation": 90000, "salary_band_label": "Band 3: $85k - $109.9k"}, {"employee_id": "EMP-1067", "full_name": "Elena Rao", "department_name": "Educational Technology", "job_level": "Mid", "employment_type": "Full-Time", "hire_date": "2024-05-24", "hire_year_month": "2024-05", "base_salary": 87000, "total_compensation": 88500, "salary_band_label": "Band 3: $85k - $109.9k"}, {"employee_id": "EMP-1055", "full_name": "Vikram Bennett", "department_name": "Educational Technology", "job_level": "Mid", "employment_type": "Full-Time", "hire_date": "2024-08-10", "hire_year_month": "2024-08", "base_salary": 80500, "total_compensation": 80500, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1064", "full_name": "Chloe Howard", "department_name": "Educational Technology", "job_level": "Mid", "employment_type": "Part-Time", "hire_date": "2024-02-29", "hire_year_month": "2024-02", "base_salary": 80000, "total_compensation": 84000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1056", "full_name": "Aisha Ramirez", "department_name": "Educational Technology", "job_level": "Mid", "employment_type": "Contract", "hire_date": "2024-10-04", "hire_year_month": "2024-10", "base_salary": 79500, "total_compensation": 83000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1061", "full_name": "Claire Foster", "department_name": "Educational Technology", "job_level": "Mid", "employment_type": "Part-Time", "hire_date": "2026-05-14", "hire_year_month": "2026-05", "base_salary": 77500, "total_compensation": 79000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1060", "full_name": "Hannah Kim", "department_name": "Educational Technology", "job_level": "Junior", "employment_type": "Full-Time", "hire_date": "2025-03-18", "hire_year_month": "2025-03", "base_salary": 69000, "total_compensation": 70000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1048", "full_name": "Nora Singh", "department_name": "Educational Technology", "job_level": "Junior", "employment_type": "Contract", "hire_date": "2025-10-08", "hire_year_month": "2025-10", "base_salary": 68500, "total_compensation": 71000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1054", "full_name": "Elena Ramirez", "department_name": "Educational Technology", "job_level": "Junior", "employment_type": "Contract", "hire_date": "2026-07-25", "hire_year_month": "2026-07", "base_salary": 65500, "total_compensation": 66000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1046", "full_name": "Maya Ramirez", "department_name": "Educational Technology", "job_level": "Junior", "employment_type": "Part-Time", "hire_date": "2025-10-08", "hire_year_month": "2025-10", "base_salary": 64500, "total_compensation": 67000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1062", "full_name": "Vikram Bennett", "department_name": "Educational Technology", "job_level": "Junior", "employment_type": "Part-Time", "hire_date": "2026-03-13", "hire_year_month": "2026-03", "base_salary": 63500, "total_compensation": 65500, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1059", "full_name": "Ethan Martinez", "department_name": "Educational Technology", "job_level": "Junior", "employment_type": "Full-Time", "hire_date": "2025-07-14", "hire_year_month": "2025-07", "base_salary": 62500, "total_compensation": 64000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1070", "full_name": "Nadia Nguyen", "department_name": "Educational Technology", "job_level": "Junior", "employment_type": "Full-Time", "hire_date": "2026-03-27", "hire_year_month": "2026-03", "base_salary": 62500, "total_compensation": 65500, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1038", "full_name": "Claire Price", "department_name": "Educational Technology", "job_level": "Junior", "employment_type": "Part-Time", "hire_date": "2026-06-27", "hire_year_month": "2026-06", "base_salary": 62000, "total_compensation": 63000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1044", "full_name": "Ananya Brooks", "department_name": "Educational Technology", "job_level": "Junior", "employment_type": "Full-Time", "hire_date": "2025-11-07", "hire_year_month": "2025-11", "base_salary": 61000, "total_compensation": 64000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1068", "full_name": "Grace Howard", "department_name": "Educational Technology", "job_level": "Junior", "employment_type": "Contract", "hire_date": "2024-09-19", "hire_year_month": "2024-09", "base_salary": 60000, "total_compensation": 61500, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1083", "full_name": "Zara Carter", "department_name": "Institutional Research", "job_level": "Director", "employment_type": "Part-Time", "hire_date": "2024-08-02", "hire_year_month": "2024-08", "base_salary": 162000, "total_compensation": 170500, "salary_band_label": "Band 5: >= $135k"}, {"employee_id": "EMP-1073", "full_name": "Nora Desai", "department_name": "Institutional Research", "job_level": "Lead", "employment_type": "Contract", "hire_date": "2026-06-14", "hire_year_month": "2026-06", "base_salary": 134500, "total_compensation": 137500, "salary_band_label": "Band 4: $110k - $134.9k"}, {"employee_id": "EMP-1101", "full_name": "Mateo Bennett", "department_name": "Institutional Research", "job_level": "Lead", "employment_type": "Full-Time", "hire_date": "2025-07-17", "hire_year_month": "2025-07", "base_salary": 129000, "total_compensation": 138000, "salary_band_label": "Band 4: $110k - $134.9k"}, {"employee_id": "EMP-1071", "full_name": "Nadia Carter", "department_name": "Institutional Research", "job_level": "Senior", "employment_type": "Full-Time", "hire_date": "2024-09-08", "hire_year_month": "2024-09", "base_salary": 117500, "total_compensation": 128000, "salary_band_label": "Band 4: $110k - $134.9k"}, {"employee_id": "EMP-1087", "full_name": "Caleb Ward", "department_name": "Institutional Research", "job_level": "Senior", "employment_type": "Full-Time", "hire_date": "2024-05-07", "hire_year_month": "2024-05", "base_salary": 109500, "total_compensation": 115000, "salary_band_label": "Band 3: $85k - $109.9k"}, {"employee_id": "EMP-1089", "full_name": "Benjamin Carter", "department_name": "Institutional Research", "job_level": "Senior", "employment_type": "Contract", "hire_date": "2025-04-23", "hire_year_month": "2025-04", "base_salary": 105000, "total_compensation": 106500, "salary_band_label": "Band 3: $85k - $109.9k"}, {"employee_id": "EMP-1081", "full_name": "Grace Hassan", "department_name": "Institutional Research", "job_level": "Senior", "employment_type": "Full-Time", "hire_date": "2026-12-14", "hire_year_month": "2026-12", "base_salary": 104500, "total_compensation": 114500, "salary_band_label": "Band 3: $85k - $109.9k"}, {"employee_id": "EMP-1090", "full_name": "Aisha Chen", "department_name": "Institutional Research", "job_level": "Senior", "employment_type": "Full-Time", "hire_date": "2025-02-13", "hire_year_month": "2025-02", "base_salary": 104000, "total_compensation": 115000, "salary_band_label": "Band 3: $85k - $109.9k"}, {"employee_id": "EMP-1075", "full_name": "Lucas Price", "department_name": "Institutional Research", "job_level": "Senior", "employment_type": "Full-Time", "hire_date": "2024-03-03", "hire_year_month": "2024-03", "base_salary": 98500, "total_compensation": 101000, "salary_band_label": "Band 3: $85k - $109.9k"}, {"employee_id": "EMP-1076", "full_name": "Fatima Hassan", "department_name": "Institutional Research", "job_level": "Senior", "employment_type": "Part-Time", "hire_date": "2025-07-30", "hire_year_month": "2025-07", "base_salary": 98500, "total_compensation": 101000, "salary_band_label": "Band 3: $85k - $109.9k"}, {"employee_id": "EMP-1095", "full_name": "Leila Desai", "department_name": "Institutional Research", "job_level": "Senior", "employment_type": "Full-Time", "hire_date": "2025-12-17", "hire_year_month": "2025-12", "base_salary": 98500, "total_compensation": 107000, "salary_band_label": "Band 3: $85k - $109.9k"}, {"employee_id": "EMP-1099", "full_name": "Hannah Murphy", "department_name": "Institutional Research", "job_level": "Mid", "employment_type": "Contract", "hire_date": "2024-03-04", "hire_year_month": "2024-03", "base_salary": 89500, "total_compensation": 90000, "salary_band_label": "Band 3: $85k - $109.9k"}, {"employee_id": "EMP-1079", "full_name": "Owen Foster", "department_name": "Institutional Research", "job_level": "Mid", "employment_type": "Contract", "hire_date": "2025-11-12", "hire_year_month": "2025-11", "base_salary": 87500, "total_compensation": 91500, "salary_band_label": "Band 3: $85k - $109.9k"}, {"employee_id": "EMP-1102", "full_name": "Lucas Martinez", "department_name": "Institutional Research", "job_level": "Mid", "employment_type": "Full-Time", "hire_date": "2026-11-10", "hire_year_month": "2026-11", "base_salary": 86000, "total_compensation": 87500, "salary_band_label": "Band 3: $85k - $109.9k"}, {"employee_id": "EMP-1072", "full_name": "Nora Chen", "department_name": "Institutional Research", "job_level": "Mid", "employment_type": "Full-Time", "hire_date": "2026-05-14", "hire_year_month": "2026-05", "base_salary": 84500, "total_compensation": 84500, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1093", "full_name": "Marcus Torres", "department_name": "Institutional Research", "job_level": "Mid", "employment_type": "Full-Time", "hire_date": "2024-02-26", "hire_year_month": "2024-02", "base_salary": 84000, "total_compensation": 86000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1097", "full_name": "Aisha Chen", "department_name": "Institutional Research", "job_level": "Mid", "employment_type": "Contract", "hire_date": "2026-04-11", "hire_year_month": "2026-04", "base_salary": 84000, "total_compensation": 84500, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1082", "full_name": "Zara Brooks", "department_name": "Institutional Research", "job_level": "Mid", "employment_type": "Full-Time", "hire_date": "2024-09-20", "hire_year_month": "2024-09", "base_salary": 83500, "total_compensation": 83500, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1092", "full_name": "Benjamin Johnson", "department_name": "Institutional Research", "job_level": "Mid", "employment_type": "Full-Time", "hire_date": "2025-07-15", "hire_year_month": "2025-07", "base_salary": 83500, "total_compensation": 86500, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1074", "full_name": "Owen Martinez", "department_name": "Institutional Research", "job_level": "Mid", "employment_type": "Full-Time", "hire_date": "2025-05-21", "hire_year_month": "2025-05", "base_salary": 82500, "total_compensation": 85000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1084", "full_name": "Owen Bennett", "department_name": "Institutional Research", "job_level": "Mid", "employment_type": "Full-Time", "hire_date": "2025-06-05", "hire_year_month": "2025-06", "base_salary": 79500, "total_compensation": 79500, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1091", "full_name": "Mateo Murphy", "department_name": "Institutional Research", "job_level": "Mid", "employment_type": "Full-Time", "hire_date": "2024-05-06", "hire_year_month": "2024-05", "base_salary": 78500, "total_compensation": 79000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1080", "full_name": "Ethan Silva", "department_name": "Institutional Research", "job_level": "Mid", "employment_type": "Contract", "hire_date": "2025-10-12", "hire_year_month": "2025-10", "base_salary": 77500, "total_compensation": 79000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1086", "full_name": "Daniel Brooks", "department_name": "Institutional Research", "job_level": "Junior", "employment_type": "Full-Time", "hire_date": "2025-04-11", "hire_year_month": "2025-04", "base_salary": 68000, "total_compensation": 71000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1094", "full_name": "Ethan Nguyen", "department_name": "Institutional Research", "job_level": "Junior", "employment_type": "Full-Time", "hire_date": "2026-08-25", "hire_year_month": "2026-08", "base_salary": 68000, "total_compensation": 69000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1085", "full_name": "Julia Bennett", "department_name": "Institutional Research", "job_level": "Junior", "employment_type": "Part-Time", "hire_date": "2024-11-10", "hire_year_month": "2024-11", "base_salary": 66000, "total_compensation": 66000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1077", "full_name": "Grace Chen", "department_name": "Institutional Research", "job_level": "Junior", "employment_type": "Contract", "hire_date": "2025-05-11", "hire_year_month": "2025-05", "base_salary": 62500, "total_compensation": 66000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1096", "full_name": "Nadia Ward", "department_name": "Institutional Research", "job_level": "Junior", "employment_type": "Part-Time", "hire_date": "2025-08-17", "hire_year_month": "2025-08", "base_salary": 62500, "total_compensation": 66000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1100", "full_name": "Caleb Foster", "department_name": "Institutional Research", "job_level": "Junior", "employment_type": "Full-Time", "hire_date": "2025-04-09", "hire_year_month": "2025-04", "base_salary": 62500, "total_compensation": 63000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1098", "full_name": "Samuel Ramirez", "department_name": "Institutional Research", "job_level": "Junior", "employment_type": "Full-Time", "hire_date": "2026-06-28", "hire_year_month": "2026-06", "base_salary": 61500, "total_compensation": 65000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1078", "full_name": "Benjamin Cooper", "department_name": "Institutional Research", "job_level": "Junior", "employment_type": "Full-Time", "hire_date": "2026-04-12", "hire_year_month": "2026-04", "base_salary": 60500, "total_compensation": 62000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1088", "full_name": "Maya Morgan", "department_name": "Institutional Research", "job_level": "Junior", "employment_type": "Full-Time", "hire_date": "2024-06-06", "hire_year_month": "2024-06", "base_salary": 59500, "total_compensation": 60500, "salary_band_label": "Band 1: < $60k"}, {"employee_id": "EMP-1117", "full_name": "Zara Patel", "department_name": "Student Services", "job_level": "Director", "employment_type": "Part-Time", "hire_date": "2025-07-20", "hire_year_month": "2025-07", "base_salary": 137000, "total_compensation": 144000, "salary_band_label": "Band 5: >= $135k"}, {"employee_id": "EMP-1115", "full_name": "Sophia Martinez", "department_name": "Student Services", "job_level": "Director", "employment_type": "Full-Time", "hire_date": "2026-05-22", "hire_year_month": "2026-05", "base_salary": 134500, "total_compensation": 140000, "salary_band_label": "Band 4: $110k - $134.9k"}, {"employee_id": "EMP-1107", "full_name": "Hannah Kulkarni", "department_name": "Student Services", "job_level": "Director", "employment_type": "Part-Time", "hire_date": "2026-06-24", "hire_year_month": "2026-06", "base_salary": 126500, "total_compensation": 129000, "salary_band_label": "Band 4: $110k - $134.9k"}, {"employee_id": "EMP-1136", "full_name": "Aisha Desai", "department_name": "Student Services", "job_level": "Director", "employment_type": "Contract", "hire_date": "2026-04-06", "hire_year_month": "2026-04", "base_salary": 117500, "total_compensation": 126000, "salary_band_label": "Band 4: $110k - $134.9k"}, {"employee_id": "EMP-1113", "full_name": "Daniel Reed", "department_name": "Student Services", "job_level": "Lead", "employment_type": "Part-Time", "hire_date": "2025-05-12", "hire_year_month": "2025-05", "base_salary": 111500, "total_compensation": 123000, "salary_band_label": "Band 4: $110k - $134.9k"}, {"employee_id": "EMP-1103", "full_name": "Samuel Williams", "department_name": "Student Services", "job_level": "Lead", "employment_type": "Contract", "hire_date": "2024-01-10", "hire_year_month": "2024-01", "base_salary": 108000, "total_compensation": 113000, "salary_band_label": "Band 3: $85k - $109.9k"}, {"employee_id": "EMP-1118", "full_name": "Fatima Howard", "department_name": "Student Services", "job_level": "Lead", "employment_type": "Contract", "hire_date": "2025-12-26", "hire_year_month": "2025-12", "base_salary": 101000, "total_compensation": 105500, "salary_band_label": "Band 3: $85k - $109.9k"}, {"employee_id": "EMP-1127", "full_name": "Nadia Brooks", "department_name": "Student Services", "job_level": "Lead", "employment_type": "Contract", "hire_date": "2026-07-22", "hire_year_month": "2026-07", "base_salary": 96000, "total_compensation": 103000, "salary_band_label": "Band 3: $85k - $109.9k"}, {"employee_id": "EMP-1116", "full_name": "Grace Thompson", "department_name": "Student Services", "job_level": "Lead", "employment_type": "Part-Time", "hire_date": "2026-02-24", "hire_year_month": "2026-02", "base_salary": 95000, "total_compensation": 99500, "salary_band_label": "Band 3: $85k - $109.9k"}, {"employee_id": "EMP-1137", "full_name": "Fatima Carter", "department_name": "Student Services", "job_level": "Lead", "employment_type": "Full-Time", "hire_date": "2025-10-25", "hire_year_month": "2025-10", "base_salary": 94000, "total_compensation": 96000, "salary_band_label": "Band 3: $85k - $109.9k"}, {"employee_id": "EMP-1114", "full_name": "Ananya Martinez", "department_name": "Student Services", "job_level": "Senior", "employment_type": "Full-Time", "hire_date": "2024-01-24", "hire_year_month": "2024-01", "base_salary": 86500, "total_compensation": 91500, "salary_band_label": "Band 3: $85k - $109.9k"}, {"employee_id": "EMP-1135", "full_name": "Nora Kulkarni", "department_name": "Student Services", "job_level": "Senior", "employment_type": "Contract", "hire_date": "2025-04-02", "hire_year_month": "2025-04", "base_salary": 86000, "total_compensation": 95000, "salary_band_label": "Band 3: $85k - $109.9k"}, {"employee_id": "EMP-1123", "full_name": "Ananya Ward", "department_name": "Student Services", "job_level": "Senior", "employment_type": "Full-Time", "hire_date": "2026-01-23", "hire_year_month": "2026-01", "base_salary": 84500, "total_compensation": 94000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1125", "full_name": "Owen Patel", "department_name": "Student Services", "job_level": "Senior", "employment_type": "Contract", "hire_date": "2025-04-02", "hire_year_month": "2025-04", "base_salary": 82000, "total_compensation": 92500, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1138", "full_name": "Ethan Reed", "department_name": "Student Services", "job_level": "Senior", "employment_type": "Part-Time", "hire_date": "2025-08-30", "hire_year_month": "2025-08", "base_salary": 82000, "total_compensation": 89000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1119", "full_name": "Maya Morgan", "department_name": "Student Services", "job_level": "Senior", "employment_type": "Full-Time", "hire_date": "2024-07-21", "hire_year_month": "2024-07", "base_salary": 76000, "total_compensation": 87000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1133", "full_name": "Omar Johnson", "department_name": "Student Services", "job_level": "Senior", "employment_type": "Full-Time", "hire_date": "2024-02-04", "hire_year_month": "2024-02", "base_salary": 72500, "total_compensation": 75500, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1132", "full_name": "Ananya Williams", "department_name": "Student Services", "job_level": "Senior", "employment_type": "Part-Time", "hire_date": "2024-10-27", "hire_year_month": "2024-10", "base_salary": 72000, "total_compensation": 77000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1122", "full_name": "Owen Cooper", "department_name": "Student Services", "job_level": "Mid", "employment_type": "Full-Time", "hire_date": "2024-08-27", "hire_year_month": "2024-08", "base_salary": 71500, "total_compensation": 74000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1106", "full_name": "Rohan Rao", "department_name": "Student Services", "job_level": "Mid", "employment_type": "Full-Time", "hire_date": "2026-03-05", "hire_year_month": "2026-03", "base_salary": 70500, "total_compensation": 73500, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1112", "full_name": "Isaac Alvarez", "department_name": "Student Services", "job_level": "Mid", "employment_type": "Full-Time", "hire_date": "2026-04-27", "hire_year_month": "2026-04", "base_salary": 61500, "total_compensation": 65500, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1129", "full_name": "Noah Martinez", "department_name": "Student Services", "job_level": "Mid", "employment_type": "Part-Time", "hire_date": "2024-07-26", "hire_year_month": "2024-07", "base_salary": 61500, "total_compensation": 64000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1105", "full_name": "Aisha Murphy", "department_name": "Student Services", "job_level": "Mid", "employment_type": "Full-Time", "hire_date": "2026-02-27", "hire_year_month": "2026-02", "base_salary": 61000, "total_compensation": 62500, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1120", "full_name": "Marcus Nguyen", "department_name": "Student Services", "job_level": "Mid", "employment_type": "Contract", "hire_date": "2025-08-31", "hire_year_month": "2025-08", "base_salary": 60000, "total_compensation": 60500, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1126", "full_name": "Caleb Desai", "department_name": "Student Services", "job_level": "Mid", "employment_type": "Full-Time", "hire_date": "2024-03-21", "hire_year_month": "2024-03", "base_salary": 60000, "total_compensation": 60000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1131", "full_name": "Priya Cooper", "department_name": "Student Services", "job_level": "Mid", "employment_type": "Part-Time", "hire_date": "2024-05-24", "hire_year_month": "2024-05", "base_salary": 60000, "total_compensation": 61500, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1134", "full_name": "Elena O'Connor", "department_name": "Student Services", "job_level": "Mid", "employment_type": "Full-Time", "hire_date": "2024-08-24", "hire_year_month": "2024-08", "base_salary": 60000, "total_compensation": 63000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1128", "full_name": "Mateo Torres", "department_name": "Student Services", "job_level": "Mid", "employment_type": "Full-Time", "hire_date": "2026-04-19", "hire_year_month": "2026-04", "base_salary": 59500, "total_compensation": 63000, "salary_band_label": "Band 1: < $60k"}, {"employee_id": "EMP-1130", "full_name": "Priya Thompson", "department_name": "Student Services", "job_level": "Mid", "employment_type": "Contract", "hire_date": "2024-07-10", "hire_year_month": "2024-07", "base_salary": 59500, "total_compensation": 63000, "salary_band_label": "Band 1: < $60k"}, {"employee_id": "EMP-1108", "full_name": "Aarav Rao", "department_name": "Student Services", "job_level": "Junior", "employment_type": "Full-Time", "hire_date": "2024-06-06", "hire_year_month": "2024-06", "base_salary": 56000, "total_compensation": 57000, "salary_band_label": "Band 1: < $60k"}, {"employee_id": "EMP-1110", "full_name": "Marcus Reed", "department_name": "Student Services", "job_level": "Junior", "employment_type": "Full-Time", "hire_date": "2025-04-14", "hire_year_month": "2025-04", "base_salary": 56000, "total_compensation": 58000, "salary_band_label": "Band 1: < $60k"}, {"employee_id": "EMP-1104", "full_name": "Fatima Ward", "department_name": "Student Services", "job_level": "Junior", "employment_type": "Part-Time", "hire_date": "2025-12-11", "hire_year_month": "2025-12", "base_salary": 54500, "total_compensation": 58000, "salary_band_label": "Band 1: < $60k"}, {"employee_id": "EMP-1121", "full_name": "Omar Hassan", "department_name": "Student Services", "job_level": "Junior", "employment_type": "Full-Time", "hire_date": "2026-10-28", "hire_year_month": "2026-10", "base_salary": 54500, "total_compensation": 57000, "salary_band_label": "Band 1: < $60k"}, {"employee_id": "EMP-1124", "full_name": "Maya Foster", "department_name": "Student Services", "job_level": "Junior", "employment_type": "Full-Time", "hire_date": "2026-02-23", "hire_year_month": "2026-02", "base_salary": 51500, "total_compensation": 53500, "salary_band_label": "Band 1: < $60k"}, {"employee_id": "EMP-1109", "full_name": "Julia Desai", "department_name": "Student Services", "job_level": "Junior", "employment_type": "Contract", "hire_date": "2026-02-21", "hire_year_month": "2026-02", "base_salary": 51000, "total_compensation": 55000, "salary_band_label": "Band 1: < $60k"}, {"employee_id": "EMP-1111", "full_name": "Nadia Martinez", "department_name": "Student Services", "job_level": "Junior", "employment_type": "Full-Time", "hire_date": "2024-04-08", "hire_year_month": "2024-04", "base_salary": 50500, "total_compensation": 50500, "salary_band_label": "Band 1: < $60k"}, {"employee_id": "EMP-1155", "full_name": "Chloe Cooper", "department_name": "Finance & Grants", "job_level": "Director", "employment_type": "Full-Time", "hire_date": "2024-07-03", "hire_year_month": "2024-07", "base_salary": 154500, "total_compensation": 161000, "salary_band_label": "Band 5: >= $135k"}, {"employee_id": "EMP-1169", "full_name": "Grace Brooks", "department_name": "Finance & Grants", "job_level": "Director", "employment_type": "Part-Time", "hire_date": "2025-09-01", "hire_year_month": "2025-09", "base_salary": 144500, "total_compensation": 146500, "salary_band_label": "Band 5: >= $135k"}, {"employee_id": "EMP-1143", "full_name": "Samuel Alvarez", "department_name": "Finance & Grants", "job_level": "Lead", "employment_type": "Full-Time", "hire_date": "2025-08-16", "hire_year_month": "2025-08", "base_salary": 127500, "total_compensation": 129000, "salary_band_label": "Band 4: $110k - $134.9k"}, {"employee_id": "EMP-1153", "full_name": "Sophia Thompson", "department_name": "Finance & Grants", "job_level": "Lead", "employment_type": "Full-Time", "hire_date": "2024-02-12", "hire_year_month": "2024-02", "base_salary": 115000, "total_compensation": 122500, "salary_band_label": "Band 4: $110k - $134.9k"}, {"employee_id": "EMP-1165", "full_name": "Claire Morgan", "department_name": "Finance & Grants", "job_level": "Senior", "employment_type": "Full-Time", "hire_date": "2025-11-20", "hire_year_month": "2025-11", "base_salary": 108000, "total_compensation": 119000, "salary_band_label": "Band 3: $85k - $109.9k"}, {"employee_id": "EMP-1139", "full_name": "Nadia Cooper", "department_name": "Finance & Grants", "job_level": "Senior", "employment_type": "Full-Time", "hire_date": "2026-06-03", "hire_year_month": "2026-06", "base_salary": 105500, "total_compensation": 109500, "salary_band_label": "Band 3: $85k - $109.9k"}, {"employee_id": "EMP-1141", "full_name": "Nora Kim", "department_name": "Finance & Grants", "job_level": "Senior", "employment_type": "Full-Time", "hire_date": "2024-07-09", "hire_year_month": "2024-07", "base_salary": 103000, "total_compensation": 105000, "salary_band_label": "Band 3: $85k - $109.9k"}, {"employee_id": "EMP-1159", "full_name": "Omar Price", "department_name": "Finance & Grants", "job_level": "Senior", "employment_type": "Contract", "hire_date": "2026-07-12", "hire_year_month": "2026-07", "base_salary": 102500, "total_compensation": 112500, "salary_band_label": "Band 3: $85k - $109.9k"}, {"employee_id": "EMP-1144", "full_name": "Noah Kim", "department_name": "Finance & Grants", "job_level": "Senior", "employment_type": "Full-Time", "hire_date": "2025-12-22", "hire_year_month": "2025-12", "base_salary": 95000, "total_compensation": 97500, "salary_band_label": "Band 3: $85k - $109.9k"}, {"employee_id": "EMP-1152", "full_name": "Aarav Bennett", "department_name": "Finance & Grants", "job_level": "Senior", "employment_type": "Part-Time", "hire_date": "2026-02-21", "hire_year_month": "2026-02", "base_salary": 93500, "total_compensation": 96500, "salary_band_label": "Band 3: $85k - $109.9k"}, {"employee_id": "EMP-1142", "full_name": "Nadia Rao", "department_name": "Finance & Grants", "job_level": "Senior", "employment_type": "Contract", "hire_date": "2024-05-06", "hire_year_month": "2024-05", "base_salary": 92000, "total_compensation": 101500, "salary_band_label": "Band 3: $85k - $109.9k"}, {"employee_id": "EMP-1170", "full_name": "Claire Torres", "department_name": "Finance & Grants", "job_level": "Senior", "employment_type": "Full-Time", "hire_date": "2026-02-14", "hire_year_month": "2026-02", "base_salary": 92000, "total_compensation": 102500, "salary_band_label": "Band 3: $85k - $109.9k"}, {"employee_id": "EMP-1167", "full_name": "Julia Kim", "department_name": "Finance & Grants", "job_level": "Senior", "employment_type": "Full-Time", "hire_date": "2026-02-14", "hire_year_month": "2026-02", "base_salary": 90500, "total_compensation": 96000, "salary_band_label": "Band 3: $85k - $109.9k"}, {"employee_id": "EMP-1162", "full_name": "Vikram Martinez", "department_name": "Finance & Grants", "job_level": "Senior", "employment_type": "Part-Time", "hire_date": "2025-01-24", "hire_year_month": "2025-01", "base_salary": 89000, "total_compensation": 97000, "salary_band_label": "Band 3: $85k - $109.9k"}, {"employee_id": "EMP-1149", "full_name": "Daniel Nair", "department_name": "Finance & Grants", "job_level": "Mid", "employment_type": "Full-Time", "hire_date": "2026-06-28", "hire_year_month": "2026-06", "base_salary": 81500, "total_compensation": 85000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1140", "full_name": "Claire Howard", "department_name": "Finance & Grants", "job_level": "Mid", "employment_type": "Full-Time", "hire_date": "2025-10-06", "hire_year_month": "2025-10", "base_salary": 81000, "total_compensation": 81500, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1154", "full_name": "Leila Nguyen", "department_name": "Finance & Grants", "job_level": "Mid", "employment_type": "Full-Time", "hire_date": "2024-08-27", "hire_year_month": "2024-08", "base_salary": 81000, "total_compensation": 83000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1147", "full_name": "Daniel Rao", "department_name": "Finance & Grants", "job_level": "Mid", "employment_type": "Full-Time", "hire_date": "2026-07-22", "hire_year_month": "2026-07", "base_salary": 80000, "total_compensation": 83000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1168", "full_name": "Leila Kulkarni", "department_name": "Finance & Grants", "job_level": "Mid", "employment_type": "Full-Time", "hire_date": "2025-01-08", "hire_year_month": "2025-01", "base_salary": 79500, "total_compensation": 81500, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1163", "full_name": "Mateo Ramirez", "department_name": "Finance & Grants", "job_level": "Mid", "employment_type": "Full-Time", "hire_date": "2026-11-03", "hire_year_month": "2026-11", "base_salary": 78500, "total_compensation": 79000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1150", "full_name": "Liam Alvarez", "department_name": "Finance & Grants", "job_level": "Mid", "employment_type": "Full-Time", "hire_date": "2025-09-27", "hire_year_month": "2025-09", "base_salary": 77000, "total_compensation": 80500, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1164", "full_name": "Benjamin Martinez", "department_name": "Finance & Grants", "job_level": "Mid", "employment_type": "Full-Time", "hire_date": "2026-02-06", "hire_year_month": "2026-02", "base_salary": 73000, "total_compensation": 75500, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1166", "full_name": "Vikram Silva", "department_name": "Finance & Grants", "job_level": "Mid", "employment_type": "Full-Time", "hire_date": "2024-06-19", "hire_year_month": "2024-06", "base_salary": 72500, "total_compensation": 75000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1157", "full_name": "Chloe Chen", "department_name": "Finance & Grants", "job_level": "Mid", "employment_type": "Full-Time", "hire_date": "2026-11-14", "hire_year_month": "2026-11", "base_salary": 71500, "total_compensation": 75500, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1148", "full_name": "Caleb Rao", "department_name": "Finance & Grants", "job_level": "Mid", "employment_type": "Part-Time", "hire_date": "2024-11-18", "hire_year_month": "2024-11", "base_salary": 70500, "total_compensation": 70500, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1156", "full_name": "Leila Nguyen", "department_name": "Finance & Grants", "job_level": "Mid", "employment_type": "Full-Time", "hire_date": "2025-10-01", "hire_year_month": "2025-10", "base_salary": 70500, "total_compensation": 73500, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1161", "full_name": "Caleb Martinez", "department_name": "Finance & Grants", "job_level": "Mid", "employment_type": "Contract", "hire_date": "2025-08-14", "hire_year_month": "2025-08", "base_salary": 69500, "total_compensation": 72000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1145", "full_name": "Ananya Cooper", "department_name": "Finance & Grants", "job_level": "Mid", "employment_type": "Full-Time", "hire_date": "2024-03-04", "hire_year_month": "2024-03", "base_salary": 68500, "total_compensation": 70500, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1160", "full_name": "Mateo Martinez", "department_name": "Finance & Grants", "job_level": "Junior", "employment_type": "Full-Time", "hire_date": "2025-07-20", "hire_year_month": "2025-07", "base_salary": 59000, "total_compensation": 61000, "salary_band_label": "Band 1: < $60k"}, {"employee_id": "EMP-1158", "full_name": "Mateo Brooks", "department_name": "Finance & Grants", "job_level": "Junior", "employment_type": "Contract", "hire_date": "2024-12-25", "hire_year_month": "2024-12", "base_salary": 56000, "total_compensation": 57500, "salary_band_label": "Band 1: < $60k"}, {"employee_id": "EMP-1151", "full_name": "Priya Patel", "department_name": "Finance & Grants", "job_level": "Junior", "employment_type": "Full-Time", "hire_date": "2025-06-11", "hire_year_month": "2025-06", "base_salary": 55000, "total_compensation": 56000, "salary_band_label": "Band 1: < $60k"}, {"employee_id": "EMP-1146", "full_name": "Claire Alvarez", "department_name": "Finance & Grants", "job_level": "Junior", "employment_type": "Contract", "hire_date": "2024-05-26", "hire_year_month": "2024-05", "base_salary": 54000, "total_compensation": 57000, "salary_band_label": "Band 1: < $60k"}, {"employee_id": "EMP-1179", "full_name": "Maya Hassan", "department_name": "Human Resources", "job_level": "Lead", "employment_type": "Full-Time", "hire_date": "2026-05-20", "hire_year_month": "2026-05", "base_salary": 117500, "total_compensation": 128000, "salary_band_label": "Band 4: $110k - $134.9k"}, {"employee_id": "EMP-1192", "full_name": "Marcus Rao", "department_name": "Human Resources", "job_level": "Lead", "employment_type": "Contract", "hire_date": "2026-06-13", "hire_year_month": "2026-06", "base_salary": 111000, "total_compensation": 121500, "salary_band_label": "Band 4: $110k - $134.9k"}, {"employee_id": "EMP-1178", "full_name": "Zara Murphy", "department_name": "Human Resources", "job_level": "Lead", "employment_type": "Full-Time", "hire_date": "2026-07-11", "hire_year_month": "2026-07", "base_salary": 104000, "total_compensation": 112500, "salary_band_label": "Band 3: $85k - $109.9k"}, {"employee_id": "EMP-1182", "full_name": "Omar Morgan", "department_name": "Human Resources", "job_level": "Senior", "employment_type": "Full-Time", "hire_date": "2024-05-22", "hire_year_month": "2024-05", "base_salary": 96500, "total_compensation": 103000, "salary_band_label": "Band 3: $85k - $109.9k"}, {"employee_id": "EMP-1185", "full_name": "Claire Howard", "department_name": "Human Resources", "job_level": "Senior", "employment_type": "Full-Time", "hire_date": "2025-01-12", "hire_year_month": "2025-01", "base_salary": 94500, "total_compensation": 103000, "salary_band_label": "Band 3: $85k - $109.9k"}, {"employee_id": "EMP-1188", "full_name": "Ethan Johnson", "department_name": "Human Resources", "job_level": "Senior", "employment_type": "Full-Time", "hire_date": "2026-06-23", "hire_year_month": "2026-06", "base_salary": 93500, "total_compensation": 100500, "salary_band_label": "Band 3: $85k - $109.9k"}, {"employee_id": "EMP-1174", "full_name": "Maya Ramirez", "department_name": "Human Resources", "job_level": "Senior", "employment_type": "Full-Time", "hire_date": "2024-08-02", "hire_year_month": "2024-08", "base_salary": 91500, "total_compensation": 101000, "salary_band_label": "Band 3: $85k - $109.9k"}, {"employee_id": "EMP-1193", "full_name": "Sophia Morgan", "department_name": "Human Resources", "job_level": "Senior", "employment_type": "Full-Time", "hire_date": "2024-11-27", "hire_year_month": "2024-11", "base_salary": 91500, "total_compensation": 100500, "salary_band_label": "Band 3: $85k - $109.9k"}, {"employee_id": "EMP-1190", "full_name": "Daniel Singh", "department_name": "Human Resources", "job_level": "Senior", "employment_type": "Full-Time", "hire_date": "2025-08-28", "hire_year_month": "2025-08", "base_salary": 85500, "total_compensation": 95000, "salary_band_label": "Band 3: $85k - $109.9k"}, {"employee_id": "EMP-1184", "full_name": "Lucas Rao", "department_name": "Human Resources", "job_level": "Senior", "employment_type": "Full-Time", "hire_date": "2025-11-15", "hire_year_month": "2025-11", "base_salary": 83000, "total_compensation": 93000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1199", "full_name": "Omar Torres", "department_name": "Human Resources", "job_level": "Senior", "employment_type": "Contract", "hire_date": "2025-10-20", "hire_year_month": "2025-10", "base_salary": 82500, "total_compensation": 94000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1175", "full_name": "Chloe Nair", "department_name": "Human Resources", "job_level": "Senior", "employment_type": "Full-Time", "hire_date": "2026-06-18", "hire_year_month": "2026-06", "base_salary": 82000, "total_compensation": 83000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1176", "full_name": "Isaac Murphy", "department_name": "Human Resources", "job_level": "Senior", "employment_type": "Full-Time", "hire_date": "2026-10-29", "hire_year_month": "2026-10", "base_salary": 82000, "total_compensation": 85000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1189", "full_name": "Fatima Carter", "department_name": "Human Resources", "job_level": "Mid", "employment_type": "Contract", "hire_date": "2025-07-04", "hire_year_month": "2025-07", "base_salary": 76500, "total_compensation": 80500, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1197", "full_name": "Fatima Kulkarni", "department_name": "Human Resources", "job_level": "Mid", "employment_type": "Contract", "hire_date": "2025-06-24", "hire_year_month": "2025-06", "base_salary": 72500, "total_compensation": 73000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1198", "full_name": "Noah Reed", "department_name": "Human Resources", "job_level": "Mid", "employment_type": "Full-Time", "hire_date": "2024-09-12", "hire_year_month": "2024-09", "base_salary": 71500, "total_compensation": 73000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1191", "full_name": "Rohan Morgan", "department_name": "Human Resources", "job_level": "Mid", "employment_type": "Full-Time", "hire_date": "2024-12-11", "hire_year_month": "2024-12", "base_salary": 71000, "total_compensation": 74000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1171", "full_name": "Chloe Rao", "department_name": "Human Resources", "job_level": "Mid", "employment_type": "Part-Time", "hire_date": "2025-05-05", "hire_year_month": "2025-05", "base_salary": 70500, "total_compensation": 73000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1173", "full_name": "Aisha Price", "department_name": "Human Resources", "job_level": "Mid", "employment_type": "Full-Time", "hire_date": "2026-05-11", "hire_year_month": "2026-05", "base_salary": 70000, "total_compensation": 74000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1183", "full_name": "Marcus Desai", "department_name": "Human Resources", "job_level": "Mid", "employment_type": "Full-Time", "hire_date": "2024-02-07", "hire_year_month": "2024-02", "base_salary": 69500, "total_compensation": 71500, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1195", "full_name": "Mateo Morgan", "department_name": "Human Resources", "job_level": "Mid", "employment_type": "Part-Time", "hire_date": "2026-07-02", "hire_year_month": "2026-07", "base_salary": 69500, "total_compensation": 72000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1172", "full_name": "Benjamin Brooks", "department_name": "Human Resources", "job_level": "Mid", "employment_type": "Contract", "hire_date": "2025-02-05", "hire_year_month": "2025-02", "base_salary": 68500, "total_compensation": 72000, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1196", "full_name": "Nora Thompson", "department_name": "Human Resources", "job_level": "Mid", "employment_type": "Contract", "hire_date": "2024-08-24", "hire_year_month": "2024-08", "base_salary": 68000, "total_compensation": 69500, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1200", "full_name": "Zara Torres", "department_name": "Human Resources", "job_level": "Mid", "employment_type": "Full-Time", "hire_date": "2026-01-14", "hire_year_month": "2026-01", "base_salary": 66500, "total_compensation": 67500, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1194", "full_name": "Marcus Kim", "department_name": "Human Resources", "job_level": "Junior", "employment_type": "Part-Time", "hire_date": "2026-01-15", "hire_year_month": "2026-01", "base_salary": 60000, "total_compensation": 62500, "salary_band_label": "Band 2: $60k - $84.9k"}, {"employee_id": "EMP-1187", "full_name": "Owen Nair", "department_name": "Human Resources", "job_level": "Junior", "employment_type": "Full-Time", "hire_date": "2025-08-12", "hire_year_month": "2025-08", "base_salary": 58000, "total_compensation": 59500, "salary_band_label": "Band 1: < $60k"}, {"employee_id": "EMP-1180", "full_name": "Caleb Johnson", "department_name": "Human Resources", "job_level": "Junior", "employment_type": "Full-Time", "hire_date": "2024-05-12", "hire_year_month": "2024-05", "base_salary": 54500, "total_compensation": 58000, "salary_band_label": "Band 1: < $60k"}, {"employee_id": "EMP-1181", "full_name": "Lucas Carter", "department_name": "Human Resources", "job_level": "Junior", "employment_type": "Part-Time", "hire_date": "2025-12-27", "hire_year_month": "2025-12", "base_salary": 54500, "total_compensation": 54500, "salary_band_label": "Band 1: < $60k"}, {"employee_id": "EMP-1177", "full_name": "Daniel Alvarez", "department_name": "Human Resources", "job_level": "Junior", "employment_type": "Full-Time", "hire_date": "2025-11-21", "hire_year_month": "2025-11", "base_salary": 53000, "total_compensation": 53500, "salary_band_label": "Band 1: < $60k"}, {"employee_id": "EMP-1186", "full_name": "Marcus Silva", "department_name": "Human Resources", "job_level": "Junior", "employment_type": "Part-Time", "hire_date": "2025-10-12", "hire_year_month": "2025-10", "base_salary": 51000, "total_compensation": 51000, "salary_band_label": "Band 1: < $60k"}];
+
+const BAND_COLORS = {
+  "Band 1: < $60k": "#38bdf8",
+  "Band 2: $60k - $84.9k": "#818cf8",
+  "Band 3: $85k - $109.9k": "#34d399",
+  "Band 4: $110k - $134.9k": "#fbbf24",
+  "Band 5: >= $135k": "#fb7185"
+};
+const BAND_ORDER = Object.keys(BAND_COLORS);
+
+const fmtMoney = (n) => "$" + Math.round(n).toLocaleString("en-US");
+const fmtMoney2 = (n) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+function populateSelect(id, values) {
+  const sel = document.getElementById(id);
+  values.forEach(v => {
+    const opt = document.createElement("option");
+    opt.value = v;
+    opt.textContent = v;
+    sel.appendChild(opt);
+  });
+}
+
+populateSelect("fDept", [...new Set(RAW_DATA.map(d => d.department_name))].sort());
+populateSelect("fLevel", ["Junior", "Mid", "Senior", "Lead", "Director"]);
+populateSelect("fType", [...new Set(RAW_DATA.map(d => d.employment_type))].sort());
+populateSelect("fYear", [...new Set(RAW_DATA.map(d => d.hire_date.slice(0, 4)))].sort());
+
+function computeDeptRanks(rows) {
+  const byDept = {};
+  rows.forEach(r => {
+    (byDept[r.department_name] ||= []).push(r);
+  });
+  const ranked = [];
+  Object.entries(byDept).forEach(([dept, list]) => {
+    list.sort((a, b) => b.base_salary - a.base_salary || a.employee_id.localeCompare(b.employee_id));
+    const distinct = [...new Set(list.map(x => x.base_salary))].sort((a, b) => b - a);
+    const denseMap = Object.fromEntries(distinct.map((s, i) => [s, i + 1]));
+    let lastSal = null, curRank = 0;
+    list.forEach((r, idx) => {
+      if (r.base_salary !== lastSal) { curRank = idx + 1; lastSal = r.base_salary; }
+      ranked.push({ ...r, rank: curRank, dense_rank: denseMap[r.base_salary] });
+    });
+  });
+  return ranked;
+}
+
+function render() {
+  const fDept = document.getElementById("fDept").value;
+  const fLevel = document.getElementById("fLevel").value;
+  const fType = document.getElementById("fType").value;
+  const fYear = document.getElementById("fYear").value;
+
+  const filtered = RAW_DATA.filter(r =>
+    (fDept === "ALL" || r.department_name === fDept) &&
+    (fLevel === "ALL" || r.job_level === fLevel) &&
+    (fType === "ALL" || r.employment_type === fType) &&
+    (fYear === "ALL" || r.hire_date.startsWith(fYear))
+  );
+
+  const ranked = computeDeptRanks(filtered);
+  const hc = filtered.length;
+  const sumSal = filtered.reduce((a, b) => a + b.base_salary, 0);
+  const sumComp = filtered.reduce((a, b) => a + b.total_compensation, 0);
+  const sortedSals = filtered.map(r => r.base_salary).sort((a, b) => a - b);
+  const med = hc ? (hc % 2 ? sortedSals[(hc - 1) / 2] : (sortedSals[hc / 2 - 1] + sortedSals[hc / 2]) / 2) : 0;
+  const divergent = ranked.filter(r => r.rank !== r.dense_rank).length;
+
+  document.getElementById("kHeadcount").textContent = hc.toLocaleString();
+  document.getElementById("kAvgSalary").textContent = hc ? fmtMoney2(sumSal / hc) : "$0.00";
+  document.getElementById("kMedSalary").textContent = "Median: " + fmtMoney(med);
+  document.getElementById("kPayroll").textContent = fmtMoney(sumSal);
+  document.getElementById("kTotalComp").textContent = "Total Comp: " + fmtMoney(sumComp);
+  document.getElementById("kTies").textContent = divergent.toLocaleString();
+
+  // Drill-down bar chart: Department or Job Level if single Dept selected
+  const isDrill = fDept !== "ALL";
+  document.getElementById("deptChartTitle").textContent = isDrill
+    ? `Drill-Down: ${fDept} by Job Level`
+    : "Average Base Salary by Department";
+  document.getElementById("drillHint").textContent = isDrill
+    ? "Showing Job Levels (click Reset or select All Departments)"
+    : "Click a bar to drill into Job Levels";
+
+  const groupField = isDrill ? "job_level" : "department_name";
+  const groups = {};
+  filtered.forEach(r => { (groups[r[groupField]] ||= []).push(r.base_salary); });
+  const barItems = Object.entries(groups)
+    .map(([k, arr]) => ({ label: k, avg: arr.reduce((a, b) => a + b, 0) / arr.length, count: arr.length }))
+    .sort((a, b) => b.avg - a.avg);
+  const maxAvg = Math.max(...barItems.map(b => b.avg), 1);
+
+  const deptBarsEl = document.getElementById("deptBars");
+  deptBarsEl.innerHTML = barItems.map(b => `
+    <div class="bar-row" data-key="${b.label}">
+      <div class="bar-label" title="${b.label} (${b.count})">${b.label} (${b.count})</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${(b.avg / maxAvg * 100).toFixed(1)}%"></div></div>
+      <div class="bar-val">${fmtMoney(b.avg)}</div>
+    </div>
+  `).join("");
+
+  if (!isDrill) {
+    deptBarsEl.querySelectorAll(".bar-row").forEach(el => {
+      el.addEventListener("click", () => {
+        document.getElementById("fDept").value = el.dataset.key;
+        render();
+      });
+    });
+  }
+
+  // Salary band stacked bars
+  document.getElementById("bandLegend").innerHTML = BAND_ORDER.map(b =>
+    `<span class="legend-item"><span class="dot" style="background:${BAND_COLORS[b]}"></span>${b}</span>`
+  ).join("");
+
+  const bandGroups = {};
+  filtered.forEach(r => {
+    (bandGroups[r.department_name] ||= {});
+    bandGroups[r.department_name][r.salary_band_label] = (bandGroups[r.department_name][r.salary_band_label] || 0) + 1;
+  });
+  const bandDepts = Object.keys(bandGroups).sort();
+  document.getElementById("bandBars").innerHTML = bandDepts.map(dept => {
+    const counts = bandGroups[dept];
+    const total = Object.values(counts).reduce((a, b) => a + b, 0);
+    const segs = BAND_ORDER.map(b => {
+      const c = counts[b] || 0;
+      const pct = total ? (c / total * 100) : 0;
+      return c ? `<div title="${dept} | ${b}: ${c} (${pct.toFixed(1)}%)" style="width:${pct.toFixed(2)}%;background:${BAND_COLORS[b]}"></div>` : "";
+    }).join("");
+    return `<div class="stacked-row"><div class="bar-label">${dept}</div><div class="stacked-track">${segs}</div><div class="bar-val">${total}</div></div>`;
+  }).join("");
+
+  // Monthly hiring trend SVG
+  const byMonth = {};
+  filtered.forEach(r => { byMonth[r.hire_year_month] = (byMonth[r.hire_year_month] || 0) + 1; });
+  const months = Object.keys(byMonth).sort();
+  const svg = document.getElementById("trendSvg");
+  if (!months.length) {
+    svg.innerHTML = `<text x="320" y="115" fill="#94a3b8" text-anchor="middle">No data for current filter</text>`;
+  } else {
+    let cum = 0;
+    const pts = months.map(m => { cum += byMonth[m]; return { m, hires: byMonth[m], cum }; });
+    const maxH = Math.max(...pts.map(p => p.hires), 1);
+    const maxC = Math.max(...pts.map(p => p.cum), 1);
+    const padL = 36, padR = 40, padT = 18, padB = 34;
+    const w = 640 - padL - padR, h = 230 - padT - padB;
+    const step = w / pts.length;
+    const barW = Math.max(4, step * 0.65);
+
+    const bars = pts.map((p, i) => {
+      const bh = (p.hires / maxH) * h;
+      const x = padL + i * step + (step - barW) / 2;
+      const y = padT + h - bh;
+      return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="#38bdf8" opacity="0.75"><title>${p.m}: ${p.hires} hires (Cumulative: ${p.cum})</title></rect>`;
+    }).join("");
+
+    const linePts = pts.map((p, i) => {
+      const x = padL + i * step + step / 2;
+      const y = padT + h - (p.cum / maxC) * h;
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    }).join(" ");
+
+    const labels = pts.filter((_, i) => i === 0 || i === pts.length - 1 || i % Math.ceil(pts.length / 6) === 0).map(p => {
+      const i = pts.indexOf(p);
+      const x = padL + i * step + step / 2;
+      return `<text x="${x.toFixed(1)}" y="216" fill="#94a3b8" font-size="10" text-anchor="middle">${p.m}</text>`;
+    }).join("");
+
+    svg.innerHTML = `
+      <line x1="${padL}" y1="${padT + h}" x2="${640 - padR}" y2="${padT + h}" stroke="#334155"/>
+      ${bars}
+      <polyline fill="none" stroke="#fbbf24" stroke-width="2.2" points="${linePts}"/>
+      ${labels}
+      <text x="6" y="${padT + 8}" fill="#38bdf8" font-size="10">${maxH}</text>
+      <text x="${640 - padR + 6}" y="${padT + 8}" fill="#fbbf24" font-size="10">${maxC}</text>
+    `;
+  }
+
+  // Ranking table
+  ranked.sort((a, b) => a.department_name.localeCompare(b.department_name) || a.rank - b.rank || a.employee_id.localeCompare(b.employee_id));
+  document.getElementById("rankTbody").innerHTML = ranked.slice(0, 60).map(r => {
+    const diff = r.rank !== r.dense_rank;
+    return `<tr class="${diff ? "tie-diff" : ""}">
+      <td><strong>${r.employee_id}</strong> ${r.full_name}</td>
+      <td>${r.department_name}</td>
+      <td class="num">${fmtMoney(r.base_salary)}</td>
+      <td class="num">${r.rank}</td>
+      <td class="num">${r.dense_rank} ${diff ? '<span class="pill pill-tie">tie gap</span>' : ""}</td>
+    </tr>`;
+  }).join("");
+}
+
+["fDept", "fLevel", "fType", "fYear"].forEach(id => document.getElementById(id).addEventListener("change", render));
+document.getElementById("btnReset").addEventListener("click", () => {
+  ["fDept", "fLevel", "fType", "fYear"].forEach(id => document.getElementById(id).value = "ALL");
+  render();
+});
+render();
+</script>
+</body>
+</html>

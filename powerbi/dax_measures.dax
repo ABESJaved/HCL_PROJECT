@@ -1,0 +1,134 @@
+-- =============================================================================
+-- dax_measures.dax
+-- DAX Measures & Calculated Columns for Power BI Dashboard:
+-- "Salary and Hiring Trends by Department"
+-- Model tables: fact_employee_compensation, dim_department, dim_salary_band, dim_date
+-- =============================================================================
+
+-- -----------------------------------------------------------------------------
+-- 1. Core Workforce & Compensation KPIs
+-- -----------------------------------------------------------------------------
+Active Headcount =
+COUNTROWS(fact_employee_compensation)
+
+Total Base Payroll =
+SUM(fact_employee_compensation[base_salary])
+
+Total Compensation =
+SUM(fact_employee_compensation[total_compensation])
+
+Total Bonus Pool =
+SUM(fact_employee_compensation[bonus])
+
+Avg Base Salary =
+AVERAGE(fact_employee_compensation[base_salary])
+
+Median Base Salary =
+MEDIAN(fact_employee_compensation[base_salary])
+
+Avg Total Compensation =
+AVERAGE(fact_employee_compensation[total_compensation])
+
+Min Base Salary =
+MIN(fact_employee_compensation[base_salary])
+
+Max Base Salary =
+MAX(fact_employee_compensation[base_salary])
+
+Salary Spread =
+[Max Base Salary] - [Min Base Salary]
+
+-- -----------------------------------------------------------------------------
+-- 2. Department & Employee Ranking Measures (RANK vs DENSE_RANK equivalents)
+-- -----------------------------------------------------------------------------
+Dept Avg Salary Rank =
+IF(
+    ISINSCOPE(dim_department[department_name]),
+    RANKX(
+        ALLSELECTED(dim_department[department_name]),
+        [Avg Base Salary],
+        ,
+        DESC,
+        SKIP
+    )
+)
+
+Dept Avg Salary Dense Rank =
+IF(
+    ISINSCOPE(dim_department[department_name]),
+    RANKX(
+        ALLSELECTED(dim_department[department_name]),
+        [Avg Base Salary],
+        ,
+        DESC,
+        DENSE
+    )
+)
+
+Employee Salary Rank in Dept =
+IF(
+    ISINSCOPE(fact_employee_compensation[employee_id]),
+    RANKX(
+        ALLEXCEPT(fact_employee_compensation, dim_department[department_name]),
+        CALCULATE(SUM(fact_employee_compensation[base_salary])),
+        ,
+        DESC,
+        SKIP
+    )
+)
+
+Employee Salary Dense Rank in Dept =
+IF(
+    ISINSCOPE(fact_employee_compensation[employee_id]),
+    RANKX(
+        ALLEXCEPT(fact_employee_compensation, dim_department[department_name]),
+        CALCULATE(SUM(fact_employee_compensation[base_salary])),
+        ,
+        DESC,
+        DENSE
+    )
+)
+
+-- -----------------------------------------------------------------------------
+-- 3. Salary Band Visual Measures
+-- -----------------------------------------------------------------------------
+Headcount % of Selected Scope =
+DIVIDE(
+    [Active Headcount],
+    CALCULATE([Active Headcount], ALLSELECTED(dim_salary_band)),
+    0
+)
+
+Band Headcount % Within Department =
+DIVIDE(
+    [Active Headcount],
+    CALCULATE([Active Headcount], ALL(dim_salary_band)),
+    0
+)
+
+-- -----------------------------------------------------------------------------
+-- 4. Monthly Hiring Trend & Cumulative Measures
+-- -----------------------------------------------------------------------------
+Monthly Hires =
+COUNTROWS(fact_employee_compensation)
+
+Cumulative Hires =
+CALCULATE(
+    [Monthly Hires],
+    FILTER(
+        ALLSELECTED(dim_date),
+        dim_date[full_date] <= MAX(dim_date[full_date])
+    )
+)
+
+Prev Month Hires =
+CALCULATE(
+    [Monthly Hires],
+    DATEADD(dim_date[full_date], -1, MONTH)
+)
+
+MoM Hires Variance =
+[Monthly Hires] - [Prev Month Hires]
+
+Avg New Hire Base Salary =
+AVERAGE(fact_employee_compensation[base_salary])

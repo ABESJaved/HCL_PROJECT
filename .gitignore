@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Local SQLite verification DB
+*.db
+*.sqlite
+*.sqlite3
+
+# Power BI temp / local caches
+*.pbix~
+.pbi/
+
+# OS
+.DS_Store
+Thumbs.db
