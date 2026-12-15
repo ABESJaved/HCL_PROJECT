@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Salary and Hiring Trends by Department (HR & Education)
 
 End-to-end HR & Education compensation and hiring analytics project featuring **Python data cleaning**, **Star-Schema modeling**, **Oracle SQL (`RANK`, `DENSE_RANK`, views, DDL/load)**, **SQL-vs-manual calculation verification**, **Data-Quality & Executive Insights reports**, and **Power BI dashboard assets** (DAX, Power Query M, build guide, and interactive HTML preview).
@@ -114,3 +115,6 @@ Run the scripts in `sql/` against Oracle 19c / 21c / 23ai:
 ### Power BI Dashboard (`.pbix`)
 - Open [`powerbi/dashboard_preview.html`](powerbi/dashboard_preview.html) in any browser to test slicers, department drill-down, salary bands, `RANK` vs `DENSE_RANK` tables, and monthly hiring trends immediately.
 - Follow [`powerbi/POWER_BI_DASHBOARD_GUIDE.md`](powerbi/POWER_BI_DASHBOARD_GUIDE.md) using [`power_query_m_transforms.m`](powerbi/power_query_m_transforms.m) and [`dax_measures.dax`](powerbi/dax_measures.dax) in Power BI Desktop to save the final `.pbix` file.
+=======
+# HCL_PROJECT
+>>>>>>> 56dd543d15677ffd7127f618e09b13aa9ed5a5d0
