@@ -1,0 +1,16 @@
+education_level,employment_type,headcount,avg_base_salary,avg_total_comp
+Bachelor's,Part-Time,7,128785.71,132428.57
+Unspecified,Part-Time,1,120000.0,121000.0
+PhD,Contract,14,92892.86,97964.29
+PhD,Part-Time,9,92555.56,96777.78
+Associate's,Full-Time,26,92038.46,95711.54
+Unspecified,Full-Time,1,91500.0,101000.0
+PhD,Full-Time,42,90880.95,94190.48
+Master's,Contract,11,89318.18,92545.45
+Unspecified,Contract,2,86750.0,91000.0
+Master's,Full-Time,26,84115.38,87807.69
+Bachelor's,Full-Time,27,83814.81,88333.33
+Associate's,Contract,7,83214.29,86500.0
+Bachelor's,Contract,8,77687.5,81687.5
+Master's,Part-Time,8,77500.0,79875.0
+Associate's,Part-Time,11,72681.82,76500.0

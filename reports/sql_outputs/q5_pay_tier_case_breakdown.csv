@@ -1,0 +1,24 @@
+department_name,compensation_tier,headcount,avg_base_salary,avg_bonus
+Academic Instruction,Tier 1: Entry (<$65k),4,60750.0,2750.0
+Academic Instruction,Tier 2: Mid ($65k-$94.9k),12,78458.33,2375.0
+Academic Instruction,Tier 3: Senior ($95k-$129.9k),13,110384.62,4192.31
+Academic Instruction,Tier 4: Executive (>=$130k),7,152357.14,3928.57
+Educational Technology,Tier 1: Entry (<$65k),7,62285.71,2071.43
+Educational Technology,Tier 2: Mid ($65k-$94.9k),14,81964.29,1857.14
+Educational Technology,Tier 3: Senior ($95k-$129.9k),10,119050.0,4350.0
+Educational Technology,Tier 4: Executive (>=$130k),3,153500.0,8666.67
+Finance & Grants,Tier 1: Entry (<$65k),4,56000.0,1875.0
+Finance & Grants,Tier 2: Mid ($65k-$94.9k),19,79552.63,3578.95
+Finance & Grants,Tier 3: Senior ($95k-$129.9k),7,108071.43,5500.0
+Finance & Grants,Tier 4: Executive (>=$130k),2,149500.0,4250.0
+Human Resources,Tier 1: Entry (<$65k),6,55166.67,1333.33
+Human Resources,Tier 2: Mid ($65k-$94.9k),20,78000.0,4750.0
+Human Resources,Tier 3: Senior ($95k-$129.9k),4,107250.0,9000.0
+Institutional Research,Tier 1: Entry (<$65k),6,61500.0,2250.0
+Institutional Research,Tier 2: Mid ($65k-$94.9k),15,80166.67,1333.33
+Institutional Research,Tier 3: Senior ($95k-$129.9k),9,107222.22,6777.78
+Institutional Research,Tier 4: Executive (>=$130k),2,148250.0,5750.0
+Student Services,Tier 1: Entry (<$65k),16,57312.5,2187.5
+Student Services,Tier 2: Mid ($65k-$94.9k),11,79772.73,6136.36
+Student Services,Tier 3: Senior ($95k-$129.9k),7,107928.57,6214.29
+Student Services,Tier 4: Executive (>=$130k),2,135750.0,6250.0

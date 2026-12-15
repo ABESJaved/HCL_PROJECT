@@ -1,0 +1,51 @@
+table,column,type,description,example_or_rule
+hr_education_salaries_raw,employee_id,VARCHAR(20),Source employee identifier,EMP-1001 (must be unique after dedup)
+hr_education_salaries_raw,full_name,VARCHAR(120),Employee full name,Elena Ramirez (whitespace trimmed)
+hr_education_salaries_raw,department_name,VARCHAR(100),Raw department label,human resources -> normalized to Human Resources
+hr_education_salaries_raw,job_title,VARCHAR(120),Employee role title,Associate Professor
+hr_education_salaries_raw,job_level,VARCHAR(30),Career seniority tier,Junior / Mid / Senior / Lead / Director
+hr_education_salaries_raw,education_level,VARCHAR(40),Highest academic credential,PhD / Master's / Bachelor's / Associate's / Unspecified
+hr_education_salaries_raw,employment_type,VARCHAR(30),Work arrangement category,Full-Time / Part-Time / Contract
+hr_education_salaries_raw,location,VARCHAR(60),Campus or work location,Main Campus / North Campus / Remote / Downtown Center
+hr_education_salaries_raw,hire_date,DATE,Employee start date (YYYY-MM-DD),2025-04-14 (quarantined if > 2026-12-15)
+hr_education_salaries_raw,base_salary,INTEGER,Annual base salary in USD,115000 (must be > 0)
+hr_education_salaries_raw,bonus,INTEGER,Annual bonus in USD,4500 (must be >= 0)
+hr_education_salaries_raw,record_updated_at,TIMESTAMP,Source record modification timestamp,2026-11-01T14:30:00 (latest wins duplicate tie-break)
+dim_department,department_key,INTEGER (PK),Surrogate primary key,1..6
+dim_department,department_code,VARCHAR(20),Unique canonical department code,DEPT-101
+dim_department,department_name,VARCHAR(100),Standardized department name,Academic Instruction
+dim_department,department_group,VARCHAR(50),Functional rollup group,Academic / Technology / Analytics / Operations / Administration
+dim_salary_band,salary_band_key,INTEGER (PK),Surrogate primary key,1..5
+dim_salary_band,salary_band_label,VARCHAR(50),Display label for BI visuals,Band 3: $85k - $109.9k
+dim_salary_band,min_salary,INTEGER,Inclusive lower bound (USD),85000
+dim_salary_band,max_salary,INTEGER,Inclusive upper bound (NULL = unbounded),109999 (>= min_salary)
+dim_salary_band,band_sort_order,INTEGER,Explicit Power BI sort column,1..5
+dim_date,date_key,INTEGER (PK),Smart date key (YYYYMMDD),20250414
+dim_date,full_date,DATE,Calendar date (YYYY-MM-DD),2025-04-14
+dim_date,year_num,INTEGER,Calendar year,2025
+dim_date,quarter_num,INTEGER,Quarter number (1-4),2
+dim_date,quarter_label,VARCHAR(10),Year-Quarter display label,2025-Q2
+dim_date,month_num,INTEGER,Month number (1-12),4
+dim_date,month_name,VARCHAR(15),Full English month name,April
+dim_date,month_short,VARCHAR(3),Abbreviated month name,Apr
+dim_date,year_month,CHAR(7),Sortable YYYY-MM period,2025-04
+fact_employee_compensation,employee_key,INTEGER (PK),Surrogate fact key,1..200
+fact_employee_compensation,employee_id,VARCHAR(20),Unique business employee key,EMP-1002
+fact_employee_compensation,full_name,VARCHAR(120),Standardized employee name,Marcus Chen
+fact_employee_compensation,department_key,INTEGER (FK),References dim_department(department_key),1
+fact_employee_compensation,salary_band_key,INTEGER (FK),References dim_salary_band(salary_band_key),4
+fact_employee_compensation,hire_date_key,INTEGER (FK),References dim_date(date_key),20240819
+fact_employee_compensation,hire_date,DATE,Validated hire date (<= 2026-12-15),2024-08-19
+fact_employee_compensation,job_title,VARCHAR(120),Role title,Senior BI Engineer
+fact_employee_compensation,job_level,VARCHAR(30),Seniority level,Senior
+fact_employee_compensation,education_level,VARCHAR(40),Cleaned education credential,Master's (blanks -> Unspecified)
+fact_employee_compensation,employment_type,VARCHAR(30),Contract/employment category,Full-Time
+fact_employee_compensation,location,VARCHAR(60),Work campus/location,Main Campus
+fact_employee_compensation,base_salary,INTEGER,Validated annual base salary (> 0),115000
+fact_employee_compensation,bonus,INTEGER,Validated annual bonus (>= 0),5500
+fact_employee_compensation,total_compensation,INTEGER,Derived base_salary + bonus,120500
+data_quality_quarantine,issue_code,VARCHAR(50),Quarantine reason code,FUTURE_HIRE_DATE / EXACT_DUPLICATE_EMPLOYEE_ID / CONFLICTING_DUPLICATE_EMPLOYEE_ID
+data_quality_quarantine,resolution_note,VARCHAR(500),Human-readable audit explanation,hire_date 2027-01-10 exceeds as_of_date 2026-12-15
+data_quality_log,issue,VARCHAR(80),Data-quality issue identifier,CONFLICTING_DUPLICATE_EMPLOYEE_ID
+data_quality_log,rule_applied,VARCHAR(255),One-line remediation rule description,Keep row with latest record_updated_at; quarantine superseded rows.
+data_quality_log,rows_affected,INTEGER,Count of rows modified or quarantined,5

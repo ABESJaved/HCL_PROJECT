@@ -1,0 +1,7 @@
+department_code,department_name,department_group,headcount,avg_base_salary,min_base_salary,max_base_salary,total_base_payroll,avg_total_compensation,dept_salary_rank,dept_salary_dense_rank
+DEPT-101,Academic Instruction,Academic,36,102388.89,55000,165000,3686000,105763.89,1,1
+DEPT-102,Educational Technology,Technology,34,95132.35,60000,172000,3234500,98367.65,2,2
+DEPT-103,Institutional Research,Analytics,32,88531.25,59500,162000,2833000,91843.75,3,3
+DEPT-105,Finance & Grants,Administration,32,87218.75,54000,154500,2791000,91046.88,4,4
+DEPT-104,Student Services,Operations,36,78375.0,50500,137000,2821500,82777.78,5,5
+DEPT-106,Human Resources,Administration,30,77333.33,51000,117500,2320000,81966.67,6,6

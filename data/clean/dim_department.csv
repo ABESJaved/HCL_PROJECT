@@ -1,0 +1,7 @@
+department_key,department_code,department_name,department_group
+1,DEPT-101,Academic Instruction,Academic
+2,DEPT-102,Educational Technology,Technology
+3,DEPT-103,Institutional Research,Analytics
+4,DEPT-104,Student Services,Operations
+5,DEPT-105,Finance & Grants,Administration
+6,DEPT-106,Human Resources,Administration

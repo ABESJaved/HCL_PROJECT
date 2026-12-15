@@ -1,0 +1,6 @@
+# Optional dependencies for Google Colab / Jupyter / Streamlit UI
+# Note: Core scripts (clean_hr_data.py, run_sqlite_pipeline.py, verify_calculations.py, tests)
+# require zero third-party packages and run on Python 3.10+ standard library.
+pandas>=2.2.0
+matplotlib>=3.8.0
+streamlit>=1.36.0

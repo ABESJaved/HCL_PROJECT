@@ -1,0 +1,7 @@
+issue,rule_applied,rows_affected
+DEPARTMENT_CASING_WHITESPACE,Trim whitespace and map department_name to canonical Title Case.,34
+MISSING_EDUCATION_LEVEL,Impute blank education_level values with 'Unspecified'.,4
+EXACT_DUPLICATE_EMPLOYEE_ID,Retain one canonical record per exact duplicate employee_id and quarantine extras.,5
+CONFLICTING_DUPLICATE_EMPLOYEE_ID,Keep row with latest record_updated_at (tie-break base_salary DESC) and quarantine stale rows.,5
+FUTURE_HIRE_DATE,Quarantine rows with hire_date > 2026-12-15 from active payroll and historical trends.,6
+INVALID_COMPENSATION,Quarantine rows where base_salary <= 0 or bonus < 0.,0

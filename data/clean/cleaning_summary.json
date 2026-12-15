@@ -1,0 +1,12 @@
+{
+  "raw_row_count": 216,
+  "clean_row_count": 200,
+  "quarantined_row_count": 16,
+  "exact_duplicates_removed": 5,
+  "conflicting_duplicates_superseded": 5,
+  "future_hires_quarantined": 6,
+  "invalid_compensation_quarantined": 0,
+  "department_casing_standardized": 34,
+  "missing_education_filled": 4,
+  "as_of_date": "2026-12-15"
+}

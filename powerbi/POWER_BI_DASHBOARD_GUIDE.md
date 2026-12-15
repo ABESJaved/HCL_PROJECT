@@ -95,3 +95,55 @@ Format currency measures (`Avg Base Salary`, `Median Base Salary`, `Total Base P
    - Legend: `dim_department[department_name]`
 3. **Data Quality Audit Card / Table (from `data_quality_quarantine.csv`):**
    - Shows quarantined counts (`5` Exact Duplicates, `5` Conflicting Duplicates, `6` Future Hire Dates) so stakeholders can audit exclusions directly inside the report.
+
+
+---
+
+## 5. DAX Measure Summary (One-Line Explanations — P12)
+
+| Measure | One-Line Explanation |
+|---|---|
+| `Active Headcount` | Counts validated active employees in the current filter context. |
+| `Total Base Payroll` | Sums annual `base_salary` across selected active employees. |
+| `Total Compensation` | Sums `base_salary + bonus` across selected active employees. |
+| `Total Bonus Pool` | Sums annual `bonus` payouts for selected employees. |
+| `Avg Base Salary` | Computes mean annual `base_salary` matching SQL `AVG(base_salary)`. |
+| `Median Base Salary` | Computes the 50th-percentile `base_salary` to mitigate executive skew. |
+| `Avg Total Compensation` | Computes mean annual total compensation (`base_salary + bonus`). |
+| `Min Base Salary` / `Max Base Salary` | Returns lowest and highest `base_salary` within the active slice. |
+| `Salary Spread` | Measures internal pay range (`Max Base Salary - Min Base Salary`). |
+| `Dept Avg Salary Rank` | Ranks visible departments descending by `Avg Base Salary` with gaps (`SKIP`). |
+| `Dept Avg Salary Dense Rank` | Ranks visible departments descending by `Avg Base Salary` without gaps (`DENSE`). |
+| `Employee Salary Rank in Dept` | Ranks employees within their department by salary using `RANK()` semantics (`SKIP`). |
+| `Employee Salary Dense Rank in Dept` | Ranks employees within their department into contiguous salary tiers (`DENSE`). |
+| `Headcount % of Selected Scope` | Calculates share of total filtered headcount belonging to each salary band. |
+| `Band Headcount % Within Department` | Calculates each salary band's share inside a single department (sums to 100%). |
+| `Monthly Hires` | Counts validated hires occurring in the selected calendar month. |
+| `Cumulative Hires` | Computes running total headcount across `dim_date` up to the current month. |
+| `Prev Month Hires` / `MoM Hires Variance` | Compares current month hires against the prior month (`DATEADD(-1, MONTH)`). |
+| `Avg New Hire Base Salary` | Computes average starting base salary for employees hired in the selected period. |
+
+---
+
+## 6. Visual Mapping, Drill-Through Page & Color Formatting Tips (P13)
+
+### Visual Type per Business Question
+| Business Question | Report Page | Recommended Visual Type |
+|---|---|---|
+| Q1: Department average salaries & rank | Page 1 (Overview) | Clustered Horizontal Bar Chart + Department KPI Matrix |
+| Q2: Tied salaries (`RANK` vs `DENSE_RANK`) | Page 2 (Salary Bands & Ties) | Matrix / Table with conditional tie highlighting + Scatter/Dot plot |
+| Q3: Salary band mix per department | Page 2 (Salary Bands & Ties) | 100% Stacked Bar Chart + Clustered Column Chart |
+| Q4: Monthly hiring trends & MoM delta | Page 3 (Hiring Trends & DQ) | Line and Clustered Column Combo Chart + Multi-Series Line Chart |
+| Q5: Data-quality & quarantine impact | Page 3 (Hiring Trends & DQ) | Multi-row KPI Card + Quarantine Audit Table (`data_quality_quarantine.csv`) |
+
+### Drill-Through Page Setup (Page 4: *Employee & Department Detail*)
+1. Create a hidden detail page named **Department & Employee Detail**.
+2. Drag `dim_department[department_name]` and `dim_salary_band[salary_band_label]` into the **Drill-through** fields well.
+3. Add a **Back** button (`Insert -> Buttons -> Back`) and a detailed employee table showing `employee_id`, `full_name`, `job_title`, `job_level`, `hire_date`, `base_salary`, `[Employee Salary Rank in Dept]`, and `[Employee Salary Dense Rank in Dept]`.
+4. Users can right-click any department bar on Page 1 or salary-band segment on Page 2 -> **Drill through -> Department & Employee Detail**.
+
+### Formatting Tips for Readable, Accessible Colors
+- **Use a Colorblind-Safe Categorical Palette:** Pair Deep Navy (`#1E3A8A`), Cerulean Blue (`#2563EB`), Teal (`#0D9488`), Amber (`#D97706`), and Rose (`#E11D48`) — avoid red/green pairs for categorical series.
+- **Maintain Strong Contrast (`>= 4.5:1`):** Use dark slate text (`#0F172A`) on light neutral card backgrounds (`#F8FAFC` / `#FFFFFF`), never light gray text on colored bars.
+- **Limit Colors per Page:** Reserve bright accent colors for the top-performing or flagged category (e.g., `RANK != DENSE_RANK` tie highlight in soft amber), and keep gridlines subtle (`#E2E8F0`, dashed).
+- **Consistent Alignment & Whitespace:** Align slicers cleanly in a left or top ribbon (`16px` padding between cards) and format all currency tooltips to `$#,##0`.

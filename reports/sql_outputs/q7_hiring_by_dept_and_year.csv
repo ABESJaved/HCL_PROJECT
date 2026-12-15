@@ -1,0 +1,19 @@
+department_name,hire_year,hires,prev_year_hires,yoy_hire_change,avg_hire_salary
+Academic Instruction,2024,17,,17,96617.65
+Academic Instruction,2025,10,17,-7,92500.0
+Academic Instruction,2026,9,10,-1,124277.78
+Educational Technology,2024,13,,13,100384.62
+Educational Technology,2025,8,13,-5,86375.0
+Educational Technology,2026,13,8,5,95269.23
+Finance & Grants,2024,10,,10,86700.0
+Finance & Grants,2025,12,10,2,87958.33
+Finance & Grants,2026,10,12,-2,86850.0
+Human Resources,2024,8,,8,76750.0
+Human Resources,2025,12,8,4,70833.33
+Human Resources,2026,10,12,-2,85600.0
+Institutional Research,2024,10,,10,94850.0
+Institutional Research,2025,14,10,4,85785.71
+Institutional Research,2026,8,14,-6,85437.5
+Student Services,2024,13,,13,68769.23
+Student Services,2025,10,13,-3,86400.0
+Student Services,2026,13,10,3,81807.69

@@ -1,0 +1,201 @@
+employee_key,employee_id,full_name,department_key,salary_band_key,hire_date_key,hire_date,job_title,job_level,education_level,employment_type,location,base_salary,bonus,total_compensation
+1,EMP-1015,Aisha Patel,1,5,20261026,2026-10-26,Department Chair,Director,Master's,Full-Time,Remote,165000,5000,170000
+2,EMP-1010,Noah Murphy,1,5,20250315,2025-03-15,Department Chair,Director,PhD,Contract,Downtown Center,164500,6000,170500
+3,EMP-1004,Mateo Hassan,1,5,20240712,2024-07-12,Department Chair,Director,PhD,Full-Time,Remote,152500,2500,155000
+4,EMP-1002,Leila Ramirez,1,5,20261104,2026-11-04,Department Chair,Director,Bachelor's,Part-Time,North Campus,152000,1500,153500
+5,EMP-1003,Samuel Brooks,1,5,20241126,2024-11-26,Department Chair,Director,Associate's,Full-Time,Remote,152000,0,152000
+6,EMP-1012,Nora Brooks,1,5,20261011,2026-10-11,Department Chair,Director,PhD,Full-Time,North Campus,146000,9000,155000
+7,EMP-1030,Owen Kulkarni,1,4,20240430,2024-04-30,Full Professor,Lead,PhD,Full-Time,Main Campus,134500,3500,138000
+8,EMP-1026,Aisha Brooks,1,4,20240723,2024-07-23,Full Professor,Lead,Master's,Part-Time,Main Campus,120000,8000,128000
+9,EMP-1033,Aisha Williams,1,4,20260731,2026-07-31,Full Professor,Lead,Unspecified,Part-Time,North Campus,120000,1000,121000
+10,EMP-1034,Maya Kim,1,4,20260130,2026-01-30,Full Professor,Lead,PhD,Full-Time,Remote,120000,4500,124500
+11,EMP-1006,Nora Nguyen,1,4,20250415,2025-04-15,Associate Professor,Senior,PhD,Full-Time,North Campus,115000,0,115000
+12,EMP-1007,Nadia Thompson,1,4,20260201,2026-02-01,Associate Professor,Senior,PhD,Full-Time,Remote,115000,1000,116000
+13,EMP-1008,Sophia Reed,1,4,20241204,2024-12-04,Associate Professor,Senior,PhD,Full-Time,North Campus,115000,4500,119500
+14,EMP-1013,Chloe Cooper,1,4,20260303,2026-03-03,Associate Professor,Senior,Master's,Full-Time,Remote,113000,2000,115000
+15,EMP-1014,Aarav Morgan,1,4,20251201,2025-12-01,Associate Professor,Senior,PhD,Full-Time,North Campus,111000,5000,116000
+16,EMP-1032,Maya Hassan,1,3,20250701,2025-07-01,Associate Professor,Senior,PhD,Contract,Remote,104000,4500,108500
+17,EMP-1035,Aarav Morgan,1,3,20240804,2024-08-04,Associate Professor,Senior,PhD,Full-Time,Main Campus,103500,11500,115000
+18,EMP-1001,Liam Patel,1,3,20241016,2024-10-16,Associate Professor,Senior,Master's,Contract,Main Campus,101500,4500,106000
+19,EMP-1027,Daniel Murphy,1,3,20260416,2026-04-16,Associate Professor,Senior,PhD,Full-Time,Downtown Center,101500,3500,105000
+20,EMP-1009,Rohan Howard,1,3,20240310,2024-03-10,Associate Professor,Senior,PhD,Full-Time,Main Campus,95500,4500,100000
+21,EMP-1019,Chloe Nair,1,3,20250219,2025-02-19,Assistant Professor,Mid,PhD,Full-Time,Remote,87500,1500,89000
+22,EMP-1023,Lucas Cooper,1,3,20240716,2024-07-16,Assistant Professor,Mid,Bachelor's,Contract,Downtown Center,87000,1500,88500
+23,EMP-1028,Priya O'Connor,1,3,20260724,2026-07-24,Assistant Professor,Mid,PhD,Full-Time,Downtown Center,86000,2000,88000
+24,EMP-1017,Liam Murphy,1,2,20240502,2024-05-02,Assistant Professor,Mid,Master's,Part-Time,Main Campus,83500,1500,85000
+25,EMP-1036,Mateo Nair,1,2,20250224,2025-02-24,Assistant Professor,Mid,PhD,Part-Time,Downtown Center,80500,2500,83000
+26,EMP-1016,Grace Kim,1,2,20240106,2024-01-06,Assistant Professor,Mid,PhD,Full-Time,Main Campus,79000,4000,83000
+27,EMP-1020,Benjamin Torres,1,2,20250409,2025-04-09,Assistant Professor,Mid,Bachelor's,Full-Time,Main Campus,77500,1500,79000
+28,EMP-1018,Daniel Rao,1,2,20240918,2024-09-18,Assistant Professor,Mid,Master's,Contract,Downtown Center,76000,4000,80000
+29,EMP-1024,Isaac Singh,1,2,20240508,2024-05-08,Assistant Professor,Mid,Associate's,Contract,Remote,75500,500,76000
+30,EMP-1029,Mateo Hassan,1,2,20240508,2024-05-08,Assistant Professor,Mid,PhD,Full-Time,Main Campus,75500,4000,79500
+31,EMP-1031,Lucas Thompson,1,2,20240326,2024-03-26,Adjunct Lecturer,Junior,Bachelor's,Full-Time,Remote,68000,1500,69500
+32,EMP-1011,Mateo Nair,1,2,20250626,2025-06-26,Adjunct Lecturer,Junior,Associate's,Part-Time,Downtown Center,65500,4000,69500
+33,EMP-1022,Sophia Kulkarni,1,2,20250318,2025-03-18,Adjunct Lecturer,Junior,Master's,Contract,Downtown Center,64500,3500,68000
+34,EMP-1025,Nadia Brooks,1,2,20241018,2024-10-18,Adjunct Lecturer,Junior,Associate's,Full-Time,Remote,62500,3500,66000
+35,EMP-1005,Maya Cooper,1,2,20240916,2024-09-16,Adjunct Lecturer,Junior,Associate's,Full-Time,Remote,61000,4000,65000
+36,EMP-1021,Ananya Nguyen,1,1,20250417,2025-04-17,Adjunct Lecturer,Junior,Bachelor's,Full-Time,Remote,55000,0,55000
+37,EMP-1039,Liam Chen,2,5,20240318,2024-03-18,Director of EdTech,Director,PhD,Part-Time,North Campus,172000,3000,175000
+38,EMP-1053,Daniel Howard,2,5,20251001,2025-10-01,Director of EdTech,Director,Master's,Full-Time,North Campus,157500,11500,169000
+39,EMP-1052,Owen Cooper,2,4,20240626,2024-06-26,Lead Learning Architect,Lead,PhD,Part-Time,Remote,131000,11500,142500
+40,EMP-1040,Leila Kim,2,4,20260106,2026-01-06,EdTech Solutions Engineer,Senior,Master's,Contract,North Campus,128000,0,128000
+41,EMP-1041,Nadia Alvarez,2,4,20241116,2024-11-16,Lead Learning Architect,Lead,Master's,Full-Time,North Campus,128000,10500,138500
+42,EMP-1037,Maya Torres,2,4,20260521,2026-05-21,Lead Learning Architect,Lead,PhD,Full-Time,Main Campus,127500,2000,129500
+43,EMP-1069,Noah Martinez,2,4,20241213,2024-12-13,EdTech Solutions Engineer,Senior,Bachelor's,Full-Time,Remote,126500,6500,133000
+44,EMP-1051,Leila Cooper,2,4,20260814,2026-08-14,EdTech Solutions Engineer,Senior,Associate's,Full-Time,North Campus,122500,6000,128500
+45,EMP-1058,Benjamin Nair,2,4,20261207,2026-12-07,EdTech Solutions Engineer,Senior,Associate's,Contract,North Campus,122000,5000,127000
+46,EMP-1057,Benjamin Reed,2,4,20260706,2026-07-06,EdTech Solutions Engineer,Senior,Master's,Contract,Downtown Center,118000,7500,125500
+47,EMP-1047,Vikram Torres,2,4,20260616,2026-06-16,EdTech Solutions Engineer,Senior,Bachelor's,Part-Time,North Campus,110000,1500,111500
+48,EMP-1042,Samuel Patel,2,3,20250527,2025-05-27,EdTech Solutions Engineer,Senior,PhD,Full-Time,Main Campus,104000,3000,107000
+49,EMP-1043,Vikram Ward,2,3,20250216,2025-02-16,EdTech Solutions Engineer,Senior,Associate's,Full-Time,Remote,104000,1500,105500
+50,EMP-1045,Isaac Desai,2,3,20240301,2024-03-01,LMS Administrator,Mid,Bachelor's,Full-Time,North Campus,93000,2500,95500
+51,EMP-1063,Fatima Brooks,2,3,20260311,2026-03-11,LMS Administrator,Mid,PhD,Contract,Downtown Center,91500,0,91500
+52,EMP-1065,Daniel Desai,2,3,20240416,2024-04-16,LMS Administrator,Mid,PhD,Full-Time,Remote,90500,1000,91500
+53,EMP-1049,Caleb Morgan,2,3,20240921,2024-09-21,LMS Administrator,Mid,Master's,Full-Time,Downtown Center,88500,2000,90500
+54,EMP-1050,Omar Reed,2,3,20240105,2024-01-05,LMS Administrator,Mid,PhD,Full-Time,North Campus,88500,4000,92500
+55,EMP-1066,Noah Martinez,2,3,20260517,2026-05-17,LMS Administrator,Mid,PhD,Full-Time,Downtown Center,88000,2000,90000
+56,EMP-1067,Elena Rao,2,3,20240524,2024-05-24,LMS Administrator,Mid,Bachelor's,Full-Time,North Campus,87000,1500,88500
+57,EMP-1055,Vikram Bennett,2,2,20240810,2024-08-10,LMS Administrator,Mid,Associate's,Full-Time,North Campus,80500,0,80500
+58,EMP-1064,Chloe Howard,2,2,20240229,2024-02-29,LMS Administrator,Mid,Associate's,Part-Time,Main Campus,80000,4000,84000
+59,EMP-1056,Aisha Ramirez,2,2,20241004,2024-10-04,LMS Administrator,Mid,Associate's,Contract,Remote,79500,3500,83000
+60,EMP-1061,Claire Foster,2,2,20260514,2026-05-14,LMS Administrator,Mid,Associate's,Part-Time,Main Campus,77500,1500,79000
+61,EMP-1060,Hannah Kim,2,2,20250318,2025-03-18,Instructional Technologist,Junior,Bachelor's,Full-Time,Downtown Center,69000,1000,70000
+62,EMP-1048,Nora Singh,2,2,20251008,2025-10-08,Instructional Technologist,Junior,Bachelor's,Contract,Remote,68500,2500,71000
+63,EMP-1054,Elena Ramirez,2,2,20260725,2026-07-25,Instructional Technologist,Junior,Associate's,Contract,North Campus,65500,500,66000
+64,EMP-1046,Maya Ramirez,2,2,20251008,2025-10-08,Instructional Technologist,Junior,Associate's,Part-Time,Main Campus,64500,2500,67000
+65,EMP-1062,Vikram Bennett,2,2,20260313,2026-03-13,Instructional Technologist,Junior,Associate's,Part-Time,North Campus,63500,2000,65500
+66,EMP-1059,Ethan Martinez,2,2,20250714,2025-07-14,Instructional Technologist,Junior,PhD,Full-Time,Main Campus,62500,1500,64000
+67,EMP-1070,Nadia Nguyen,2,2,20260327,2026-03-27,Instructional Technologist,Junior,Master's,Full-Time,North Campus,62500,3000,65500
+68,EMP-1038,Claire Price,2,2,20260627,2026-06-27,Instructional Technologist,Junior,Associate's,Part-Time,Main Campus,62000,1000,63000
+69,EMP-1044,Ananya Brooks,2,2,20251107,2025-11-07,Instructional Technologist,Junior,PhD,Full-Time,Remote,61000,3000,64000
+70,EMP-1068,Grace Howard,2,2,20240919,2024-09-19,Instructional Technologist,Junior,Associate's,Contract,Main Campus,60000,1500,61500
+71,EMP-1083,Zara Carter,3,5,20240802,2024-08-02,Director of Analytics,Director,Bachelor's,Part-Time,Remote,162000,8500,170500
+72,EMP-1073,Nora Desai,3,4,20260614,2026-06-14,Principal Analytics Lead,Lead,Master's,Contract,Remote,134500,3000,137500
+73,EMP-1101,Mateo Bennett,3,4,20250717,2025-07-17,Principal Analytics Lead,Lead,Associate's,Full-Time,Downtown Center,129000,9000,138000
+74,EMP-1071,Nadia Carter,3,4,20240908,2024-09-08,Senior BI Engineer,Senior,Bachelor's,Full-Time,Downtown Center,117500,10500,128000
+75,EMP-1087,Caleb Ward,3,3,20240507,2024-05-07,Senior BI Engineer,Senior,Bachelor's,Full-Time,North Campus,109500,5500,115000
+76,EMP-1089,Benjamin Carter,3,3,20250423,2025-04-23,Senior BI Engineer,Senior,PhD,Contract,Remote,105000,1500,106500
+77,EMP-1081,Grace Hassan,3,3,20261214,2026-12-14,Senior BI Engineer,Senior,PhD,Full-Time,North Campus,104500,10000,114500
+78,EMP-1090,Aisha Chen,3,3,20250213,2025-02-13,Senior BI Engineer,Senior,Associate's,Full-Time,North Campus,104000,11000,115000
+79,EMP-1075,Lucas Price,3,3,20240303,2024-03-03,Senior BI Engineer,Senior,Associate's,Full-Time,North Campus,98500,2500,101000
+80,EMP-1076,Fatima Hassan,3,3,20250730,2025-07-30,Senior BI Engineer,Senior,PhD,Part-Time,Main Campus,98500,2500,101000
+81,EMP-1095,Leila Desai,3,3,20251217,2025-12-17,Senior BI Engineer,Senior,Associate's,Full-Time,Remote,98500,8500,107000
+82,EMP-1099,Hannah Murphy,3,3,20240304,2024-03-04,Institutional Research Analyst,Mid,Master's,Contract,North Campus,89500,500,90000
+83,EMP-1079,Owen Foster,3,3,20251112,2025-11-12,Institutional Research Analyst,Mid,PhD,Contract,Downtown Center,87500,4000,91500
+84,EMP-1102,Lucas Martinez,3,3,20261110,2026-11-10,Institutional Research Analyst,Mid,Master's,Full-Time,Remote,86000,1500,87500
+85,EMP-1072,Nora Chen,3,2,20260514,2026-05-14,Institutional Research Analyst,Mid,Associate's,Full-Time,Downtown Center,84500,0,84500
+86,EMP-1093,Marcus Torres,3,2,20240226,2024-02-26,Institutional Research Analyst,Mid,Bachelor's,Full-Time,Main Campus,84000,2000,86000
+87,EMP-1097,Aisha Chen,3,2,20260411,2026-04-11,Institutional Research Analyst,Mid,Bachelor's,Contract,Downtown Center,84000,500,84500
+88,EMP-1082,Zara Brooks,3,2,20240920,2024-09-20,Institutional Research Analyst,Mid,PhD,Full-Time,Main Campus,83500,0,83500
+89,EMP-1092,Benjamin Johnson,3,2,20250715,2025-07-15,Institutional Research Analyst,Mid,Associate's,Full-Time,Main Campus,83500,3000,86500
+90,EMP-1074,Owen Martinez,3,2,20250521,2025-05-21,Institutional Research Analyst,Mid,Bachelor's,Full-Time,Downtown Center,82500,2500,85000
+91,EMP-1084,Owen Bennett,3,2,20250605,2025-06-05,Institutional Research Analyst,Mid,Associate's,Full-Time,Main Campus,79500,0,79500
+92,EMP-1091,Mateo Murphy,3,2,20240506,2024-05-06,Institutional Research Analyst,Mid,Master's,Full-Time,Remote,78500,500,79000
+93,EMP-1080,Ethan Silva,3,2,20251012,2025-10-12,Institutional Research Analyst,Mid,Unspecified,Contract,North Campus,77500,1500,79000
+94,EMP-1086,Daniel Brooks,3,2,20250411,2025-04-11,Junior Data Analyst,Junior,Associate's,Full-Time,Downtown Center,68000,3000,71000
+95,EMP-1094,Ethan Nguyen,3,2,20260825,2026-08-25,Junior Data Analyst,Junior,Associate's,Full-Time,North Campus,68000,1000,69000
+96,EMP-1085,Julia Bennett,3,2,20241110,2024-11-10,Junior Data Analyst,Junior,Master's,Part-Time,Remote,66000,0,66000
+97,EMP-1077,Grace Chen,3,2,20250511,2025-05-11,Junior Data Analyst,Junior,Associate's,Contract,Downtown Center,62500,3500,66000
+98,EMP-1096,Nadia Ward,3,2,20250817,2025-08-17,Junior Data Analyst,Junior,Associate's,Part-Time,Main Campus,62500,3500,66000
+99,EMP-1100,Caleb Foster,3,2,20250409,2025-04-09,Junior Data Analyst,Junior,Bachelor's,Full-Time,Main Campus,62500,500,63000
+100,EMP-1098,Samuel Ramirez,3,2,20260628,2026-06-28,Junior Data Analyst,Junior,Bachelor's,Full-Time,Remote,61500,3500,65000
+101,EMP-1078,Benjamin Cooper,3,2,20260412,2026-04-12,Junior Data Analyst,Junior,Master's,Full-Time,Remote,60500,1500,62000
+102,EMP-1088,Maya Morgan,3,1,20240606,2024-06-06,Junior Data Analyst,Junior,Master's,Full-Time,Downtown Center,59500,1000,60500
+103,EMP-1117,Zara Patel,4,5,20250720,2025-07-20,Dean of Student Services,Director,Bachelor's,Part-Time,Main Campus,137000,7000,144000
+104,EMP-1115,Sophia Martinez,4,4,20260522,2026-05-22,Dean of Student Services,Director,PhD,Full-Time,Remote,134500,5500,140000
+105,EMP-1107,Hannah Kulkarni,4,4,20260624,2026-06-24,Dean of Student Services,Director,Bachelor's,Part-Time,Downtown Center,126500,2500,129000
+106,EMP-1136,Aisha Desai,4,4,20260406,2026-04-06,Dean of Student Services,Director,Associate's,Contract,Main Campus,117500,8500,126000
+107,EMP-1113,Daniel Reed,4,4,20250512,2025-05-12,Associate Dean of Students,Lead,Associate's,Part-Time,North Campus,111500,11500,123000
+108,EMP-1103,Samuel Williams,4,3,20240110,2024-01-10,Associate Dean of Students,Lead,PhD,Contract,Remote,108000,5000,113000
+109,EMP-1118,Fatima Howard,4,3,20251226,2025-12-26,Associate Dean of Students,Lead,Master's,Contract,North Campus,101000,4500,105500
+110,EMP-1127,Nadia Brooks,4,3,20260722,2026-07-22,Associate Dean of Students,Lead,Unspecified,Contract,Downtown Center,96000,7000,103000
+111,EMP-1116,Grace Thompson,4,3,20260224,2026-02-24,Associate Dean of Students,Lead,PhD,Part-Time,Remote,95000,4500,99500
+112,EMP-1137,Fatima Carter,4,3,20251025,2025-10-25,Associate Dean of Students,Lead,Master's,Full-Time,North Campus,94000,2000,96000
+113,EMP-1114,Ananya Martinez,4,3,20240124,2024-01-24,Senior Career Counselor,Senior,Associate's,Full-Time,North Campus,86500,5000,91500
+114,EMP-1135,Nora Kulkarni,4,3,20250402,2025-04-02,Senior Career Counselor,Senior,Bachelor's,Contract,Remote,86000,9000,95000
+115,EMP-1123,Ananya Ward,4,2,20260123,2026-01-23,Senior Career Counselor,Senior,Bachelor's,Full-Time,Main Campus,84500,9500,94000
+116,EMP-1125,Owen Patel,4,2,20250402,2025-04-02,Senior Career Counselor,Senior,Bachelor's,Contract,Downtown Center,82000,10500,92500
+117,EMP-1138,Ethan Reed,4,2,20250830,2025-08-30,Senior Career Counselor,Senior,Associate's,Part-Time,Downtown Center,82000,7000,89000
+118,EMP-1119,Maya Morgan,4,2,20240721,2024-07-21,Senior Career Counselor,Senior,Bachelor's,Full-Time,Downtown Center,76000,11000,87000
+119,EMP-1133,Omar Johnson,4,2,20240204,2024-02-04,Senior Career Counselor,Senior,PhD,Full-Time,Remote,72500,3000,75500
+120,EMP-1132,Ananya Williams,4,2,20241027,2024-10-27,Senior Career Counselor,Senior,Master's,Part-Time,Remote,72000,5000,77000
+121,EMP-1122,Owen Cooper,4,2,20240827,2024-08-27,Financial Aid Specialist,Mid,Associate's,Full-Time,North Campus,71500,2500,74000
+122,EMP-1106,Rohan Rao,4,2,20260305,2026-03-05,Financial Aid Specialist,Mid,Master's,Full-Time,Main Campus,70500,3000,73500
+123,EMP-1112,Isaac Alvarez,4,2,20260427,2026-04-27,Financial Aid Specialist,Mid,Master's,Full-Time,North Campus,61500,4000,65500
+124,EMP-1129,Noah Martinez,4,2,20240726,2024-07-26,Financial Aid Specialist,Mid,PhD,Part-Time,Remote,61500,2500,64000
+125,EMP-1105,Aisha Murphy,4,2,20260227,2026-02-27,Financial Aid Specialist,Mid,Master's,Full-Time,Main Campus,61000,1500,62500
+126,EMP-1120,Marcus Nguyen,4,2,20250831,2025-08-31,Financial Aid Specialist,Mid,PhD,Contract,Downtown Center,60000,500,60500
+127,EMP-1126,Caleb Desai,4,2,20240321,2024-03-21,Financial Aid Specialist,Mid,PhD,Full-Time,Main Campus,60000,0,60000
+128,EMP-1131,Priya Cooper,4,2,20240524,2024-05-24,Financial Aid Specialist,Mid,Master's,Part-Time,North Campus,60000,1500,61500
+129,EMP-1134,Elena O'Connor,4,2,20240824,2024-08-24,Financial Aid Specialist,Mid,Bachelor's,Full-Time,Downtown Center,60000,3000,63000
+130,EMP-1128,Mateo Torres,4,1,20260419,2026-04-19,Financial Aid Specialist,Mid,PhD,Full-Time,Remote,59500,3500,63000
+131,EMP-1130,Priya Thompson,4,1,20240710,2024-07-10,Financial Aid Specialist,Mid,Master's,Contract,Main Campus,59500,3500,63000
+132,EMP-1108,Aarav Rao,4,1,20240606,2024-06-06,Academic Advisor I,Junior,Associate's,Full-Time,Remote,56000,1000,57000
+133,EMP-1110,Marcus Reed,4,1,20250414,2025-04-14,Academic Advisor I,Junior,Bachelor's,Full-Time,Main Campus,56000,2000,58000
+134,EMP-1104,Fatima Ward,4,1,20251211,2025-12-11,Academic Advisor I,Junior,PhD,Part-Time,Downtown Center,54500,3500,58000
+135,EMP-1121,Omar Hassan,4,1,20261028,2026-10-28,Academic Advisor I,Junior,PhD,Full-Time,Remote,54500,2500,57000
+136,EMP-1124,Maya Foster,4,1,20260223,2026-02-23,Academic Advisor I,Junior,PhD,Full-Time,North Campus,51500,2000,53500
+137,EMP-1109,Julia Desai,4,1,20260221,2026-02-21,Academic Advisor I,Junior,PhD,Contract,Downtown Center,51000,4000,55000
+138,EMP-1111,Nadia Martinez,4,1,20240408,2024-04-08,Academic Advisor I,Junior,PhD,Full-Time,Remote,50500,0,50500
+139,EMP-1155,Chloe Cooper,5,5,20240703,2024-07-03,VP of Finance & Grants,Director,Associate's,Full-Time,North Campus,154500,6500,161000
+140,EMP-1169,Grace Brooks,5,5,20250901,2025-09-01,VP of Finance & Grants,Director,Bachelor's,Part-Time,Main Campus,144500,2000,146500
+141,EMP-1143,Samuel Alvarez,5,4,20250816,2025-08-16,Controller,Lead,PhD,Full-Time,Main Campus,127500,1500,129000
+142,EMP-1153,Sophia Thompson,5,4,20240212,2024-02-12,Controller,Lead,Associate's,Full-Time,Remote,115000,7500,122500
+143,EMP-1165,Claire Morgan,5,3,20251120,2025-11-20,Senior Sponsored Programs Manager,Senior,Bachelor's,Full-Time,Main Campus,108000,11000,119000
+144,EMP-1139,Nadia Cooper,5,3,20260603,2026-06-03,Senior Sponsored Programs Manager,Senior,Associate's,Full-Time,Downtown Center,105500,4000,109500
+145,EMP-1141,Nora Kim,5,3,20240709,2024-07-09,Senior Sponsored Programs Manager,Senior,Bachelor's,Full-Time,Downtown Center,103000,2000,105000
+146,EMP-1159,Omar Price,5,3,20260712,2026-07-12,Senior Sponsored Programs Manager,Senior,PhD,Contract,Remote,102500,10000,112500
+147,EMP-1144,Noah Kim,5,3,20251222,2025-12-22,Senior Sponsored Programs Manager,Senior,PhD,Full-Time,Remote,95000,2500,97500
+148,EMP-1152,Aarav Bennett,5,3,20260221,2026-02-21,Senior Sponsored Programs Manager,Senior,Master's,Part-Time,Remote,93500,3000,96500
+149,EMP-1142,Nadia Rao,5,3,20240506,2024-05-06,Senior Sponsored Programs Manager,Senior,PhD,Contract,Main Campus,92000,9500,101500
+150,EMP-1170,Claire Torres,5,3,20260214,2026-02-14,Senior Sponsored Programs Manager,Senior,Master's,Full-Time,North Campus,92000,10500,102500
+151,EMP-1167,Julia Kim,5,3,20260214,2026-02-14,Senior Sponsored Programs Manager,Senior,PhD,Full-Time,Main Campus,90500,5500,96000
+152,EMP-1162,Vikram Martinez,5,3,20250124,2025-01-24,Senior Sponsored Programs Manager,Senior,PhD,Part-Time,Downtown Center,89000,8000,97000
+153,EMP-1149,Daniel Nair,5,2,20260628,2026-06-28,Budget Analyst,Mid,Associate's,Full-Time,North Campus,81500,3500,85000
+154,EMP-1140,Claire Howard,5,2,20251006,2025-10-06,Budget Analyst,Mid,Associate's,Full-Time,Remote,81000,500,81500
+155,EMP-1154,Leila Nguyen,5,2,20240827,2024-08-27,Budget Analyst,Mid,Associate's,Full-Time,Remote,81000,2000,83000
+156,EMP-1147,Daniel Rao,5,2,20260722,2026-07-22,Budget Analyst,Mid,PhD,Full-Time,Remote,80000,3000,83000
+157,EMP-1168,Leila Kulkarni,5,2,20250108,2025-01-08,Budget Analyst,Mid,Master's,Full-Time,Downtown Center,79500,2000,81500
+158,EMP-1163,Mateo Ramirez,5,2,20261103,2026-11-03,Budget Analyst,Mid,Master's,Full-Time,North Campus,78500,500,79000
+159,EMP-1150,Liam Alvarez,5,2,20250927,2025-09-27,Budget Analyst,Mid,Bachelor's,Full-Time,Downtown Center,77000,3500,80500
+160,EMP-1164,Benjamin Martinez,5,2,20260206,2026-02-06,Budget Analyst,Mid,PhD,Full-Time,Downtown Center,73000,2500,75500
+161,EMP-1166,Vikram Silva,5,2,20240619,2024-06-19,Budget Analyst,Mid,Master's,Full-Time,Remote,72500,2500,75000
+162,EMP-1157,Chloe Chen,5,2,20261114,2026-11-14,Budget Analyst,Mid,Master's,Full-Time,Remote,71500,4000,75500
+163,EMP-1148,Caleb Rao,5,2,20241118,2024-11-18,Budget Analyst,Mid,Master's,Part-Time,Main Campus,70500,0,70500
+164,EMP-1156,Leila Nguyen,5,2,20251001,2025-10-01,Budget Analyst,Mid,PhD,Full-Time,Remote,70500,3000,73500
+165,EMP-1161,Caleb Martinez,5,2,20250814,2025-08-14,Budget Analyst,Mid,Bachelor's,Contract,Main Campus,69500,2500,72000
+166,EMP-1145,Ananya Cooper,5,2,20240304,2024-03-04,Budget Analyst,Mid,Master's,Full-Time,Remote,68500,2000,70500
+167,EMP-1160,Mateo Martinez,5,1,20250720,2025-07-20,Grants Coordinator,Junior,Bachelor's,Full-Time,Main Campus,59000,2000,61000
+168,EMP-1158,Mateo Brooks,5,1,20241225,2024-12-25,Grants Coordinator,Junior,Master's,Contract,Main Campus,56000,1500,57500
+169,EMP-1151,Priya Patel,5,1,20250611,2025-06-11,Grants Coordinator,Junior,PhD,Full-Time,Main Campus,55000,1000,56000
+170,EMP-1146,Claire Alvarez,5,1,20240526,2024-05-26,Grants Coordinator,Junior,Master's,Contract,Main Campus,54000,3000,57000
+171,EMP-1179,Maya Hassan,6,4,20260520,2026-05-20,Compensation & Benefits Lead,Lead,Bachelor's,Full-Time,North Campus,117500,10500,128000
+172,EMP-1192,Marcus Rao,6,4,20260613,2026-06-13,Compensation & Benefits Lead,Lead,PhD,Contract,Main Campus,111000,10500,121500
+173,EMP-1178,Zara Murphy,6,3,20260711,2026-07-11,Compensation & Benefits Lead,Lead,Bachelor's,Full-Time,Main Campus,104000,8500,112500
+174,EMP-1182,Omar Morgan,6,3,20240522,2024-05-22,HR Business Partner,Senior,Bachelor's,Full-Time,Downtown Center,96500,6500,103000
+175,EMP-1185,Claire Howard,6,3,20250112,2025-01-12,HR Business Partner,Senior,Master's,Full-Time,Downtown Center,94500,8500,103000
+176,EMP-1188,Ethan Johnson,6,3,20260623,2026-06-23,HR Business Partner,Senior,Associate's,Full-Time,North Campus,93500,7000,100500
+177,EMP-1174,Maya Ramirez,6,3,20240802,2024-08-02,HR Business Partner,Senior,Unspecified,Full-Time,Main Campus,91500,9500,101000
+178,EMP-1193,Sophia Morgan,6,3,20241127,2024-11-27,HR Business Partner,Senior,Bachelor's,Full-Time,Downtown Center,91500,9000,100500
+179,EMP-1190,Daniel Singh,6,3,20250828,2025-08-28,HR Business Partner,Senior,PhD,Full-Time,Main Campus,85500,9500,95000
+180,EMP-1184,Lucas Rao,6,2,20251115,2025-11-15,HR Business Partner,Senior,Master's,Full-Time,Remote,83000,10000,93000
+181,EMP-1199,Omar Torres,6,2,20251020,2025-10-20,HR Business Partner,Senior,PhD,Contract,Main Campus,82500,11500,94000
+182,EMP-1175,Chloe Nair,6,2,20260618,2026-06-18,HR Business Partner,Senior,Bachelor's,Full-Time,Downtown Center,82000,1000,83000
+183,EMP-1176,Isaac Murphy,6,2,20261029,2026-10-29,HR Business Partner,Senior,PhD,Full-Time,Downtown Center,82000,3000,85000
+184,EMP-1189,Fatima Carter,6,2,20250704,2025-07-04,Talent Acquisition Specialist,Mid,Bachelor's,Contract,Downtown Center,76500,4000,80500
+185,EMP-1197,Fatima Kulkarni,6,2,20250624,2025-06-24,Talent Acquisition Specialist,Mid,PhD,Contract,Downtown Center,72500,500,73000
+186,EMP-1198,Noah Reed,6,2,20240912,2024-09-12,Talent Acquisition Specialist,Mid,Master's,Full-Time,Downtown Center,71500,1500,73000
+187,EMP-1191,Rohan Morgan,6,2,20241211,2024-12-11,Talent Acquisition Specialist,Mid,Associate's,Full-Time,Downtown Center,71000,3000,74000
+188,EMP-1171,Chloe Rao,6,2,20250505,2025-05-05,Talent Acquisition Specialist,Mid,Associate's,Part-Time,Remote,70500,2500,73000
+189,EMP-1173,Aisha Price,6,2,20260511,2026-05-11,Talent Acquisition Specialist,Mid,Master's,Full-Time,North Campus,70000,4000,74000
+190,EMP-1183,Marcus Desai,6,2,20240207,2024-02-07,Talent Acquisition Specialist,Mid,PhD,Full-Time,Remote,69500,2000,71500
+191,EMP-1195,Mateo Morgan,6,2,20260702,2026-07-02,Talent Acquisition Specialist,Mid,Bachelor's,Part-Time,North Campus,69500,2500,72000
+192,EMP-1172,Benjamin Brooks,6,2,20250205,2025-02-05,Talent Acquisition Specialist,Mid,PhD,Contract,Downtown Center,68500,3500,72000
+193,EMP-1196,Nora Thompson,6,2,20240824,2024-08-24,Talent Acquisition Specialist,Mid,Bachelor's,Contract,North Campus,68000,1500,69500
+194,EMP-1200,Zara Torres,6,2,20260114,2026-01-14,Talent Acquisition Specialist,Mid,Master's,Full-Time,North Campus,66500,1000,67500
+195,EMP-1194,Marcus Kim,6,2,20260115,2026-01-15,HR Coordinator,Junior,Associate's,Part-Time,Main Campus,60000,2500,62500
+196,EMP-1187,Owen Nair,6,1,20250812,2025-08-12,HR Coordinator,Junior,PhD,Full-Time,Remote,58000,1500,59500
+197,EMP-1180,Caleb Johnson,6,1,20240512,2024-05-12,HR Coordinator,Junior,Bachelor's,Full-Time,Main Campus,54500,3500,58000
+198,EMP-1181,Lucas Carter,6,1,20251227,2025-12-27,HR Coordinator,Junior,Master's,Part-Time,Downtown Center,54500,0,54500
+199,EMP-1177,Daniel Alvarez,6,1,20251121,2025-11-21,HR Coordinator,Junior,Master's,Full-Time,Main Campus,53000,500,53500
+200,EMP-1186,Marcus Silva,6,1,20251012,2025-10-12,HR Coordinator,Junior,PhD,Part-Time,Downtown Center,51000,0,51000

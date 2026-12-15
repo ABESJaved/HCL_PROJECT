@@ -1,0 +1,201 @@
+department_name,employee_id,full_name,job_title,job_level,base_salary,salary_band_label,salary_rank,salary_dense_rank,tie_group_size
+Academic Instruction,EMP-1015,Aisha Patel,Department Chair,Director,165000,Band 5: >= $135k,1,1,1
+Academic Instruction,EMP-1010,Noah Murphy,Department Chair,Director,164500,Band 5: >= $135k,2,2,1
+Academic Instruction,EMP-1004,Mateo Hassan,Department Chair,Director,152500,Band 5: >= $135k,3,3,1
+Academic Instruction,EMP-1002,Leila Ramirez,Department Chair,Director,152000,Band 5: >= $135k,4,4,2
+Academic Instruction,EMP-1003,Samuel Brooks,Department Chair,Director,152000,Band 5: >= $135k,4,4,2
+Academic Instruction,EMP-1012,Nora Brooks,Department Chair,Director,146000,Band 5: >= $135k,6,5,1
+Academic Instruction,EMP-1030,Owen Kulkarni,Full Professor,Lead,134500,Band 4: $110k - $134.9k,7,6,1
+Academic Instruction,EMP-1026,Aisha Brooks,Full Professor,Lead,120000,Band 4: $110k - $134.9k,8,7,3
+Academic Instruction,EMP-1033,Aisha Williams,Full Professor,Lead,120000,Band 4: $110k - $134.9k,8,7,3
+Academic Instruction,EMP-1034,Maya Kim,Full Professor,Lead,120000,Band 4: $110k - $134.9k,8,7,3
+Academic Instruction,EMP-1006,Nora Nguyen,Associate Professor,Senior,115000,Band 4: $110k - $134.9k,11,8,3
+Academic Instruction,EMP-1007,Nadia Thompson,Associate Professor,Senior,115000,Band 4: $110k - $134.9k,11,8,3
+Academic Instruction,EMP-1008,Sophia Reed,Associate Professor,Senior,115000,Band 4: $110k - $134.9k,11,8,3
+Academic Instruction,EMP-1013,Chloe Cooper,Associate Professor,Senior,113000,Band 4: $110k - $134.9k,14,9,1
+Academic Instruction,EMP-1014,Aarav Morgan,Associate Professor,Senior,111000,Band 4: $110k - $134.9k,15,10,1
+Academic Instruction,EMP-1032,Maya Hassan,Associate Professor,Senior,104000,Band 3: $85k - $109.9k,16,11,1
+Academic Instruction,EMP-1035,Aarav Morgan,Associate Professor,Senior,103500,Band 3: $85k - $109.9k,17,12,1
+Academic Instruction,EMP-1001,Liam Patel,Associate Professor,Senior,101500,Band 3: $85k - $109.9k,18,13,2
+Academic Instruction,EMP-1027,Daniel Murphy,Associate Professor,Senior,101500,Band 3: $85k - $109.9k,18,13,2
+Academic Instruction,EMP-1009,Rohan Howard,Associate Professor,Senior,95500,Band 3: $85k - $109.9k,20,14,1
+Academic Instruction,EMP-1019,Chloe Nair,Assistant Professor,Mid,87500,Band 3: $85k - $109.9k,21,15,1
+Academic Instruction,EMP-1023,Lucas Cooper,Assistant Professor,Mid,87000,Band 3: $85k - $109.9k,22,16,1
+Academic Instruction,EMP-1028,Priya O'Connor,Assistant Professor,Mid,86000,Band 3: $85k - $109.9k,23,17,1
+Academic Instruction,EMP-1017,Liam Murphy,Assistant Professor,Mid,83500,Band 2: $60k - $84.9k,24,18,1
+Academic Instruction,EMP-1036,Mateo Nair,Assistant Professor,Mid,80500,Band 2: $60k - $84.9k,25,19,1
+Academic Instruction,EMP-1016,Grace Kim,Assistant Professor,Mid,79000,Band 2: $60k - $84.9k,26,20,1
+Academic Instruction,EMP-1020,Benjamin Torres,Assistant Professor,Mid,77500,Band 2: $60k - $84.9k,27,21,1
+Academic Instruction,EMP-1018,Daniel Rao,Assistant Professor,Mid,76000,Band 2: $60k - $84.9k,28,22,1
+Academic Instruction,EMP-1024,Isaac Singh,Assistant Professor,Mid,75500,Band 2: $60k - $84.9k,29,23,2
+Academic Instruction,EMP-1029,Mateo Hassan,Assistant Professor,Mid,75500,Band 2: $60k - $84.9k,29,23,2
+Academic Instruction,EMP-1031,Lucas Thompson,Adjunct Lecturer,Junior,68000,Band 2: $60k - $84.9k,31,24,1
+Academic Instruction,EMP-1011,Mateo Nair,Adjunct Lecturer,Junior,65500,Band 2: $60k - $84.9k,32,25,1
+Academic Instruction,EMP-1022,Sophia Kulkarni,Adjunct Lecturer,Junior,64500,Band 2: $60k - $84.9k,33,26,1
+Academic Instruction,EMP-1025,Nadia Brooks,Adjunct Lecturer,Junior,62500,Band 2: $60k - $84.9k,34,27,1
+Academic Instruction,EMP-1005,Maya Cooper,Adjunct Lecturer,Junior,61000,Band 2: $60k - $84.9k,35,28,1
+Academic Instruction,EMP-1021,Ananya Nguyen,Adjunct Lecturer,Junior,55000,Band 1: < $60k,36,29,1
+Educational Technology,EMP-1039,Liam Chen,Director of EdTech,Director,172000,Band 5: >= $135k,1,1,1
+Educational Technology,EMP-1053,Daniel Howard,Director of EdTech,Director,157500,Band 5: >= $135k,2,2,1
+Educational Technology,EMP-1052,Owen Cooper,Lead Learning Architect,Lead,131000,Band 4: $110k - $134.9k,3,3,1
+Educational Technology,EMP-1040,Leila Kim,EdTech Solutions Engineer,Senior,128000,Band 4: $110k - $134.9k,4,4,2
+Educational Technology,EMP-1041,Nadia Alvarez,Lead Learning Architect,Lead,128000,Band 4: $110k - $134.9k,4,4,2
+Educational Technology,EMP-1037,Maya Torres,Lead Learning Architect,Lead,127500,Band 4: $110k - $134.9k,6,5,1
+Educational Technology,EMP-1069,Noah Martinez,EdTech Solutions Engineer,Senior,126500,Band 4: $110k - $134.9k,7,6,1
+Educational Technology,EMP-1051,Leila Cooper,EdTech Solutions Engineer,Senior,122500,Band 4: $110k - $134.9k,8,7,1
+Educational Technology,EMP-1058,Benjamin Nair,EdTech Solutions Engineer,Senior,122000,Band 4: $110k - $134.9k,9,8,1
+Educational Technology,EMP-1057,Benjamin Reed,EdTech Solutions Engineer,Senior,118000,Band 4: $110k - $134.9k,10,9,1
+Educational Technology,EMP-1047,Vikram Torres,EdTech Solutions Engineer,Senior,110000,Band 4: $110k - $134.9k,11,10,1
+Educational Technology,EMP-1042,Samuel Patel,EdTech Solutions Engineer,Senior,104000,Band 3: $85k - $109.9k,12,11,2
+Educational Technology,EMP-1043,Vikram Ward,EdTech Solutions Engineer,Senior,104000,Band 3: $85k - $109.9k,12,11,2
+Educational Technology,EMP-1045,Isaac Desai,LMS Administrator,Mid,93000,Band 3: $85k - $109.9k,14,12,1
+Educational Technology,EMP-1063,Fatima Brooks,LMS Administrator,Mid,91500,Band 3: $85k - $109.9k,15,13,1
+Educational Technology,EMP-1065,Daniel Desai,LMS Administrator,Mid,90500,Band 3: $85k - $109.9k,16,14,1
+Educational Technology,EMP-1049,Caleb Morgan,LMS Administrator,Mid,88500,Band 3: $85k - $109.9k,17,15,2
+Educational Technology,EMP-1050,Omar Reed,LMS Administrator,Mid,88500,Band 3: $85k - $109.9k,17,15,2
+Educational Technology,EMP-1066,Noah Martinez,LMS Administrator,Mid,88000,Band 3: $85k - $109.9k,19,16,1
+Educational Technology,EMP-1067,Elena Rao,LMS Administrator,Mid,87000,Band 3: $85k - $109.9k,20,17,1
+Educational Technology,EMP-1055,Vikram Bennett,LMS Administrator,Mid,80500,Band 2: $60k - $84.9k,21,18,1
+Educational Technology,EMP-1064,Chloe Howard,LMS Administrator,Mid,80000,Band 2: $60k - $84.9k,22,19,1
+Educational Technology,EMP-1056,Aisha Ramirez,LMS Administrator,Mid,79500,Band 2: $60k - $84.9k,23,20,1
+Educational Technology,EMP-1061,Claire Foster,LMS Administrator,Mid,77500,Band 2: $60k - $84.9k,24,21,1
+Educational Technology,EMP-1060,Hannah Kim,Instructional Technologist,Junior,69000,Band 2: $60k - $84.9k,25,22,1
+Educational Technology,EMP-1048,Nora Singh,Instructional Technologist,Junior,68500,Band 2: $60k - $84.9k,26,23,1
+Educational Technology,EMP-1054,Elena Ramirez,Instructional Technologist,Junior,65500,Band 2: $60k - $84.9k,27,24,1
+Educational Technology,EMP-1046,Maya Ramirez,Instructional Technologist,Junior,64500,Band 2: $60k - $84.9k,28,25,1
+Educational Technology,EMP-1062,Vikram Bennett,Instructional Technologist,Junior,63500,Band 2: $60k - $84.9k,29,26,1
+Educational Technology,EMP-1059,Ethan Martinez,Instructional Technologist,Junior,62500,Band 2: $60k - $84.9k,30,27,2
+Educational Technology,EMP-1070,Nadia Nguyen,Instructional Technologist,Junior,62500,Band 2: $60k - $84.9k,30,27,2
+Educational Technology,EMP-1038,Claire Price,Instructional Technologist,Junior,62000,Band 2: $60k - $84.9k,32,28,1
+Educational Technology,EMP-1044,Ananya Brooks,Instructional Technologist,Junior,61000,Band 2: $60k - $84.9k,33,29,1
+Educational Technology,EMP-1068,Grace Howard,Instructional Technologist,Junior,60000,Band 2: $60k - $84.9k,34,30,1
+Finance & Grants,EMP-1155,Chloe Cooper,VP of Finance & Grants,Director,154500,Band 5: >= $135k,1,1,1
+Finance & Grants,EMP-1169,Grace Brooks,VP of Finance & Grants,Director,144500,Band 5: >= $135k,2,2,1
+Finance & Grants,EMP-1143,Samuel Alvarez,Controller,Lead,127500,Band 4: $110k - $134.9k,3,3,1
+Finance & Grants,EMP-1153,Sophia Thompson,Controller,Lead,115000,Band 4: $110k - $134.9k,4,4,1
+Finance & Grants,EMP-1165,Claire Morgan,Senior Sponsored Programs Manager,Senior,108000,Band 3: $85k - $109.9k,5,5,1
+Finance & Grants,EMP-1139,Nadia Cooper,Senior Sponsored Programs Manager,Senior,105500,Band 3: $85k - $109.9k,6,6,1
+Finance & Grants,EMP-1141,Nora Kim,Senior Sponsored Programs Manager,Senior,103000,Band 3: $85k - $109.9k,7,7,1
+Finance & Grants,EMP-1159,Omar Price,Senior Sponsored Programs Manager,Senior,102500,Band 3: $85k - $109.9k,8,8,1
+Finance & Grants,EMP-1144,Noah Kim,Senior Sponsored Programs Manager,Senior,95000,Band 3: $85k - $109.9k,9,9,1
+Finance & Grants,EMP-1152,Aarav Bennett,Senior Sponsored Programs Manager,Senior,93500,Band 3: $85k - $109.9k,10,10,1
+Finance & Grants,EMP-1142,Nadia Rao,Senior Sponsored Programs Manager,Senior,92000,Band 3: $85k - $109.9k,11,11,2
+Finance & Grants,EMP-1170,Claire Torres,Senior Sponsored Programs Manager,Senior,92000,Band 3: $85k - $109.9k,11,11,2
+Finance & Grants,EMP-1167,Julia Kim,Senior Sponsored Programs Manager,Senior,90500,Band 3: $85k - $109.9k,13,12,1
+Finance & Grants,EMP-1162,Vikram Martinez,Senior Sponsored Programs Manager,Senior,89000,Band 3: $85k - $109.9k,14,13,1
+Finance & Grants,EMP-1149,Daniel Nair,Budget Analyst,Mid,81500,Band 2: $60k - $84.9k,15,14,1
+Finance & Grants,EMP-1140,Claire Howard,Budget Analyst,Mid,81000,Band 2: $60k - $84.9k,16,15,2
+Finance & Grants,EMP-1154,Leila Nguyen,Budget Analyst,Mid,81000,Band 2: $60k - $84.9k,16,15,2
+Finance & Grants,EMP-1147,Daniel Rao,Budget Analyst,Mid,80000,Band 2: $60k - $84.9k,18,16,1
+Finance & Grants,EMP-1168,Leila Kulkarni,Budget Analyst,Mid,79500,Band 2: $60k - $84.9k,19,17,1
+Finance & Grants,EMP-1163,Mateo Ramirez,Budget Analyst,Mid,78500,Band 2: $60k - $84.9k,20,18,1
+Finance & Grants,EMP-1150,Liam Alvarez,Budget Analyst,Mid,77000,Band 2: $60k - $84.9k,21,19,1
+Finance & Grants,EMP-1164,Benjamin Martinez,Budget Analyst,Mid,73000,Band 2: $60k - $84.9k,22,20,1
+Finance & Grants,EMP-1166,Vikram Silva,Budget Analyst,Mid,72500,Band 2: $60k - $84.9k,23,21,1
+Finance & Grants,EMP-1157,Chloe Chen,Budget Analyst,Mid,71500,Band 2: $60k - $84.9k,24,22,1
+Finance & Grants,EMP-1148,Caleb Rao,Budget Analyst,Mid,70500,Band 2: $60k - $84.9k,25,23,2
+Finance & Grants,EMP-1156,Leila Nguyen,Budget Analyst,Mid,70500,Band 2: $60k - $84.9k,25,23,2
+Finance & Grants,EMP-1161,Caleb Martinez,Budget Analyst,Mid,69500,Band 2: $60k - $84.9k,27,24,1
+Finance & Grants,EMP-1145,Ananya Cooper,Budget Analyst,Mid,68500,Band 2: $60k - $84.9k,28,25,1
+Finance & Grants,EMP-1160,Mateo Martinez,Grants Coordinator,Junior,59000,Band 1: < $60k,29,26,1
+Finance & Grants,EMP-1158,Mateo Brooks,Grants Coordinator,Junior,56000,Band 1: < $60k,30,27,1
+Finance & Grants,EMP-1151,Priya Patel,Grants Coordinator,Junior,55000,Band 1: < $60k,31,28,1
+Finance & Grants,EMP-1146,Claire Alvarez,Grants Coordinator,Junior,54000,Band 1: < $60k,32,29,1
+Human Resources,EMP-1179,Maya Hassan,Compensation & Benefits Lead,Lead,117500,Band 4: $110k - $134.9k,1,1,1
+Human Resources,EMP-1192,Marcus Rao,Compensation & Benefits Lead,Lead,111000,Band 4: $110k - $134.9k,2,2,1
+Human Resources,EMP-1178,Zara Murphy,Compensation & Benefits Lead,Lead,104000,Band 3: $85k - $109.9k,3,3,1
+Human Resources,EMP-1182,Omar Morgan,HR Business Partner,Senior,96500,Band 3: $85k - $109.9k,4,4,1
+Human Resources,EMP-1185,Claire Howard,HR Business Partner,Senior,94500,Band 3: $85k - $109.9k,5,5,1
+Human Resources,EMP-1188,Ethan Johnson,HR Business Partner,Senior,93500,Band 3: $85k - $109.9k,6,6,1
+Human Resources,EMP-1174,Maya Ramirez,HR Business Partner,Senior,91500,Band 3: $85k - $109.9k,7,7,2
+Human Resources,EMP-1193,Sophia Morgan,HR Business Partner,Senior,91500,Band 3: $85k - $109.9k,7,7,2
+Human Resources,EMP-1190,Daniel Singh,HR Business Partner,Senior,85500,Band 3: $85k - $109.9k,9,8,1
+Human Resources,EMP-1184,Lucas Rao,HR Business Partner,Senior,83000,Band 2: $60k - $84.9k,10,9,1
+Human Resources,EMP-1199,Omar Torres,HR Business Partner,Senior,82500,Band 2: $60k - $84.9k,11,10,1
+Human Resources,EMP-1175,Chloe Nair,HR Business Partner,Senior,82000,Band 2: $60k - $84.9k,12,11,2
+Human Resources,EMP-1176,Isaac Murphy,HR Business Partner,Senior,82000,Band 2: $60k - $84.9k,12,11,2
+Human Resources,EMP-1189,Fatima Carter,Talent Acquisition Specialist,Mid,76500,Band 2: $60k - $84.9k,14,12,1
+Human Resources,EMP-1197,Fatima Kulkarni,Talent Acquisition Specialist,Mid,72500,Band 2: $60k - $84.9k,15,13,1
+Human Resources,EMP-1198,Noah Reed,Talent Acquisition Specialist,Mid,71500,Band 2: $60k - $84.9k,16,14,1
+Human Resources,EMP-1191,Rohan Morgan,Talent Acquisition Specialist,Mid,71000,Band 2: $60k - $84.9k,17,15,1
+Human Resources,EMP-1171,Chloe Rao,Talent Acquisition Specialist,Mid,70500,Band 2: $60k - $84.9k,18,16,1
+Human Resources,EMP-1173,Aisha Price,Talent Acquisition Specialist,Mid,70000,Band 2: $60k - $84.9k,19,17,1
+Human Resources,EMP-1183,Marcus Desai,Talent Acquisition Specialist,Mid,69500,Band 2: $60k - $84.9k,20,18,2
+Human Resources,EMP-1195,Mateo Morgan,Talent Acquisition Specialist,Mid,69500,Band 2: $60k - $84.9k,20,18,2
+Human Resources,EMP-1172,Benjamin Brooks,Talent Acquisition Specialist,Mid,68500,Band 2: $60k - $84.9k,22,19,1
+Human Resources,EMP-1196,Nora Thompson,Talent Acquisition Specialist,Mid,68000,Band 2: $60k - $84.9k,23,20,1
+Human Resources,EMP-1200,Zara Torres,Talent Acquisition Specialist,Mid,66500,Band 2: $60k - $84.9k,24,21,1
+Human Resources,EMP-1194,Marcus Kim,HR Coordinator,Junior,60000,Band 2: $60k - $84.9k,25,22,1
+Human Resources,EMP-1187,Owen Nair,HR Coordinator,Junior,58000,Band 1: < $60k,26,23,1
+Human Resources,EMP-1180,Caleb Johnson,HR Coordinator,Junior,54500,Band 1: < $60k,27,24,2
+Human Resources,EMP-1181,Lucas Carter,HR Coordinator,Junior,54500,Band 1: < $60k,27,24,2
+Human Resources,EMP-1177,Daniel Alvarez,HR Coordinator,Junior,53000,Band 1: < $60k,29,25,1
+Human Resources,EMP-1186,Marcus Silva,HR Coordinator,Junior,51000,Band 1: < $60k,30,26,1
+Institutional Research,EMP-1083,Zara Carter,Director of Analytics,Director,162000,Band 5: >= $135k,1,1,1
+Institutional Research,EMP-1073,Nora Desai,Principal Analytics Lead,Lead,134500,Band 4: $110k - $134.9k,2,2,1
+Institutional Research,EMP-1101,Mateo Bennett,Principal Analytics Lead,Lead,129000,Band 4: $110k - $134.9k,3,3,1
+Institutional Research,EMP-1071,Nadia Carter,Senior BI Engineer,Senior,117500,Band 4: $110k - $134.9k,4,4,1
+Institutional Research,EMP-1087,Caleb Ward,Senior BI Engineer,Senior,109500,Band 3: $85k - $109.9k,5,5,1
+Institutional Research,EMP-1089,Benjamin Carter,Senior BI Engineer,Senior,105000,Band 3: $85k - $109.9k,6,6,1
+Institutional Research,EMP-1081,Grace Hassan,Senior BI Engineer,Senior,104500,Band 3: $85k - $109.9k,7,7,1
+Institutional Research,EMP-1090,Aisha Chen,Senior BI Engineer,Senior,104000,Band 3: $85k - $109.9k,8,8,1
+Institutional Research,EMP-1075,Lucas Price,Senior BI Engineer,Senior,98500,Band 3: $85k - $109.9k,9,9,3
+Institutional Research,EMP-1076,Fatima Hassan,Senior BI Engineer,Senior,98500,Band 3: $85k - $109.9k,9,9,3
+Institutional Research,EMP-1095,Leila Desai,Senior BI Engineer,Senior,98500,Band 3: $85k - $109.9k,9,9,3
+Institutional Research,EMP-1099,Hannah Murphy,Institutional Research Analyst,Mid,89500,Band 3: $85k - $109.9k,12,10,1
+Institutional Research,EMP-1079,Owen Foster,Institutional Research Analyst,Mid,87500,Band 3: $85k - $109.9k,13,11,1
+Institutional Research,EMP-1102,Lucas Martinez,Institutional Research Analyst,Mid,86000,Band 3: $85k - $109.9k,14,12,1
+Institutional Research,EMP-1072,Nora Chen,Institutional Research Analyst,Mid,84500,Band 2: $60k - $84.9k,15,13,1
+Institutional Research,EMP-1093,Marcus Torres,Institutional Research Analyst,Mid,84000,Band 2: $60k - $84.9k,16,14,2
+Institutional Research,EMP-1097,Aisha Chen,Institutional Research Analyst,Mid,84000,Band 2: $60k - $84.9k,16,14,2
+Institutional Research,EMP-1082,Zara Brooks,Institutional Research Analyst,Mid,83500,Band 2: $60k - $84.9k,18,15,2
+Institutional Research,EMP-1092,Benjamin Johnson,Institutional Research Analyst,Mid,83500,Band 2: $60k - $84.9k,18,15,2
+Institutional Research,EMP-1074,Owen Martinez,Institutional Research Analyst,Mid,82500,Band 2: $60k - $84.9k,20,16,1
+Institutional Research,EMP-1084,Owen Bennett,Institutional Research Analyst,Mid,79500,Band 2: $60k - $84.9k,21,17,1
+Institutional Research,EMP-1091,Mateo Murphy,Institutional Research Analyst,Mid,78500,Band 2: $60k - $84.9k,22,18,1
+Institutional Research,EMP-1080,Ethan Silva,Institutional Research Analyst,Mid,77500,Band 2: $60k - $84.9k,23,19,1
+Institutional Research,EMP-1086,Daniel Brooks,Junior Data Analyst,Junior,68000,Band 2: $60k - $84.9k,24,20,2
+Institutional Research,EMP-1094,Ethan Nguyen,Junior Data Analyst,Junior,68000,Band 2: $60k - $84.9k,24,20,2
+Institutional Research,EMP-1085,Julia Bennett,Junior Data Analyst,Junior,66000,Band 2: $60k - $84.9k,26,21,1
+Institutional Research,EMP-1077,Grace Chen,Junior Data Analyst,Junior,62500,Band 2: $60k - $84.9k,27,22,3
+Institutional Research,EMP-1096,Nadia Ward,Junior Data Analyst,Junior,62500,Band 2: $60k - $84.9k,27,22,3
+Institutional Research,EMP-1100,Caleb Foster,Junior Data Analyst,Junior,62500,Band 2: $60k - $84.9k,27,22,3
+Institutional Research,EMP-1098,Samuel Ramirez,Junior Data Analyst,Junior,61500,Band 2: $60k - $84.9k,30,23,1
+Institutional Research,EMP-1078,Benjamin Cooper,Junior Data Analyst,Junior,60500,Band 2: $60k - $84.9k,31,24,1
+Institutional Research,EMP-1088,Maya Morgan,Junior Data Analyst,Junior,59500,Band 1: < $60k,32,25,1
+Student Services,EMP-1117,Zara Patel,Dean of Student Services,Director,137000,Band 5: >= $135k,1,1,1
+Student Services,EMP-1115,Sophia Martinez,Dean of Student Services,Director,134500,Band 4: $110k - $134.9k,2,2,1
+Student Services,EMP-1107,Hannah Kulkarni,Dean of Student Services,Director,126500,Band 4: $110k - $134.9k,3,3,1
+Student Services,EMP-1136,Aisha Desai,Dean of Student Services,Director,117500,Band 4: $110k - $134.9k,4,4,1
+Student Services,EMP-1113,Daniel Reed,Associate Dean of Students,Lead,111500,Band 4: $110k - $134.9k,5,5,1
+Student Services,EMP-1103,Samuel Williams,Associate Dean of Students,Lead,108000,Band 3: $85k - $109.9k,6,6,1
+Student Services,EMP-1118,Fatima Howard,Associate Dean of Students,Lead,101000,Band 3: $85k - $109.9k,7,7,1
+Student Services,EMP-1127,Nadia Brooks,Associate Dean of Students,Lead,96000,Band 3: $85k - $109.9k,8,8,1
+Student Services,EMP-1116,Grace Thompson,Associate Dean of Students,Lead,95000,Band 3: $85k - $109.9k,9,9,1
+Student Services,EMP-1137,Fatima Carter,Associate Dean of Students,Lead,94000,Band 3: $85k - $109.9k,10,10,1
+Student Services,EMP-1114,Ananya Martinez,Senior Career Counselor,Senior,86500,Band 3: $85k - $109.9k,11,11,1
+Student Services,EMP-1135,Nora Kulkarni,Senior Career Counselor,Senior,86000,Band 3: $85k - $109.9k,12,12,1
+Student Services,EMP-1123,Ananya Ward,Senior Career Counselor,Senior,84500,Band 2: $60k - $84.9k,13,13,1
+Student Services,EMP-1125,Owen Patel,Senior Career Counselor,Senior,82000,Band 2: $60k - $84.9k,14,14,2
+Student Services,EMP-1138,Ethan Reed,Senior Career Counselor,Senior,82000,Band 2: $60k - $84.9k,14,14,2
+Student Services,EMP-1119,Maya Morgan,Senior Career Counselor,Senior,76000,Band 2: $60k - $84.9k,16,15,1
+Student Services,EMP-1133,Omar Johnson,Senior Career Counselor,Senior,72500,Band 2: $60k - $84.9k,17,16,1
+Student Services,EMP-1132,Ananya Williams,Senior Career Counselor,Senior,72000,Band 2: $60k - $84.9k,18,17,1
+Student Services,EMP-1122,Owen Cooper,Financial Aid Specialist,Mid,71500,Band 2: $60k - $84.9k,19,18,1
+Student Services,EMP-1106,Rohan Rao,Financial Aid Specialist,Mid,70500,Band 2: $60k - $84.9k,20,19,1
+Student Services,EMP-1112,Isaac Alvarez,Financial Aid Specialist,Mid,61500,Band 2: $60k - $84.9k,21,20,2
+Student Services,EMP-1129,Noah Martinez,Financial Aid Specialist,Mid,61500,Band 2: $60k - $84.9k,21,20,2
+Student Services,EMP-1105,Aisha Murphy,Financial Aid Specialist,Mid,61000,Band 2: $60k - $84.9k,23,21,1
+Student Services,EMP-1120,Marcus Nguyen,Financial Aid Specialist,Mid,60000,Band 2: $60k - $84.9k,24,22,4
+Student Services,EMP-1126,Caleb Desai,Financial Aid Specialist,Mid,60000,Band 2: $60k - $84.9k,24,22,4
+Student Services,EMP-1131,Priya Cooper,Financial Aid Specialist,Mid,60000,Band 2: $60k - $84.9k,24,22,4
+Student Services,EMP-1134,Elena O'Connor,Financial Aid Specialist,Mid,60000,Band 2: $60k - $84.9k,24,22,4
+Student Services,EMP-1128,Mateo Torres,Financial Aid Specialist,Mid,59500,Band 1: < $60k,28,23,2
+Student Services,EMP-1130,Priya Thompson,Financial Aid Specialist,Mid,59500,Band 1: < $60k,28,23,2
+Student Services,EMP-1108,Aarav Rao,Academic Advisor I,Junior,56000,Band 1: < $60k,30,24,2
+Student Services,EMP-1110,Marcus Reed,Academic Advisor I,Junior,56000,Band 1: < $60k,30,24,2
+Student Services,EMP-1104,Fatima Ward,Academic Advisor I,Junior,54500,Band 1: < $60k,32,25,2
+Student Services,EMP-1121,Omar Hassan,Academic Advisor I,Junior,54500,Band 1: < $60k,32,25,2
+Student Services,EMP-1124,Maya Foster,Academic Advisor I,Junior,51500,Band 1: < $60k,34,26,1
+Student Services,EMP-1109,Julia Desai,Academic Advisor I,Junior,51000,Band 1: < $60k,35,27,1
+Student Services,EMP-1111,Nadia Martinez,Academic Advisor I,Junior,50500,Band 1: < $60k,36,28,1

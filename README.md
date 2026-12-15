@@ -1,34 +1,35 @@
-<<<<<<< HEAD
-# Salary and Hiring Trends by Department (HR & Education)
+# HCL_PROJECT — Salary and Hiring Trends by Department (HR & Education)
 
-End-to-end HR & Education compensation and hiring analytics project featuring **Python data cleaning**, **Star-Schema modeling**, **Oracle SQL (`RANK`, `DENSE_RANK`, views, DDL/load)**, **SQL-vs-manual calculation verification**, **Data-Quality & Executive Insights reports**, and **Power BI dashboard assets** (DAX, Power Query M, build guide, and interactive HTML preview).
+End-to-end HR & Education compensation and hiring analytics project featuring **Project Synopsis & SRS**, **Excel-ready Data Dictionary**, **Python & Pandas data cleaning (`data_quality_log.csv`)**, **Star-Schema modeling (SQLite & Oracle)**, **7 SQL analytical queries (`RANK`, `DENSE_RANK`, `CASE`, `LAG`)**, **SQL-vs-manual calculation verification**, **4 PNG charts & `kpis.json`**, **Google Colab Jupyter notebook**, **Streamlit dashboard**, and **Power BI assets** (DAX, Power Query M, 3-page + drill-through build guide, and interactive HTML preview).
 
 ---
 
-## Project Architecture & Deliverables
+## Project Deliverables Checklist (P1–P13)
 
-| Deliverable | Location | Status |
-|---|---|---|
-| **Problem Statement & KPI Definitions** | [`docs/01_problem_statement_and_kpis.md`](docs/01_problem_statement_and_kpis.md) | Complete |
-| **ER / Star-Schema Diagram** | [`docs/02_star_schema_diagram.md`](docs/02_star_schema_diagram.md) | Complete |
-| **Python Cleaning Script** | [`scripts/clean_hr_data.py`](scripts/clean_hr_data.py) | Complete & Executed |
-| **Jupyter Notebook (EDA & Cleaning)** | [`notebooks/01_hr_salary_cleaning_and_eda.ipynb`](notebooks/01_hr_salary_cleaning_and_eda.ipynb) | Complete |
-| **Oracle SQL Scripts (DDL, Load, Queries, Views)** | [`sql/`](sql/01_ddl_star_schema.sql) | Complete (`01`–`04` + `.ctl`) |
-| **SQL vs Manual Calculation Verifier** | [`scripts/verify_calculations.py`](scripts/verify_calculations.py) | Verified (`0.0000` diff) |
-| **Data-Quality Report** | [`docs/03_data_quality_report.md`](docs/03_data_quality_report.md) | Complete |
-| **Executive Insights Summary** | [`docs/04_insights_summary.md`](docs/04_insights_summary.md) | Complete |
-| **Power BI Assets (DAX, M, Guide, Preview)** | [`powerbi/`](powerbi/POWER_BI_DASHBOARD_GUIDE.md) | Guide + DAX + M + Interactive HTML Preview (`.pbix` built in Power BI Desktop) |
-| **Demo Video Script** | [`docs/05_demo_video_script.md`](docs/05_demo_video_script.md) | Complete (script ready for screen recording) |
-| **Automated Unit Tests** | [`tests/test_pipeline.py`](tests/test_pipeline.py) | Passing |
+| Item | Deliverable | Location | Status |
+|---|---|---|---|
+| **P1** | Problem Statement (3 sentences), 4 Objectives, 5 Business Questions & KPIs | [`docs/01_problem_statement_and_kpis.md`](docs/01_problem_statement_and_kpis.md) | Complete |
+| **P2** | One-Page Project Synopsis & 6-Week Plan | [`docs/00_project_synopsis.md`](docs/00_project_synopsis.md) | Complete |
+| **P3** | Software Requirements Specification (`FR1..`, `NFR1..`) | [`docs/00_srs.md`](docs/00_srs.md) | Complete |
+| **P4** | Reproducible Synthetic Dataset (`SEED=42`, 216 rows + DQ edge cases) | [`scripts/generate_dataset.py`](scripts/generate_dataset.py) | Complete |
+| **P5** | Data Dictionary (Markdown & Excel-ready CSV) | [`docs/02_data_dictionary.md`](docs/02_data_dictionary.md) / [`docs/data_dictionary.csv`](docs/data_dictionary.csv) | Complete |
+| **P6** | Python & Pandas Cleaning + `data_quality_log.csv` + Quarantine | [`scripts/clean_hr_data.py`](scripts/clean_hr_data.py) / [`scripts/clean_hr_data_pandas.py`](scripts/clean_hr_data_pandas.py) | Complete |
+| **P7** | Star-Schema DDL (SQLite & Oracle) + draw.io ER Guide | [`sql/schema_sqlite.sql`](sql/schema_sqlite.sql) / [`docs/02_star_schema_diagram.md`](docs/02_star_schema_diagram.md) | Complete |
+| **P8** | SQLite Loader & 7 Business-Question SQL Queries (`RANK`, `DENSE_RANK`, `LAG`, `CASE`) | [`scripts/run_sqlite_pipeline.py`](scripts/run_sqlite_pipeline.py) / [`sql/queries_sqlite.sql`](sql/queries_sqlite.sql) | Complete (`reports/sql_outputs/*.csv`) |
+| **P9** | KPIs (`reports/kpis.json`) & 4 Titled PNG Charts | [`scripts/generate_analysis_and_charts.py`](scripts/generate_analysis_and_charts.py) / [`reports/charts/`](reports/charts/01_monthly_hiring_trend.png) | Complete |
+| **P10** | Google Colab-Ready Jupyter Notebook (Markdown before every code cell) | [`notebooks/01_hr_salary_cleaning_and_eda.ipynb`](notebooks/01_hr_salary_cleaning_and_eda.ipynb) | Complete |
+| **P11** | Streamlit Interactive Dashboard (`app/streamlit_app.py`) | [`app/streamlit_app.py`](app/streamlit_app.py) | Complete |
+| **P12–P13** | Power BI Model, DAX (with 1-line explanations), 3-Page + Drill-Through Guide & Preview | [`powerbi/POWER_BI_DASHBOARD_GUIDE.md`](powerbi/POWER_BI_DASHBOARD_GUIDE.md) / [`powerbi/dashboard_preview.html`](powerbi/dashboard_preview.html) | Complete |
+| **QA & Reports** | Data-Quality Report, Insights Summary, Demo Script & Unit Tests | [`docs/03_data_quality_report.md`](docs/03_data_quality_report.md) / [`tests/test_pipeline.py`](tests/test_pipeline.py) | Passing (`9/9`) |
 
 ---
 
 ## Verified Key Findings (As of `2026-12-15`)
 
 - **Data Cleansing (`216` raw -> `200` active, `16` quarantined):**
-  - `5` exact duplicate `employee_id` rows removed.
+  - `5` exact duplicate `employee_id` rows removed (`$367,000` double-count prevented).
   - `5` conflicting duplicate `employee_id` rows resolved by keeping the latest `record_updated_at` (`2026-11-01`).
-  - `6` future hire dates (`2027-01` to `2027-06`) quarantined from active payroll and historical trends.
+  - `6` future hire dates (`2027-01` to `2027-06`, `$533,000`) quarantined from active payroll and historical trends.
   - `34` inconsistent department names standardized and `4` blank `education_level` values mapped to `'Unspecified'`.
 - **Department Rankings & Averages (SQL `AVG` == Manual `sum/count`, `0.0000` diff):**
   1. **Academic Instruction** (`36` HC): `$102,388.89`
@@ -41,80 +42,35 @@ End-to-end HR & Education compensation and hiring analytics project featuring **
 
 ---
 
-## Repository Structure
-
-```text
-.
-├── data/
-│   ├── raw/hr_education_salaries_raw.csv
-│   └── processed/
-│       ├── hr_salaries_clean.csv
-│       ├── dim_department.csv
-│       ├── dim_salary_band.csv
-│       ├── dim_date.csv
-│       ├── fact_employee_compensation.csv
-│       ├── data_quality_quarantine.csv
-│       ├── cleaning_summary.json
-│       └── verified_metrics.json
-├── docs/
-│   ├── 01_problem_statement_and_kpis.md
-│   ├── 02_star_schema_diagram.md
-│   ├── 03_data_quality_report.md
-│   ├── 04_insights_summary.md
-│   └── 05_demo_video_script.md
-├── notebooks/
-│   └── 01_hr_salary_cleaning_and_eda.ipynb
-├── powerbi/
-│   ├── POWER_BI_DASHBOARD_GUIDE.md
-│   ├── dax_measures.dax
-│   ├── power_query_m_transforms.m
-│   └── dashboard_preview.html
-├── scripts/
-│   ├── generate_dataset.py
-│   ├── clean_hr_data.py
-│   ├── verify_calculations.py
-│   └── build_dashboard_preview.py
-├── sql/
-│   ├── 01_ddl_star_schema.sql
-│   ├── 02_load_data.sql
-│   ├── 03_analysis_queries.sql
-│   ├── 04_reporting_views.sql
-│   └── hr_salaries_raw.ctl
-└── tests/
-    └── test_pipeline.py
-```
-
----
-
-## Quickstart (Zero External Dependencies)
-
-All Python scripts run on the Python standard library (`csv`, `sqlite3`, `decimal`, `json`, `unittest`):
+## Quickstart
 
 ```powershell
-# 1. Regenerate raw dataset (optional, already committed)
-python scripts/generate_dataset.py
-
-# 2. Clean raw data & export Star Schema CSVs + quarantine audit log
+# 1. Clean raw data & export Star Schema CSVs + data_quality_log.csv
 python scripts/clean_hr_data.py --as-of-date 2026-12-15
 
-# 3. Verify SQL window functions (RANK / DENSE_RANK) & averages against manual calculation
+# 2. Build SQLite Star Schema DB & export all 7 analytical SQL queries to CSV
+python scripts/run_sqlite_pipeline.py
+
+# 3. Verify SQL RANK / DENSE_RANK & averages against manual calculations
 python scripts/verify_calculations.py
 
-# 4. Run full automated unit test suite
+# 4. Compute reports/kpis.json and render 4 PNG charts
+python scripts/generate_analysis_and_charts.py
+
+# 5. Run automated unit test suite
 python -m unittest discover -s tests -v
+
+# 6. Optional: launch Streamlit dashboard (requires streamlit, pandas)
+pip install -r requirements.txt
+streamlit run app/streamlit_app.py
 ```
 
+### Google Colab
+Upload or clone this repository inside [Google Colab](https://colab.research.google.com/) and open `notebooks/01_hr_salary_cleaning_and_eda.ipynb`.
+
 ### Oracle Database Execution Order
-Run the scripts in `sql/` against Oracle 19c / 21c / 23ai:
 1. `@sql/01_ddl_star_schema.sql`
 2. `sqlldr userid=<user>/<pass>@<tns> control=sql/hr_salaries_raw.ctl`
 3. `@sql/02_load_data.sql`
 4. `@sql/04_reporting_views.sql`
 5. `@sql/03_analysis_queries.sql`
-
-### Power BI Dashboard (`.pbix`)
-- Open [`powerbi/dashboard_preview.html`](powerbi/dashboard_preview.html) in any browser to test slicers, department drill-down, salary bands, `RANK` vs `DENSE_RANK` tables, and monthly hiring trends immediately.
-- Follow [`powerbi/POWER_BI_DASHBOARD_GUIDE.md`](powerbi/POWER_BI_DASHBOARD_GUIDE.md) using [`power_query_m_transforms.m`](powerbi/power_query_m_transforms.m) and [`dax_measures.dax`](powerbi/dax_measures.dax) in Power BI Desktop to save the final `.pbix` file.
-=======
-# HCL_PROJECT
->>>>>>> 56dd543d15677ffd7127f618e09b13aa9ed5a5d0

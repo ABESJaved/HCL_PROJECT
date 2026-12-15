@@ -1,25 +1,27 @@
-# 01 — Problem Statement and KPI Definitions
+# 01 — Problem Statement, Objectives, Business Questions, and KPI Definitions
 
-## 1. Business Problem Statement
+## 1. Concise Problem Statement (3 Sentences)
 
-An education and higher-ed administration organization operating across six core departments (**Academic Instruction**, **Educational Technology**, **Institutional Research**, **Student Services**, **Finance & Grants**, and **Human Resources**) needs reliable, auditable visibility into department compensation equity, salary band distribution, and monthly hiring velocity.
+Higher-education and HR leadership need accurate visibility into salary distribution, compensation equity, and monthly hiring trends across six core departments, yet raw HR exports contain duplicate employee IDs, stale salary snapshots, inconsistent department names, and future-dated 2027 hires that distort headcount and payroll averages. Additionally, naive reporting fails to handle salary ties correctly or distinguish positional rankings (`RANK`) from contiguous compensation tiers (`DENSE_RANK`). This project builds a verified end-to-end analytics pipeline in Python, SQL (Oracle & SQLite), and Power BI/Streamlit to clean HR data with a full audit trail, validate department averages against manual arithmetic, and deliver interactive salary-band and hiring-trend dashboards.
 
-Raw HR exports frequently contain data-quality defects that distort executive metrics if loaded directly into BI dashboards:
-- **Duplicate `employee_id` records** (both exact re-exports and stale historical salary snapshots alongside updated records) inflate headcount and skew department payroll totals.
-- **Future-dated hires** (accepted offers with `hire_date > 2026-12-15`) distort active payroll averages and create artificial spikes in historical hiring trends.
-- **Inconsistent department naming** (leading/trailing spaces, mixed casing) fractures `GROUP BY` aggregations.
-- **Salary ties within departments** cause naive sorting or `ROW_NUMBER()` ranking to break ties arbitrarily rather than distinguishing gap-based ranking (`RANK()`) from gapless tiering (`DENSE_RANK()`).
+## 2. Four Measurable Objectives
 
-### Project Objective
-Build a reproducible end-to-end analytics pipeline using **Python**, **Oracle SQL**, and **Power BI** that:
-1. Cleans, normalizes, deduplicates, and quarantines defective HR records while preserving a full audit trail.
-2. Models compensation and hiring history in a normalized **Star Schema** (`fact_employee_compensation` + `dim_department`, `dim_salary_band`, `dim_date`).
-3. Computes department salary averages, `RANK()` / `DENSE_RANK()` rankings, salary band distributions, and monthly hiring trends in **Oracle SQL** and verifies every department average against independent manual calculations.
-4. Delivers an executive BI dashboard design with department/level slicers, drill-down hierarchies, and salary band visuals.
+1. **100% Data-Quality Auditability:** Cleanse `216` raw HR records using Python, resolving all duplicate `employee_id` conflicts, standardizing department casing, and quarantining `100%` of future hire dates (`> 2026-12-15`) into a logged audit table (`data_quality_log.csv` and `data_quality_quarantine.csv`) without silently dropping rows.
+2. **Zero-Discrepancy SQL Verification:** Model the cleaned dataset (`200` active employees) in a 4-table Star Schema (`fact_employee_compensation` + 3 dimensions) and verify that SQL `AVG(base_salary)` matches independent manual calculations within `<= $0.01` (`$0.0000` achieved across all 6 departments).
+3. **Tie-Aware Compensation Ranking:** Implement and validate both `RANK()` and `DENSE_RANK()` window functions across all 6 departments and `27` within-department salary tie groups, documenting every divergence (`144` rows).
+4. **Interactive Multi-Channel Reporting:** Deliver 4 publication-ready PNG charts, a Google Colab-ready Jupyter notebook, a Streamlit web app, and a 3-page Power BI dashboard design featuring slicers, drill-through, and salary-band visuals across `35` historical hire months (`2024-01` to `2026-12`).
+
+## 3. Five Business Questions Answered
+
+1. **Department Compensation & Ranking:** Which departments pay the highest and lowest average base salaries, and how do they rank (`RANK` vs `DENSE_RANK`) relative to the `$88,430.00` organization baseline?
+2. **Within-Department Pay Equity & Ties:** How are individual employees ranked within each department when exact salary ties occur, and where do positional ranks (`RANK`) diverge from gapless salary tiers (`DENSE_RANK`)?
+3. **Salary Band Concentration:** What percentage of each department's workforce falls into each of the five standardized compensation bands (`< $60k` through `>= $135k`)?
+4. **Monthly Hiring Velocity & MoM Shifts:** How has monthly hiring volume evolved across `2024–2026` (using `LAG()` month-over-month deltas and cumulative headcount), and which months saw hiring peaks?
+5. **Data-Quality Impact:** How much headcount (`16` rows) and payroll distortion (`$367,000` exact duplicates, `$30,000` stale salary deltas, `$533,000` future 2027 offers) would have polluted executive KPIs without automated cleaning?
 
 ---
 
-## 2. Formal KPI Definitions
+## 4. Formal KPI Definitions
 
 | KPI Name | Business Definition | Formula / SQL / DAX Logic | Grain | Acceptance Target |
 |---|---|---|---|---|

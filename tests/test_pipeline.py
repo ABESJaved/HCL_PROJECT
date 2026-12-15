@@ -85,11 +85,41 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(assign_salary_band(60000)[0], 2)
         self.assertEqual(assign_salary_band(135000)[0], 5)
 
-    def test_notebook_is_valid_json(self) -> None:
+    def test_notebook_is_valid_json_with_markdown_before_every_code_cell(self) -> None:
         nb_path = PROJECT_ROOT / "notebooks" / "01_hr_salary_cleaning_and_eda.ipynb"
         data = json.loads(nb_path.read_text(encoding="utf-8"))
         self.assertEqual(data["nbformat"], 4)
-        self.assertGreaterEqual(len(data["cells"]), 5)
+        cells = data["cells"]
+        self.assertGreaterEqual(len(cells), 12)
+        for idx, cell in enumerate(cells):
+            if cell["cell_type"] == "code":
+                self.assertGreater(idx, 0)
+                self.assertEqual(cells[idx - 1]["cell_type"], "markdown")
+
+    def test_dq_log_sql_outputs_kpis_and_charts_exist(self) -> None:
+        dq_log_path = PROJECT_ROOT / "data" / "clean" / "data_quality_log.csv"
+        self.assertTrue(dq_log_path.exists())
+        with dq_log_path.open("r", newline="", encoding="utf-8") as fh:
+            dq_rows = list(csv.DictReader(fh))
+        self.assertEqual(list(dq_rows[0].keys()), ["issue", "rule_applied", "rows_affected"])
+
+        sql_outputs = list((PROJECT_ROOT / "reports" / "sql_outputs").glob("q*.csv"))
+        self.assertEqual(len(sql_outputs), 7)
+
+        kpis = json.loads((PROJECT_ROOT / "reports" / "kpis.json").read_text(encoding="utf-8"))
+        self.assertEqual(kpis["overall_kpis"]["active_headcount"], 200)
+        self.assertGreaterEqual(len(kpis["assumptions"]), 3)
+
+        charts = list((PROJECT_ROOT / "reports" / "charts").glob("*.png"))
+        self.assertEqual(len(charts), 4)
+        for chart in charts:
+            self.assertGreater(chart.stat().st_size, 1024)
+
+        self.assertTrue((PROJECT_ROOT / "app" / "streamlit_app.py").exists())
+        self.assertTrue((PROJECT_ROOT / "sql" / "schema_sqlite.sql").exists())
+        self.assertTrue((PROJECT_ROOT / "docs" / "00_project_synopsis.md").exists())
+        self.assertTrue((PROJECT_ROOT / "docs" / "00_srs.md").exists())
+        self.assertTrue((PROJECT_ROOT / "docs" / "data_dictionary.csv").exists())
 
 
 if __name__ == "__main__":

@@ -1,0 +1,29 @@
+department_name,band_sort_order,salary_band_label,headcount,pct_of_department,avg_band_salary
+Academic Instruction,1,Band 1: < $60k,1,2.78,55000.0
+Academic Instruction,2,Band 2: $60k - $84.9k,12,33.33,72416.67
+Academic Instruction,3,Band 3: $85k - $109.9k,8,22.22,95812.5
+Academic Instruction,4,Band 4: $110k - $134.9k,9,25.0,118166.67
+Academic Instruction,5,Band 5: >= $135k,6,16.67,155333.33
+Educational Technology,2,Band 2: $60k - $84.9k,14,41.18,68321.43
+Educational Technology,3,Band 3: $85k - $109.9k,9,26.47,92777.78
+Educational Technology,4,Band 4: $110k - $134.9k,9,26.47,123722.22
+Educational Technology,5,Band 5: >= $135k,2,5.88,164750.0
+Finance & Grants,1,Band 1: < $60k,4,12.5,56000.0
+Finance & Grants,2,Band 2: $60k - $84.9k,14,43.75,75321.43
+Finance & Grants,3,Band 3: $85k - $109.9k,10,31.25,97100.0
+Finance & Grants,4,Band 4: $110k - $134.9k,2,6.25,121250.0
+Finance & Grants,5,Band 5: >= $135k,2,6.25,149500.0
+Human Resources,1,Band 1: < $60k,5,16.67,54200.0
+Human Resources,2,Band 2: $60k - $84.9k,16,53.33,72718.75
+Human Resources,3,Band 3: $85k - $109.9k,7,23.33,93857.14
+Human Resources,4,Band 4: $110k - $134.9k,2,6.67,114250.0
+Institutional Research,1,Band 1: < $60k,1,3.13,59500.0
+Institutional Research,2,Band 2: $60k - $84.9k,17,53.13,73470.59
+Institutional Research,3,Band 3: $85k - $109.9k,10,31.25,98150.0
+Institutional Research,4,Band 4: $110k - $134.9k,3,9.38,127000.0
+Institutional Research,5,Band 5: >= $135k,1,3.13,162000.0
+Student Services,1,Band 1: < $60k,9,25.0,54777.78
+Student Services,2,Band 2: $60k - $84.9k,15,41.67,69000.0
+Student Services,3,Band 3: $85k - $109.9k,7,19.44,95214.29
+Student Services,4,Band 4: $110k - $134.9k,4,11.11,122500.0
+Student Services,5,Band 5: >= $135k,1,2.78,137000.0

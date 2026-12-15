@@ -266,6 +266,43 @@ def clean_dataset(
     with (processed_dir / "cleaning_summary.json").open("w", encoding="utf-8") as fh:
         json.dump(summary.__dict__, fh, indent=2)
 
+    dq_log_rows = [
+        {
+            "issue": "DEPARTMENT_CASING_WHITESPACE",
+            "rule_applied": "Trim whitespace and map department_name to canonical Title Case.",
+            "rows_affected": summary.department_casing_standardized,
+        },
+        {
+            "issue": "MISSING_EDUCATION_LEVEL",
+            "rule_applied": "Impute blank education_level values with 'Unspecified'.",
+            "rows_affected": summary.missing_education_filled,
+        },
+        {
+            "issue": "EXACT_DUPLICATE_EMPLOYEE_ID",
+            "rule_applied": "Retain one canonical record per exact duplicate employee_id and quarantine extras.",
+            "rows_affected": summary.exact_duplicates_removed,
+        },
+        {
+            "issue": "CONFLICTING_DUPLICATE_EMPLOYEE_ID",
+            "rule_applied": "Keep row with latest record_updated_at (tie-break base_salary DESC) and quarantine stale rows.",
+            "rows_affected": summary.conflicting_duplicates_superseded,
+        },
+        {
+            "issue": "FUTURE_HIRE_DATE",
+            "rule_applied": f"Quarantine rows with hire_date > {summary.as_of_date} from active payroll and historical trends.",
+            "rows_affected": summary.future_hires_quarantined,
+        },
+        {
+            "issue": "INVALID_COMPENSATION",
+            "rule_applied": "Quarantine rows where base_salary <= 0 or bonus < 0.",
+            "rows_affected": summary.invalid_compensation_quarantined,
+        },
+    ]
+    with (processed_dir / "data_quality_log.csv").open("w", newline="", encoding="utf-8") as fh:
+        writer = csv.DictWriter(fh, fieldnames=["issue", "rule_applied", "rows_affected"])
+        writer.writeheader()
+        writer.writerows(dq_log_rows)
+
     return summary
 
 
@@ -399,8 +436,12 @@ def main() -> None:
     project_root = Path(__file__).resolve().parent.parent
     raw_file = project_root / "data" / "raw" / "hr_education_salaries_raw.csv"
     processed_dir = project_root / "data" / "processed"
+    clean_dir = project_root / "data" / "clean"
 
-    summary = clean_dataset(raw_file, processed_dir, date.fromisoformat(args.as_of_date))
+    as_of = date.fromisoformat(args.as_of_date)
+    summary = clean_dataset(raw_file, processed_dir, as_of)
+    # Mirror clean outputs to data/clean/ for P6/P11 compatibility
+    clean_dataset(raw_file, clean_dir, as_of)
     print(json.dumps(summary.__dict__, indent=2))
 
     # Print quarantine breakdown
