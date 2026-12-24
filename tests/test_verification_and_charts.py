@@ -113,6 +113,23 @@ class VerificationAndChartsTests(unittest.TestCase):
             with self.assertRaisesRegex(VerificationError, "q10 grouped counts do not conserve"):
                 verify_all(PROJECT_ROOT / "data" / "processed", outputs_dir=outputs, write_report=False)
 
+    def test_verify_all_detects_corrupted_bonus_ratio_export_totals(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            outputs = Path(td) / "sql_outputs"
+            shutil.copytree(PROJECT_ROOT / "reports" / "sql_outputs", outputs)
+            q10_path = outputs / "q10_bonus_compensation_ratio.csv"
+            with q10_path.open("r", newline="", encoding="utf-8") as fh:
+                reader = csv.DictReader(fh)
+                fields = reader.fieldnames
+                rows = list(reader)
+            rows[0]["total_bonus_pool"] = str(int(rows[0]["total_bonus_pool"]) + 1)
+            with q10_path.open("w", newline="", encoding="utf-8") as fh:
+                writer = csv.DictWriter(fh, fieldnames=fields)
+                writer.writeheader()
+                writer.writerows(rows)
+            with self.assertRaisesRegex(VerificationError, "q10 bonus total mismatch"):
+                verify_all(PROJECT_ROOT / "data" / "processed", outputs_dir=outputs, write_report=False)
+
     def test_preview_html_has_no_slice_truncation_and_escapes_script_tags(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             out = Path(td) / "preview.html"

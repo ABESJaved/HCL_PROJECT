@@ -336,12 +336,16 @@ def _verify_exported_sql_outputs(
     q1_path = outputs_dir / "q1_department_salary_rankings.csv"
     q1_rows = load_csv_rows(q1_path)
     _require(len(q1_rows) == len(dept_comparison), "q1 row count disagrees with department_comparison.")
+    total_base = sum(int(row["base_salary"]) for row in clean_rows)
+    total_bonus = sum(int(row["bonus"]) for row in clean_rows)
+    total_comp = sum(int(row["total_compensation"]) for row in clean_rows)
     for q1_r, expected in zip(q1_rows, dept_comparison):
         _require(q1_r["department_name"] == expected["department_name"], "q1 department ranking order mismatch.")
         _require(
             abs(float(q1_r["avg_base_salary"]) - float(expected["sql_avg_salary"])) <= 0.01,
             f"q1 avg_base_salary mismatch for {q1_r['department_name']}",
         )
+    _require(sum(int(row["total_base_payroll"]) for row in q1_rows) == total_base, "q1 payroll total mismatch.")
 
     q2_path = outputs_dir / "q2_employee_ranks_and_ties.csv"
     q2_rows = load_csv_rows(q2_path)
@@ -363,6 +367,11 @@ def _verify_exported_sql_outputs(
         pct_by_dept[row["department_name"]] += float(row["pct_of_department"])
     for dept, pct in pct_by_dept.items():
         _require(abs(pct - 100.0) <= 0.02, f"q3 department band percentages for {dept} sum to {pct}.")
+    _require(
+        abs(sum(float(row["avg_band_salary"]) * int(row["headcount"]) for row in q3_rows) - total_base)
+        <= 0.005 * expected_headcount + 0.01,
+        "q3 band salary averages disagree with total base payroll.",
+    )
 
     q4_path = outputs_dir / "q4_monthly_hiring_mom_lag.csv"
     q4_rows = load_csv_rows(q4_path)
@@ -384,6 +393,63 @@ def _verify_exported_sql_outputs(
             sum(int(row[count_column]) for row in rows) == expected_headcount,
             f"q{number} grouped counts do not conserve active headcount.",
         )
+        tolerance = 0.005 * expected_headcount + 0.01
+        if number == 5:
+            _require(
+                abs(sum(float(row["avg_base_salary"]) * int(row["headcount"]) for row in rows) - total_base)
+                <= tolerance,
+                "q5 salary averages disagree with total base payroll.",
+            )
+            _require(
+                abs(sum(float(row["avg_bonus"]) * int(row["headcount"]) for row in rows) - total_bonus)
+                <= tolerance,
+                "q5 bonus averages disagree with total bonus pool.",
+            )
+        elif number == 6:
+            _require(
+                abs(sum(float(row["avg_base_salary"]) * int(row["headcount"]) for row in rows) - total_base)
+                <= tolerance,
+                "q6 salary averages disagree with total base payroll.",
+            )
+            _require(
+                abs(sum(float(row["avg_total_comp"]) * int(row["headcount"]) for row in rows) - total_comp)
+                <= tolerance,
+                "q6 total compensation averages disagree with total compensation.",
+            )
+        elif number == 8:
+            _require(
+                abs(sum(float(row["pct_of_workforce"]) for row in rows) - 100.0) <= 0.02,
+                "q8 location workforce percentages do not sum to 100%.",
+            )
+            _require(
+                abs(sum(float(row["avg_base_salary"]) * int(row["headcount"]) for row in rows) - total_base)
+                <= tolerance,
+                "q8 salary averages disagree with total base payroll.",
+            )
+            _require(
+                abs(sum(float(row["avg_bonus"]) * int(row["headcount"]) for row in rows) - total_bonus)
+                <= tolerance,
+                "q8 bonus averages disagree with total bonus pool.",
+            )
+        elif number == 9:
+            _require(
+                abs(sum(float(row["avg_base_salary"]) * int(row["headcount"]) for row in rows) - total_base)
+                <= tolerance,
+                "q9 salary averages disagree with total base payroll.",
+            )
+            _require(
+                abs(sum(float(row["avg_total_comp"]) * int(row["headcount"]) for row in rows) - total_comp)
+                <= tolerance,
+                "q9 total compensation averages disagree with total compensation.",
+            )
+        elif number == 10:
+            _require(sum(int(row["total_base_payroll"]) for row in rows) == total_base, "q10 payroll total mismatch.")
+            _require(sum(int(row["total_bonus_pool"]) for row in rows) == total_bonus, "q10 bonus total mismatch.")
+            _require(
+                abs(sum(float(row["avg_total_comp"]) * int(row["headcount"]) for row in rows) - total_comp)
+                <= tolerance,
+                "q10 total compensation averages disagree with total compensation.",
+            )
 
 
 def main() -> None:
