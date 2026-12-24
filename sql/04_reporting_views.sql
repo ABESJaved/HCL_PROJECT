@@ -111,3 +111,27 @@ GROUP BY
     sb.salary_band_key,
     sb.salary_band_label,
     sb.band_sort_order;
+
+-- 5. Education & Employment Mix View
+CREATE OR REPLACE VIEW vw_education_employment_mix AS
+SELECT
+    f.education_level,
+    f.employment_type,
+    COUNT(*)                            AS headcount,
+    ROUND(AVG(f.base_salary), 2)        AS avg_base_salary,
+    ROUND(AVG(f.total_compensation), 2) AS avg_total_comp
+FROM fact_employee_compensation f
+GROUP BY
+    f.education_level,
+    f.employment_type;
+
+-- 6. Data-Quality Quarantine Summary View
+CREATE OR REPLACE VIEW vw_data_quality_summary AS
+SELECT
+    issue_code,
+    COUNT(*)                            AS quarantined_rows,
+    SUM(NVL(base_salary, 0))            AS total_quarantined_base_salary,
+    MIN(hire_date)                      AS min_hire_date,
+    MAX(hire_date)                      AS max_hire_date
+FROM dq_quarantine_audit
+GROUP BY issue_code;
