@@ -123,6 +123,8 @@ Format currency measures (`Avg Base Salary`, `Median Base Salary`, `Total Base P
 | `Cumulative Hires` | Computes running total headcount across `dim_date` up to the current month. |
 | `Prev Month Hires` / `MoM Hires Variance` | Compares current month hires against the prior month (`DATEADD(-1, MONTH)`). |
 | `Avg New Hire Base Salary` | Computes average starting base salary for employees hired in the selected period. |
+| `Bonus % of Base Payroll` | Computes ratio of total annual bonus pool to total base payroll using safe `DIVIDE`. |
+| `Tie Divergence Rows` | Counts active employees whose positional `RANK` differs from contiguous `DENSE_RANK`. |
 
 ---
 
