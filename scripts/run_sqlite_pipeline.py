@@ -29,6 +29,8 @@ def _parse_named_queries(sql_text: str) -> list[tuple[str, str]]:
     seen_names: set[str] = set()
     for idx, match in enumerate(matches):
         filename = match.group(1)
+        if Path(filename).name != filename or "/" in filename or "\\" in filename:
+            raise SchemaValidationError(f"Query output must be a filename, not a path: {filename}")
         if filename in seen_names:
             raise SchemaValidationError(f"Duplicate query output filename detected: {filename}")
         seen_names.add(filename)

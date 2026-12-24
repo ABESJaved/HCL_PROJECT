@@ -25,6 +25,10 @@ class SqlPipelineTests(unittest.TestCase):
             _parse_named_queries("-- QUERY: a.csv\nSELECT 1;\n-- QUERY: a.csv\nSELECT 2;")
         with self.assertRaises(SchemaValidationError):
             _parse_named_queries("-- QUERY: empty.csv\n   ;\n")
+        with self.assertRaisesRegex(SchemaValidationError, "must be a filename"):
+            _parse_named_queries("-- QUERY: ../outside.csv\nSELECT 1;\n")
+        with self.assertRaisesRegex(SchemaValidationError, "must be a filename"):
+            _parse_named_queries("-- QUERY: ..\\outside.csv\nSELECT 1;\n")
 
     def test_sqlite_pipeline_creates_all_views_and_ten_queries(self) -> None:
         with tempfile.TemporaryDirectory() as td:
