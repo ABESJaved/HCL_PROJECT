@@ -1,0 +1,99 @@
+"""Tests for verification guards, SVG chart rendering, HTML preview, doc sync, and orchestrator."""
+
+from __future__ import annotations
+
+import shutil
+import sys
+import tempfile
+import unittest
+import xml.etree.ElementTree as ET
+from datetime import date
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(PROJECT_ROOT / "scripts"))
+
+from build_dashboard_preview import build_preview_html  # noqa: E402
+from check_docs_sync import find_doc_discrepancies  # noqa: E402
+from exceptions import VerificationError  # noqa: E402
+from generate_analysis_and_charts import build_kpis_json, validate_chart_outputs  # noqa: E402
+from io_utils import load_json  # noqa: E402
+from render_charts_svg import render_charts_svg  # noqa: E402
+from run_pipeline import run_full_pipeline  # noqa: E402
+from verify_calculations import verify_all  # noqa: E402
+
+
+class VerificationAndChartsTests(unittest.TestCase):
+    def test_svg_charts_are_well_formed_xml(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            kpis_path = build_kpis_json(PROJECT_ROOT / "data" / "processed", Path(td))
+            svgs = render_charts_svg(kpis_path, Path(td) / "charts")
+            self.assertEqual(len(svgs), 4)
+            validate_chart_outputs(svgs)
+            for svg in svgs:
+                root = ET.fromstring(svg.read_text(encoding="utf-8"))
+                self.assertTrue(root.tag.endswith("svg"))
+
+    def test_kpis_json_contains_enriched_metrics_and_quarantine_impact(self) -> None:
+        kpis = load_json(PROJECT_ROOT / "reports" / "kpis.json")
+        ov = kpis["overall_kpis"]
+        self.assertEqual(ov["median_base_salary"], 82750.0)
+        self.assertEqual(ov["total_bonus_pool"], 757500)
+        self.assertEqual(ov["bonus_pct_of_base"], 4.28)
+        self.assertEqual(ov["salary_spread"], 121500)
+        self.assertEqual(kpis["quarantine_impact"]["exact_dup_payroll"], 367000)
+
+    def test_verify_all_raises_verification_error_on_sql_csv_mismatch(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            bad_out = Path(td) / "sql_outputs"
+            bad_out.mkdir()
+            shutil.copy2(
+                PROJECT_ROOT / "reports" / "sql_outputs" / "q1_department_salary_rankings.csv",
+                bad_out / "q1_department_salary_rankings.csv",
+            )
+            txt = (bad_out / "q1_department_salary_rankings.csv").read_text(encoding="utf-8")
+            (bad_out / "q1_department_salary_rankings.csv").write_text(
+                txt.replace("102388.89", "999999.99"),
+                encoding="utf-8",
+            )
+            with self.assertRaises(VerificationError):
+                verify_all(
+                    PROJECT_ROOT / "data" / "processed",
+                    outputs_dir=bad_out,
+                    write_report=False,
+                )
+
+    def test_preview_html_has_no_slice_truncation_and_escapes_script_tags(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td) / "preview.html"
+            build_preview_html(
+                clean_csv=PROJECT_ROOT / "data" / "processed" / "hr_salaries_clean.csv",
+                quarantine_csv=PROJECT_ROOT / "data" / "processed" / "data_quality_quarantine.csv",
+                summary_json=PROJECT_ROOT / "data" / "processed" / "cleaning_summary.json",
+                out_path=out,
+            )
+            content = out.read_text(encoding="utf-8")
+            self.assertNotIn("ranked.slice(0, 60)", content)
+            self.assertIn("escHtml(", content)
+            self.assertIn("200 Active Records", content)
+
+    def test_docs_sync_passes_with_zero_discrepancies(self) -> None:
+        self.assertEqual(find_doc_discrepancies(PROJECT_ROOT), [])
+
+    def test_full_pipeline_orchestrator_in_isolated_temp_dir(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            summary = run_full_pipeline(
+                project_root=PROJECT_ROOT,
+                as_of_date=date(2026, 12, 15),
+                work_dir=Path(td),
+                chart_format="svg",
+            )
+            self.assertEqual(summary["clean_row_count"], 200)
+            self.assertEqual(summary["quarantined_row_count"], 16)
+            self.assertEqual(summary["sql_queries_exported"], 10)
+            self.assertEqual(summary["charts_rendered"], 4)
+            self.assertEqual(summary["verified_headcount"], 200)
+
+
+if __name__ == "__main__":
+    unittest.main()
