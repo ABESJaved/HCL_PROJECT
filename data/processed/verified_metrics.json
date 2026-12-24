@@ -2,10 +2,24 @@
   "overall_kpis": {
     "active_headcount": 200,
     "overall_avg_base_salary": 88430.0,
+    "median_base_salary": 82750.0,
+    "salary_std_dev": 26866.38,
+    "min_base_salary": 50500,
+    "max_base_salary": 172000,
+    "salary_spread": 121500,
     "total_base_payroll": 17686000,
+    "total_bonus_pool": 757500,
+    "bonus_pct_of_base": 4.28,
     "total_compensation": 18443500,
     "distinct_hire_months": 35,
     "rank_vs_dense_rank_divergent_rows": 144
+  },
+  "quarantine_impact": {
+    "exact_dup_payroll": 367000,
+    "stale_snapshot_payroll": 387000,
+    "stale_salary_delta": 30000,
+    "future_hire_payroll": 533000,
+    "total_quarantined_rows": 16
   },
   "department_comparison": [
     {
@@ -18,6 +32,8 @@
       "min_salary": 55000,
       "max_salary": 165000,
       "total_payroll": 3686000,
+      "payroll_share_pct": 20.84,
+      "total_bonus_pool": 121500,
       "avg_total_comp": 105763.89,
       "dept_rank": 1,
       "dept_dense_rank": 1
@@ -32,6 +48,8 @@
       "min_salary": 60000,
       "max_salary": 172000,
       "total_payroll": 3234500,
+      "payroll_share_pct": 18.29,
+      "total_bonus_pool": 110000,
       "avg_total_comp": 98367.65,
       "dept_rank": 2,
       "dept_dense_rank": 2
@@ -46,6 +64,8 @@
       "min_salary": 59500,
       "max_salary": 162000,
       "total_payroll": 2833000,
+      "payroll_share_pct": 16.02,
+      "total_bonus_pool": 106000,
       "avg_total_comp": 91843.75,
       "dept_rank": 3,
       "dept_dense_rank": 3
@@ -60,6 +80,8 @@
       "min_salary": 54000,
       "max_salary": 154500,
       "total_payroll": 2791000,
+      "payroll_share_pct": 15.78,
+      "total_bonus_pool": 122500,
       "avg_total_comp": 91046.88,
       "dept_rank": 4,
       "dept_dense_rank": 4
@@ -74,6 +96,8 @@
       "min_salary": 50500,
       "max_salary": 137000,
       "total_payroll": 2821500,
+      "payroll_share_pct": 15.95,
+      "total_bonus_pool": 158500,
       "avg_total_comp": 82777.78,
       "dept_rank": 5,
       "dept_dense_rank": 5
@@ -88,6 +112,8 @@
       "min_salary": 51000,
       "max_salary": 117500,
       "total_payroll": 2320000,
+      "payroll_share_pct": 13.12,
+      "total_bonus_pool": 139000,
       "avg_total_comp": 81966.67,
       "dept_rank": 6,
       "dept_dense_rank": 6
