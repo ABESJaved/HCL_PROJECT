@@ -1,0 +1,28 @@
+[project]
+name = "hcl-hr-salary-analytics"
+version = "1.1.0"
+description = "End-to-end HR & Education salary and hiring trends analytics pipeline (Python, SQLite, Oracle SQL, Streamlit, Power BI)."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [{ name = "ABESJaved" }]
+keywords = ["hr-analytics", "salary", "sql", "star-schema", "sqlite", "oracle", "streamlit", "power-bi"]
+
+[project.optional-dependencies]
+app = [
+    "pandas>=2.2.0",
+    "matplotlib>=3.8.0",
+    "streamlit>=1.36.0",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["scripts", "app"]
