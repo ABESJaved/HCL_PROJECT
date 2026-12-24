@@ -1,0 +1,101 @@
+"""Unit tests for shared config, normalization helpers, and CSV/JSON I/O utilities."""
+
+from __future__ import annotations
+
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(PROJECT_ROOT / "scripts"))
+
+from exceptions import SchemaValidationError  # noqa: E402
+from hr_config import (  # noqa: E402
+    REQUIRED_RAW_COLUMNS,
+    assign_salary_band,
+    format_currency,
+    lookup_department_metadata,
+    normalize_department,
+    normalize_education,
+    normalize_employee_id,
+    normalize_whitespace,
+)
+from io_utils import (  # noqa: E402
+    load_csv_rows,
+    load_json,
+    validate_required_columns,
+    write_csv_rows,
+    write_json,
+)
+
+
+class HrConfigAndIoTests(unittest.TestCase):
+    def test_normalize_whitespace_collapses_internal_and_outer_spaces(self) -> None:
+        self.assertEqual(normalize_whitespace("  Senior   BI\t Engineer  "), "Senior BI Engineer")
+        self.assertEqual(normalize_whitespace("   "), "")
+
+    def test_normalize_employee_id(self) -> None:
+        self.assertEqual(normalize_employee_id("  emp-1001 "), "EMP-1001")
+
+    def test_normalize_education_imputes_blank_to_unspecified(self) -> None:
+        self.assertEqual(normalize_education(""), ("Unspecified", True))
+        self.assertEqual(normalize_education("   "), ("Unspecified", True))
+        self.assertEqual(normalize_education("  PhD "), ("PhD", False))
+
+    def test_normalize_department_canonical_and_unknown(self) -> None:
+        self.assertEqual(normalize_department("  FINANCE & GRANTS  "), ("Finance & Grants", True))
+        self.assertEqual(normalize_department("Human Resources"), ("Human Resources", False))
+        self.assertEqual(normalize_department("  data platform "), ("Data Platform", True))
+
+    def test_lookup_department_metadata(self) -> None:
+        self.assertEqual(lookup_department_metadata("  academic   instruction "), (1, "DEPT-101", "Academic"))
+        self.assertIsNone(lookup_department_metadata("Nonexistent Department"))
+
+    def test_assign_salary_band_boundaries_and_negative_guard(self) -> None:
+        self.assertEqual(assign_salary_band(0)[0], 1)
+        self.assertEqual(assign_salary_band(59999)[0], 1)
+        self.assertEqual(assign_salary_band(60000)[0], 2)
+        self.assertEqual(assign_salary_band(84999)[0], 2)
+        self.assertEqual(assign_salary_band(85000)[0], 3)
+        self.assertEqual(assign_salary_band(109999)[0], 3)
+        self.assertEqual(assign_salary_band(110000)[0], 4)
+        self.assertEqual(assign_salary_band(134999)[0], 4)
+        self.assertEqual(assign_salary_band(135000)[0], 5)
+        self.assertEqual(assign_salary_band(999999)[0], 5)
+        with self.assertRaises(ValueError):
+            assign_salary_band(-1)
+
+    def test_format_currency(self) -> None:
+        self.assertEqual(format_currency(88430), "$88,430")
+        self.assertEqual(format_currency(88430.5, decimals=2), "$88,430.50")
+
+    def test_csv_roundtrip_and_missing_column_error(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "sample.csv"
+            rows = [{"a": "1", "b": "hello, world"}]
+            written = write_csv_rows(path, rows, ["a", "b"])
+            self.assertEqual(written, 1)
+            self.assertEqual(load_csv_rows(path, required_columns=["a", "b"]), rows)
+            with self.assertRaises(SchemaValidationError):
+                load_csv_rows(path, required_columns=["a", "b", "c"])
+            with self.assertRaises(FileNotFoundError):
+                load_csv_rows(Path(td) / "missing.csv")
+
+    def test_validate_required_columns_against_raw_schema(self) -> None:
+        validate_required_columns(list(REQUIRED_RAW_COLUMNS), REQUIRED_RAW_COLUMNS)
+        with self.assertRaises(SchemaValidationError):
+            validate_required_columns(list(REQUIRED_RAW_COLUMNS[:-1]), REQUIRED_RAW_COLUMNS, context="raw.csv")
+
+    def test_json_roundtrip_and_missing_file(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "nested" / "payload.json"
+            payload = {"status": "ok", "count": 200}
+            write_json(path, payload)
+            self.assertEqual(load_json(path), payload)
+            with self.assertRaises(FileNotFoundError):
+                load_json(Path(td) / "nope.json")
+
+
+if __name__ == "__main__":
+    unittest.main()
