@@ -46,9 +46,12 @@ class SqlPipelineTests(unittest.TestCase):
                 db_path=db_path,
                 outputs_dir=root / "outputs",
             )
-            with sqlite3.connect(db_path) as conn:
+            conn = sqlite3.connect(db_path)
+            try:
                 self.assertEqual(conn.execute("PRAGMA integrity_check").fetchone()[0], "ok")
                 self.assertEqual(conn.execute("SELECT COUNT(*) FROM fact_employee_compensation").fetchone()[0], 200)
+            finally:
+                conn.close()
 
     def test_failed_query_preserves_existing_sql_exports(self) -> None:
         with tempfile.TemporaryDirectory() as td:
