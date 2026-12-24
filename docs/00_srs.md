@@ -69,7 +69,7 @@ The system ingests raw HR & Education employee salary records (`216` raw rows), 
 ## 5. Data Requirements
 
 - **Raw Input:** `data/raw/hr_education_salaries_raw.csv` (`216` rows, UTF-8 CSV, 12 columns).
-- **Cleaned Fact & Dimensions:** `200` active employees, `6` departments, `5` salary bands, `185` unique hire dates (`2024-01` to `2026-12`).
+- **Cleaned Fact & Dimensions:** `200` active employees, `6` departments, `5` salary bands, `180` unique hire dates (`2024-01` to `2026-12`).
 - **Referential Integrity:** Every `department_key`, `salary_band_key`, and `hire_date_key` in `fact_employee_compensation` must resolve to a valid primary key in its respective dimension table; `base_salary > 0`, `bonus >= 0`, `employee_id` unique.
 
 ---
