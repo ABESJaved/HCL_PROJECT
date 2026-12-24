@@ -8,5 +8,8 @@
   "invalid_compensation_quarantined": 0,
   "department_casing_standardized": 34,
   "missing_education_filled": 4,
-  "as_of_date": "2026-12-15"
+  "as_of_date": "2026-12-15",
+  "malformed_rows_quarantined": 0,
+  "unknown_departments_quarantined": 0,
+  "invalid_domain_rows_quarantined": 0
 }
