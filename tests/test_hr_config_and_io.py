@@ -113,6 +113,16 @@ class HrConfigAndIoTests(unittest.TestCase):
             with self.assertRaises(FileNotFoundError):
                 load_json(Path(td) / "nope.json")
 
+    def test_json_reader_accepts_bom_and_reports_invalid_file_path(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "payload.json"
+            path.write_text('\ufeff{"count": 3}', encoding="utf-8")
+            self.assertEqual(load_json(path), {"count": 3})
+
+            path.write_text('{"count": }', encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "payload.json.*line 1, column"):
+                load_json(path)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -70,10 +70,14 @@ def write_csv_rows(
 
 
 def load_json(path: Path) -> Any:
-    """Read and parse a UTF-8 JSON file."""
+    """Read and parse a UTF-8 JSON file, accepting an optional byte-order mark."""
     if not path.exists():
         raise FileNotFoundError(f"JSON file not found: {path}")
-    return json.loads(path.read_text(encoding="utf-8"))
+    content = path.read_text(encoding="utf-8-sig")
+    try:
+        return json.loads(content)
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"Invalid JSON in {path} at line {exc.lineno}, column {exc.colno}: {exc.msg}") from exc
 
 
 def write_json(path: Path, payload: Any, indent: int = 2) -> Path:
