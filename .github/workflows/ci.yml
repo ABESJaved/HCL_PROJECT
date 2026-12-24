@@ -24,6 +24,9 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
+      - name: Syntax-check optional-dependency modules
+        run: python -m py_compile app/dashboard_logic.py app/streamlit_app.py scripts/clean_hr_data_pandas.py
+
       - name: Run unit and contract tests
         run: python -m unittest discover -s tests -v
 
