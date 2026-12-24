@@ -14,6 +14,12 @@ htmlcov/
 .env
 .env.*
 
+# Local / sensitive HR source data (the checked-in sample is synthetic)
+data/local/
+data/private/
+data/real/
+*.sensitive.csv
+
 # Jupyter
 .ipynb_checkpoints/
 
