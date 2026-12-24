@@ -146,7 +146,7 @@ CREATE TABLE fact_employee_compensation (
     CONSTRAINT ck_fact_emp_type CHECK (employment_type IN ('Full-Time', 'Part-Time', 'Contract')),
     CONSTRAINT ck_fact_base_salary CHECK (base_salary > 0),
     CONSTRAINT ck_fact_bonus CHECK (bonus >= 0),
-    CONSTRAINT ck_fact_total_comp CHECK (total_compensation >= base_salary)
+    CONSTRAINT ck_fact_total_comp CHECK (total_compensation = base_salary + bonus)
 );
 
 -- Indexes for department aggregations, ranking, and monthly hiring trend queries

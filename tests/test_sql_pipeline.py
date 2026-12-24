@@ -11,8 +11,8 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT / "scripts"))
 
-from db_utils import load_star_schema_into_sqlite, validate_star_schema_integrity  # noqa: E402
-from exceptions import SchemaValidationError, VerificationError  # noqa: E402
+from db_utils import load_star_schema_into_sqlite  # noqa: E402
+from exceptions import SchemaValidationError  # noqa: E402
 from io_utils import load_csv_rows  # noqa: E402
 from run_sqlite_pipeline import _parse_named_queries, run_sqlite_pipeline  # noqa: E402
 
@@ -96,7 +96,7 @@ class SqlPipelineTests(unittest.TestCase):
             q10 = load_csv_rows(out_dir / "q10_bonus_compensation_ratio.csv")
             self.assertEqual(sum(int(r["headcount"]) for r in q10), 200)
 
-    def test_validate_star_schema_integrity_catches_bad_total_comp(self) -> None:
+    def test_schema_rejects_total_compensation_mismatch(self) -> None:
         conn = sqlite3.connect(":memory:")
         try:
             load_star_schema_into_sqlite(
@@ -104,11 +104,17 @@ class SqlPipelineTests(unittest.TestCase):
                 PROJECT_ROOT / "sql" / "schema_sqlite.sql",
                 PROJECT_ROOT / "data" / "clean",
             )
-            conn.execute("UPDATE fact_employee_compensation SET total_compensation = base_salary + bonus + 1 WHERE employee_key = 1")
-            with self.assertRaises(VerificationError):
-                validate_star_schema_integrity(conn)
+            with self.assertRaises(sqlite3.IntegrityError):
+                conn.execute(
+                    "UPDATE fact_employee_compensation "
+                    "SET total_compensation = base_salary + bonus + 1 WHERE employee_key = 1"
+                )
         finally:
             conn.close()
+
+    def test_oracle_schema_enforces_exact_compensation_arithmetic(self) -> None:
+        ddl = (PROJECT_ROOT / "sql" / "01_ddl_star_schema.sql").read_text(encoding="utf-8")
+        self.assertIn("CHECK (total_compensation = base_salary + bonus)", ddl)
 
 
 if __name__ == "__main__":

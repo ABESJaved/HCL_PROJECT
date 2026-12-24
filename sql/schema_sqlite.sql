@@ -59,7 +59,7 @@ CREATE TABLE fact_employee_compensation (
     location            TEXT        NOT NULL,
     base_salary         INTEGER     NOT NULL CHECK (base_salary > 0),
     bonus               INTEGER     NOT NULL CHECK (bonus >= 0),
-    total_compensation  INTEGER     NOT NULL CHECK (total_compensation >= base_salary),
+    total_compensation  INTEGER     NOT NULL CHECK (total_compensation = base_salary + bonus),
     CONSTRAINT fk_fact_dept FOREIGN KEY (department_key) REFERENCES dim_department (department_key),
     CONSTRAINT fk_fact_band FOREIGN KEY (salary_band_key) REFERENCES dim_salary_band (salary_band_key),
     CONSTRAINT fk_fact_date FOREIGN KEY (hire_date_key) REFERENCES dim_date (date_key)
