@@ -82,6 +82,23 @@ class HrConfigAndIoTests(unittest.TestCase):
             with self.assertRaises(FileNotFoundError):
                 load_csv_rows(Path(td) / "missing.csv")
 
+    def test_csv_reader_accepts_utf8_bom(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "bom.csv"
+            path.write_text("\ufeffemployee_id,name\nEMP-1,Ada\n", encoding="utf-8")
+            self.assertEqual(load_csv_rows(path), [{"employee_id": "EMP-1", "name": "Ada"}])
+
+    def test_csv_reader_rejects_duplicate_headers_and_ragged_rows(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "invalid.csv"
+            path.write_text("id,id\n1,2\n", encoding="utf-8")
+            with self.assertRaisesRegex(SchemaValidationError, "duplicate column"):
+                load_csv_rows(path)
+
+            path.write_text("id,name\n1\n", encoding="utf-8")
+            with self.assertRaisesRegex(SchemaValidationError, "different number of fields"):
+                load_csv_rows(path)
+
     def test_validate_required_columns_against_raw_schema(self) -> None:
         validate_required_columns(list(REQUIRED_RAW_COLUMNS), REQUIRED_RAW_COLUMNS)
         with self.assertRaises(SchemaValidationError):

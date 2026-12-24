@@ -16,12 +16,26 @@ def load_csv_rows(path: Path, required_columns: Sequence[str] | None = None) -> 
     if not path.exists():
         raise FileNotFoundError(f"CSV file not found: {path}")
 
-    with path.open("r", newline="", encoding="utf-8") as fh:
-        reader = csv.DictReader(fh)
+    with path.open("r", newline="", encoding="utf-8-sig") as fh:
+        reader = csv.DictReader(fh, strict=True)
         fieldnames = reader.fieldnames or []
+        if not fieldnames or any(not name.strip() for name in fieldnames):
+            raise SchemaValidationError(f"CSV file has a missing or blank header in {path}")
+        if len(fieldnames) != len(set(fieldnames)):
+            raise SchemaValidationError(f"CSV file has duplicate column names in {path}")
         if required_columns is not None:
             validate_required_columns(fieldnames, required_columns, context=str(path))
-        return list(reader)
+        rows: list[dict[str, str]] = []
+        try:
+            for row in reader:
+                if None in row or any(value is None for value in row.values()):
+                    raise SchemaValidationError(
+                        f"CSV row {reader.line_num} has a different number of fields than its header in {path}"
+                    )
+                rows.append(row)
+        except csv.Error as exc:
+            raise SchemaValidationError(f"Unable to parse CSV row {reader.line_num} in {path}: {exc}") from exc
+        return rows
 
 
 def validate_required_columns(
