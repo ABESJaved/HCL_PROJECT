@@ -6,6 +6,7 @@ Run locally:
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pandas as pd
@@ -28,6 +29,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 CLEAN_FACT_PATH = PROJECT_ROOT / "data" / "clean" / "hr_salaries_clean.csv"
 DQ_LOG_PATH = PROJECT_ROOT / "data" / "clean" / "data_quality_log.csv"
 QUARANTINE_PATH = PROJECT_ROOT / "data" / "clean" / "data_quality_quarantine.csv"
+SUMMARY_PATH = PROJECT_ROOT / "data" / "clean" / "cleaning_summary.json"
 
 
 @st.cache_data
@@ -46,6 +48,17 @@ def load_optional_csv(path: Path) -> pd.DataFrame | None:
     return pd.read_csv(path) if path.exists() else None
 
 
+@st.cache_data
+def load_as_of_date() -> str:
+    """Read the cutoff associated with the currently cleaned dataset."""
+    if not SUMMARY_PATH.exists():
+        return "unknown"
+    try:
+        return str(json.loads(SUMMARY_PATH.read_text(encoding="utf-8"))["as_of_date"])
+    except (json.JSONDecodeError, KeyError, TypeError):
+        return "unknown"
+
+
 try:
     df = load_data()
 except FileNotFoundError as exc:
@@ -55,7 +68,8 @@ except FileNotFoundError as exc:
 st.title("Salary and Hiring Trends by Department (HR & Education)")
 st.caption(
     f"Data Source: Cleaned HR & Education Salary Dataset (`data/clean/hr_salaries_clean.csv`, "
-    f"{len(df):,} validated active employees as of 2026-12-15; duplicate and future-dated rows quarantined)."
+    f"{len(df):,} validated active employees as of {load_as_of_date()}; "
+    "duplicate and future-dated rows quarantined)."
 )
 
 # -----------------------------------------------------------------------------
