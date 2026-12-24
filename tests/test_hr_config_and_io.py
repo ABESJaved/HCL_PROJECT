@@ -123,6 +123,20 @@ class HrConfigAndIoTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "payload.json.*line 1, column"):
                 load_json(path)
 
+    def test_failed_csv_write_preserves_previous_file(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "stable.csv"
+            path.write_text("previous,content\n", encoding="utf-8")
+
+            def incomplete_rows():
+                yield {"id": "1"}
+                raise RuntimeError("source interrupted")
+
+            with self.assertRaisesRegex(RuntimeError, "source interrupted"):
+                write_csv_rows(path, incomplete_rows(), ["id"])
+            self.assertEqual(path.read_text(encoding="utf-8"), "previous,content\n")
+            self.assertEqual(list(Path(td).glob("*.tmp")), [])
+
 
 if __name__ == "__main__":
     unittest.main()

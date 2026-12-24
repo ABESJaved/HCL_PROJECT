@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import csv
 import json
+import os
+import tempfile
 from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
@@ -57,16 +59,26 @@ def write_csv_rows(
     rows: Iterable[Mapping[str, Any]],
     fieldnames: Sequence[str],
 ) -> int:
-    """Write rows to a UTF-8 CSV file with explicit header order; return row count."""
+    """Atomically write UTF-8 CSV rows with explicit header order; return row count."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    count = 0
-    with path.open("w", newline="", encoding="utf-8") as fh:
-        writer = csv.DictWriter(fh, fieldnames=fieldnames)
-        writer.writeheader()
-        for row in rows:
-            writer.writerow(row)
-            count += 1
-    return count
+    temp_path: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", newline="", encoding="utf-8", dir=path.parent,
+            prefix=f".{path.name}.", suffix=".tmp", delete=False,
+        ) as fh:
+            temp_path = Path(fh.name)
+            writer = csv.DictWriter(fh, fieldnames=fieldnames)
+            writer.writeheader()
+            count = 0
+            for row in rows:
+                writer.writerow(row)
+                count += 1
+        os.replace(temp_path, path)
+        return count
+    finally:
+        if temp_path is not None:
+            temp_path.unlink(missing_ok=True)
 
 
 def load_json(path: Path) -> Any:
@@ -81,7 +93,19 @@ def load_json(path: Path) -> Any:
 
 
 def write_json(path: Path, payload: Any, indent: int = 2) -> Path:
-    """Serialize payload as formatted UTF-8 JSON with trailing newline."""
+    """Atomically serialize formatted UTF-8 JSON with a trailing newline."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, indent=indent) + "\n", encoding="utf-8")
+    content = json.dumps(payload, indent=indent) + "\n"
+    temp_path: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", dir=path.parent,
+            prefix=f".{path.name}.", suffix=".tmp", delete=False,
+        ) as fh:
+            temp_path = Path(fh.name)
+            fh.write(content)
+        os.replace(temp_path, path)
+    finally:
+        if temp_path is not None:
+            temp_path.unlink(missing_ok=True)
     return path
