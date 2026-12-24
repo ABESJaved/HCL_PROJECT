@@ -1,0 +1,69 @@
+"""Reusable CSV, JSON, and schema-validation I/O helpers."""
+
+from __future__ import annotations
+
+import csv
+import json
+from collections.abc import Iterable, Mapping, Sequence
+from pathlib import Path
+from typing import Any
+
+from exceptions import SchemaValidationError
+
+
+def load_csv_rows(path: Path, required_columns: Sequence[str] | None = None) -> list[dict[str, str]]:
+    """Read a UTF-8 CSV file into a list of dicts and optionally validate required headers."""
+    if not path.exists():
+        raise FileNotFoundError(f"CSV file not found: {path}")
+
+    with path.open("r", newline="", encoding="utf-8") as fh:
+        reader = csv.DictReader(fh)
+        fieldnames = reader.fieldnames or []
+        if required_columns is not None:
+            validate_required_columns(fieldnames, required_columns, context=str(path))
+        return list(reader)
+
+
+def validate_required_columns(
+    actual_columns: Sequence[str],
+    required_columns: Sequence[str],
+    context: str = "dataset",
+) -> None:
+    """Raise SchemaValidationError if any required columns are missing."""
+    actual_set = set(actual_columns)
+    missing = [col for col in required_columns if col not in actual_set]
+    if missing:
+        raise SchemaValidationError(
+            f"Missing required column(s) in {context}: {', '.join(missing)}"
+        )
+
+
+def write_csv_rows(
+    path: Path,
+    rows: Iterable[Mapping[str, Any]],
+    fieldnames: Sequence[str],
+) -> int:
+    """Write rows to a UTF-8 CSV file with explicit header order; return row count."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    count = 0
+    with path.open("w", newline="", encoding="utf-8") as fh:
+        writer = csv.DictWriter(fh, fieldnames=fieldnames)
+        writer.writeheader()
+        for row in rows:
+            writer.writerow(row)
+            count += 1
+    return count
+
+
+def load_json(path: Path) -> Any:
+    """Read and parse a UTF-8 JSON file."""
+    if not path.exists():
+        raise FileNotFoundError(f"JSON file not found: {path}")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def write_json(path: Path, payload: Any, indent: int = 2) -> Path:
+    """Serialize payload as formatted UTF-8 JSON with trailing newline."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload, indent=indent) + "\n", encoding="utf-8")
+    return path
