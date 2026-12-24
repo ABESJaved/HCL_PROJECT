@@ -60,7 +60,7 @@ The system ingests raw HR & Education employee salary records (`216` raw rows), 
 | **NFR1** | **Reproducibility:** Repeated runs with the same raw input and `as_of_date` must produce byte-identical processed CSVs and KPI JSONs. | Diff/checksum comparison across consecutive runs; unit test assertions in `tests/test_pipeline.py`. |
 | **NFR2** | **Numerical Accuracy:** Department average salaries and payroll totals in SQL must match manual arithmetic. | Automated `Decimal` assertion (`abs(sql_avg - manual_avg) <= 0.01`) in `verify_calculations.py`. |
 | **NFR3** | **Auditability:** 100% of row drops/modifications must be traceable. | Check `raw_rows == clean_rows + quarantined_rows` (`216 == 200 + 16`) and verify `data_quality_log.csv`. |
-| **NFR4** | **Performance:** Full Python cleaning, SQLite load, 7 SQL exports, and unit tests must complete rapidly on standard hardware. | Measure command wall-clock duration (`< 10 seconds` end-to-end). |
+| **NFR4** | **Performance:** Full Python cleaning, SQLite load, 10 SQL exports, and unit tests must complete rapidly on standard hardware. | Measure command wall-clock duration (`< 10 seconds` end-to-end). |
 | **NFR5** | **Portability:** Core pipeline must run on Windows/Linux without proprietary DB licenses and notebook must run in Google Colab. | Execute `clean_hr_data.py`, `run_sqlite_pipeline.py`, and `unittest` locally; validate `.ipynb` JSON schema v4. |
 | **NFR6** | **Accessibility & Visual Readability:** Charts and BI layouts must use high-contrast, colorblind-safe palettes and labeled axes. | Inspect generated PNGs and verify color contrast guidelines in `POWER_BI_DASHBOARD_GUIDE.md`. |
 

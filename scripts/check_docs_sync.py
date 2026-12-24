@@ -87,6 +87,12 @@ def find_doc_discrepancies(project_root: Path) -> list[str]:
         issues.append(f"README.md query count does not match {query_count} named SQL queries")
     if f"{query_count} SQL analytical queries" not in readme:
         issues.append(f"README.md project overview does not mention {query_count} SQL analytical queries")
+    for rel_path, expected_phrase in (
+        ("docs/00_srs.md", f"{query_count} SQL exports"),
+        ("docs/00_project_synopsis.md", f"run {query_count} SQL queries"),
+    ):
+        if expected_phrase not in (project_root / rel_path).read_text(encoding="utf-8"):
+            issues.append(f"{rel_path} does not reflect the current count of {query_count} SQL queries")
 
     return issues
 

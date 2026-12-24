@@ -16,7 +16,7 @@ Higher-education and HR teams rely on monthly HR salary exports to track departm
 - Deduplicating exact and conflicting `employee_id` records using `record_updated_at`.
 - Star-schema modeling (`fact_employee_compensation` + `dim_department`, `dim_salary_band`, `dim_date`).
 - SQL analytics (`JOIN`, `GROUP BY`, `CASE`, `RANK`, `DENSE_RANK`, `LAG`) and manual average verification.
-- Visual dashboards and reports (Power BI guide + DAX + preview, Streamlit app, Colab notebook, 4 PNG charts).
+- Visual dashboards and reports (Power BI guide + DAX + preview, Streamlit app, Colab notebook, 4 PNG and SVG charts).
 
 ### Out of Scope
 - Live integration with external Workday/Banner HRIS APIs or payroll disbursement systems.
@@ -40,7 +40,7 @@ Higher-education and HR teams rely on monthly HR salary exports to track departm
 - Project Synopsis, SRS (`FR1..`, `NFR1..`), Problem Statement & KPI Definitions, and Excel-ready Data Dictionary.
 - Python cleaning scripts, `data_quality_log.csv`, `data_quality_quarantine.csv`, and cleaned Star-Schema CSVs.
 - Oracle SQL scripts (`01`–`04` + `.ctl`), SQLite schema & query runner (`reports/sql_outputs/*.csv`), and verification script.
-- `reports/kpis.json`, 4 PNG charts, Google Colab Jupyter notebook, Streamlit app (`app/streamlit_app.py`), Power BI assets (`.dax`, `.m`, build guide, HTML preview), README, and demo video script.
+- `reports/kpis.json`, 4 PNG and SVG charts, Google Colab Jupyter notebook, Streamlit app (`app/streamlit_app.py`), Power BI assets (`.dax`, `.m`, build guide, HTML preview), README, and demo video script.
 
 ## 6-Week Plan
 
@@ -50,7 +50,7 @@ Higher-education and HR teams rely on monthly HR salary exports to track departm
 | **Week 2** | Dataset & Data Dictionary | Generate raw HR dataset (`seed=42`) with DQ edge cases; build Excel-ready data dictionary | `data/raw/hr_education_salaries_raw.csv`, `docs/02_data_dictionary.md` |
 | **Week 3** | Python Cleaning & Audit | Build cleaning pipeline, quarantine future hires/duplicates, log row counts | `scripts/clean_hr_data.py`, `data_quality_log.csv`, `data/clean/` & `data/processed/` |
 | **Week 4** | Data Modeling & SQL | Create SQLite + Oracle Star Schema, load data, run 10 SQL queries (`RANK`, `DENSE_RANK`, `LAG`), verify manual math | `sql/*.sql`, `scripts/verify_calculations.py`, `reports/sql_outputs/*.csv` |
-| **Week 5** | Analysis, Charts & Apps | Compute `reports/kpis.json`, export 4 PNG charts, build Colab notebook & Streamlit app | `reports/charts/*.png`, `notebooks/*.ipynb`, `app/streamlit_app.py` |
+| **Week 5** | Analysis, Charts & Apps | Compute `reports/kpis.json`, export 4 PNG and SVG charts, build Colab notebook & Streamlit app | `reports/charts/*.png` and `reports/charts/*.svg`, `notebooks/*.ipynb`, `app/streamlit_app.py` |
 | **Week 6** | Power BI, QA & Presentation | Assemble Power BI 3-page report (`.pbix`), run automated tests, finalize README & demo video | `powerbi/*`, `tests/test_pipeline.py`, GitHub repo & demo video |
 
 ## Expected Outcome
