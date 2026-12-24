@@ -102,7 +102,7 @@ flowchart LR
 |---|---|---|---:|---|
 | `dim_department` | Dimension | 1 row per canonical department | 6 | `department_key` |
 | `dim_salary_band` | Dimension | 1 row per compensation tier | 5 | `salary_band_key` |
-| `dim_date` | Dimension | 1 row per distinct hire date | 185 | `date_key` (`YYYYMMDD`) |
+| `dim_date` | Dimension | 1 row per distinct hire date | 180 | `date_key` (`YYYYMMDD`) |
 | `fact_employee_compensation` | Fact | 1 row per active validated employee | 200 | `employee_key` (`employee_id` unique) |
 | `dq_quarantine_audit` | Audit | 1 row per quarantined / superseded record | 16 | `quarantine_id` |
 
