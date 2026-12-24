@@ -21,7 +21,8 @@ Connect Power BI Desktop either to:
 
 ### Sorting & Date Table Configuration
 1. Select `dim_salary_band[salary_band_label]` -> **Sort by column** -> `dim_salary_band[band_sort_order]`.
-2. Select `dim_date[year_month]` -> **Sort by column** -> `dim_date[year_num]` or add a numeric `YYYYMM` sort column.
+2. Select `dim_date[year_month]` -> **Sort by column** -> add a calculated numeric column `YearMonthSort = dim_date[year_num] * 100 + dim_date[month_num]` (`YYYYMM`) so months sort chronologically instead of alphabetically or failing on non-unique `year_num`.
+   - `dim_date` currently contains `180` distinct active hire dates (`2024-01` to `2026-12`). For continuous calendar intelligence (including zero-hire months such as `2026-09`), extend `dim_date` with a full daily spine if using `DATEADD`.
 3. Mark `dim_date` as the **Date Table** using `dim_date[full_date]`.
 
 ---
