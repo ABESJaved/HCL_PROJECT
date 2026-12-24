@@ -1,32 +1,44 @@
 """Build SQLite database from sql/schema_sqlite.sql, load cleaned Star-Schema
-CSVs, run every query in sql/queries_sqlite.sql, and export each result to CSV.
+CSVs, create reporting views, execute analytical queries in sql/queries_sqlite.sql,
+and export each result to CSV.
 """
 
 from __future__ import annotations
 
+import argparse
 import csv
+import logging
 import re
 import sqlite3
 from pathlib import Path
 
+from db_utils import load_star_schema_into_sqlite
+from exceptions import SchemaValidationError
 
-def _load_csv(path: Path) -> list[dict[str, str]]:
-    with path.open("r", newline="", encoding="utf-8") as fh:
-        return list(csv.DictReader(fh))
+logger = logging.getLogger(__name__)
 
 
 def _parse_named_queries(sql_text: str) -> list[tuple[str, str]]:
     """Split sql/queries_sqlite.sql into (output_filename, sql_statement) pairs."""
     pattern = re.compile(r"^--\s*QUERY:\s*(\S+\.csv)", re.MULTILINE)
     matches = list(pattern.finditer(sql_text))
+    if not matches:
+        raise SchemaValidationError("No '-- QUERY: <name>.csv' markers found in SQL file.")
+
     queries: list[tuple[str, str]] = []
+    seen_names: set[str] = set()
     for idx, match in enumerate(matches):
         filename = match.group(1)
+        if filename in seen_names:
+            raise SchemaValidationError(f"Duplicate query output filename detected: {filename}")
+        seen_names.add(filename)
+
         start = match.end()
         end = matches[idx + 1].start() if idx + 1 < len(matches) else len(sql_text)
         stmt = sql_text[start:end].strip().rstrip(";")
-        if stmt:
-            queries.append((filename, stmt))
+        if not stmt:
+            raise SchemaValidationError(f"Empty SQL statement for query target: {filename}")
+        queries.append((filename, stmt))
     return queries
 
 
@@ -36,8 +48,9 @@ def run_sqlite_pipeline(
     clean_dir: Path,
     db_path: Path,
     outputs_dir: Path,
+    views_path: Path | None = None,
 ) -> list[tuple[str, int]]:
-    """Create SQLite DB, load CSVs, execute all queries, and save CSV results."""
+    """Create SQLite DB, load CSVs, apply views, execute all queries, and save CSV results."""
     if db_path.exists():
         db_path.unlink()
     db_path.parent.mkdir(parents=True, exist_ok=True)
@@ -45,44 +58,13 @@ def run_sqlite_pipeline(
 
     conn = sqlite3.connect(db_path)
     try:
-        conn.executescript(schema_path.read_text(encoding="utf-8"))
+        counts = load_star_schema_into_sqlite(conn, schema_path, clean_dir)
+        logger.info("Loaded SQLite star schema: %s", counts)
 
-        for row in _load_csv(clean_dir / "dim_department.csv"):
-            conn.execute(
-                "INSERT INTO dim_department VALUES (?, ?, ?, ?)",
-                (int(row["department_key"]), row["department_code"], row["department_name"], row["department_group"]),
-            )
-
-        for row in _load_csv(clean_dir / "dim_salary_band.csv"):
-            max_sal = int(row["max_salary"]) if row["max_salary"] != "" else None
-            conn.execute(
-                "INSERT INTO dim_salary_band VALUES (?, ?, ?, ?, ?)",
-                (int(row["salary_band_key"]), row["salary_band_label"], int(row["min_salary"]), max_sal, int(row["band_sort_order"])),
-            )
-
-        for row in _load_csv(clean_dir / "dim_date.csv"):
-            conn.execute(
-                "INSERT INTO dim_date VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                (
-                    int(row["date_key"]), row["full_date"], int(row["year_num"]),
-                    int(row["quarter_num"]), row["quarter_label"], int(row["month_num"]),
-                    row["month_name"], row["month_short"], row["year_month"],
-                ),
-            )
-
-        for row in _load_csv(clean_dir / "fact_employee_compensation.csv"):
-            conn.execute(
-                "INSERT INTO fact_employee_compensation VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                (
-                    int(row["employee_key"]), row["employee_id"], row["full_name"],
-                    int(row["department_key"]), int(row["salary_band_key"]), int(row["hire_date_key"]),
-                    row["hire_date"], row["job_title"], row["job_level"], row["education_level"],
-                    row["employment_type"], row["location"], int(row["base_salary"]),
-                    int(row["bonus"]), int(row["total_compensation"]),
-                ),
-            )
-
-        conn.commit()
+        if views_path is not None and views_path.exists():
+            conn.executescript(views_path.read_text(encoding="utf-8"))
+            conn.commit()
+            logger.info("Applied SQLite reporting views from %s", views_path)
 
         exported: list[tuple[str, int]] = []
         for out_name, stmt in _parse_named_queries(queries_path.read_text(encoding="utf-8")):
@@ -103,12 +85,28 @@ def run_sqlite_pipeline(
 
 def main() -> None:
     root = Path(__file__).resolve().parent.parent
+    parser = argparse.ArgumentParser(description="Build SQLite Star Schema DB and export analytical SQL outputs.")
+    parser.add_argument("--schema", type=Path, default=root / "sql" / "schema_sqlite.sql")
+    parser.add_argument("--queries", type=Path, default=root / "sql" / "queries_sqlite.sql")
+    parser.add_argument("--views", type=Path, default=root / "sql" / "views_sqlite.sql")
+    parser.add_argument("--clean-dir", type=Path, default=root / "data" / "clean")
+    parser.add_argument("--db-path", type=Path, default=root / "data" / "hr_analytics.db")
+    parser.add_argument("--outputs-dir", type=Path, default=root / "reports" / "sql_outputs")
+    parser.add_argument("--verbose", action="store_true")
+    args = parser.parse_args()
+
+    logging.basicConfig(
+        level=logging.INFO if args.verbose else logging.WARNING,
+        format="%(levelname)s: %(message)s",
+    )
+
     exported = run_sqlite_pipeline(
-        schema_path=root / "sql" / "schema_sqlite.sql",
-        queries_path=root / "sql" / "queries_sqlite.sql",
-        clean_dir=root / "data" / "clean",
-        db_path=root / "data" / "hr_analytics.db",
-        outputs_dir=root / "reports" / "sql_outputs",
+        schema_path=args.schema,
+        queries_path=args.queries,
+        clean_dir=args.clean_dir,
+        db_path=args.db_path,
+        outputs_dir=args.outputs_dir,
+        views_path=args.views,
     )
     print("SQLite DB built and queries exported:")
     for name, count in exported:
