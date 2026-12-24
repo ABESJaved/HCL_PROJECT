@@ -1,6 +1,6 @@
 -- =============================================================================
 -- queries_sqlite.sql
--- 7 Business-Question Analytical Queries (SQLite 3.25+ Window Functions)
+-- 10 Business-Question Analytical Queries (SQLite 3.25+ Window Functions)
 -- Covers: JOIN, GROUP BY, CASE, RANK(), DENSE_RANK(), and LAG()
 -- Note: Each query block below starts with a CSV target marker so
 --       scripts/run_sqlite_pipeline.py saves each result to reports/sql_outputs/.

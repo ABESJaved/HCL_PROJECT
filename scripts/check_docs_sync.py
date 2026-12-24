@@ -72,6 +72,9 @@ def find_doc_discrepancies(project_root: Path) -> list[str]:
 
     query_sql = (project_root / "sql" / "queries_sqlite.sql").read_text(encoding="utf-8")
     expected_query_names = set(re.findall(r"^--\s*QUERY:\s*(\S+\.csv)", query_sql, re.MULTILINE))
+    query_count = len(expected_query_names)
+    if f"{query_count} Business-Question Analytical Queries" not in query_sql:
+        issues.append(f"sql/queries_sqlite.sql header does not match its {query_count} named queries")
     sql_outputs = list((project_root / "reports" / "sql_outputs").glob("q*.csv"))
     output_names = {path.name for path in sql_outputs}
     issues.extend(compare_sql_output_names(expected_query_names, output_names))
@@ -82,7 +85,6 @@ def find_doc_discrepancies(project_root: Path) -> list[str]:
     if undocumented_measures:
         issues.append(f"Power BI guide is missing DAX measure(s): {', '.join(undocumented_measures)}")
 
-    query_count = len(expected_query_names)
     if f"{query_count} Business-Question SQL Queries" not in readme:
         issues.append(f"README.md query count does not match {query_count} named SQL queries")
     if f"{query_count} SQL analytical queries" not in readme:
