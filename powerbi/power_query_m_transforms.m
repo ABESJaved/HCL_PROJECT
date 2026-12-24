@@ -4,13 +4,15 @@
 // Update ProjectFolder parameter before refreshing in Power BI Desktop.
 // =============================================================================
 
-// Parameter: ProjectFolder = "C:\Users\m9550\Downloads\project\data\processed"
+// Parameter: Create a Text parameter named ProjectFolder pointing to your local data/processed directory.
+// Example:   ProjectFolder = "<REPO_ROOT>\data\processed"
+// (Never commit a machine-specific username path into source control.)
 
 // -----------------------------------------------------------------------------
 // Query 1: dim_department
 // -----------------------------------------------------------------------------
 let
-    Source = Csv.Document(File.Contents(ProjectFolder & "\dim_department.csv"), [Delimiter=",", Columns=4, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+    Source = Csv.Document(File.Contents(ProjectFolder & "\dim_department.csv"), [Delimiter=",", Columns=4, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
     PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
     TypedTable = Table.TransformColumnTypes(PromotedHeaders, {
         {"department_key", Int64.Type},
@@ -25,7 +27,7 @@ in
 // Query 2: dim_salary_band
 // -----------------------------------------------------------------------------
 let
-    Source = Csv.Document(File.Contents(ProjectFolder & "\dim_salary_band.csv"), [Delimiter=",", Columns=5, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+    Source = Csv.Document(File.Contents(ProjectFolder & "\dim_salary_band.csv"), [Delimiter=",", Columns=5, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
     PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
     TypedTable = Table.TransformColumnTypes(PromotedHeaders, {
         {"salary_band_key", Int64.Type},
@@ -41,7 +43,7 @@ in
 // Query 3: dim_date
 // -----------------------------------------------------------------------------
 let
-    Source = Csv.Document(File.Contents(ProjectFolder & "\dim_date.csv"), [Delimiter=",", Columns=9, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+    Source = Csv.Document(File.Contents(ProjectFolder & "\dim_date.csv"), [Delimiter=",", Columns=9, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
     PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
     TypedTable = Table.TransformColumnTypes(PromotedHeaders, {
         {"date_key", Int64.Type},
@@ -61,7 +63,7 @@ in
 // Query 4: fact_employee_compensation
 // -----------------------------------------------------------------------------
 let
-    Source = Csv.Document(File.Contents(ProjectFolder & "\fact_employee_compensation.csv"), [Delimiter=",", Columns=15, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+    Source = Csv.Document(File.Contents(ProjectFolder & "\fact_employee_compensation.csv"), [Delimiter=",", Columns=15, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
     PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
     TypedTable = Table.TransformColumnTypes(PromotedHeaders, {
         {"employee_key", Int64.Type},
