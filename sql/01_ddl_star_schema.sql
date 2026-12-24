@@ -6,6 +6,16 @@
 
 -- Clean up existing objects (safe re-run)
 BEGIN
+    EXECUTE IMMEDIATE 'DROP VIEW vw_data_quality_summary';
+EXCEPTION WHEN OTHERS THEN IF SQLCODE != -942 THEN RAISE; END IF;
+END;
+/
+BEGIN
+    EXECUTE IMMEDIATE 'DROP VIEW vw_education_employment_mix';
+EXCEPTION WHEN OTHERS THEN IF SQLCODE != -942 THEN RAISE; END IF;
+END;
+/
+BEGIN
     EXECUTE IMMEDIATE 'DROP VIEW vw_salary_band_distribution';
 EXCEPTION WHEN OTHERS THEN IF SQLCODE != -942 THEN RAISE; END IF;
 END;
@@ -103,7 +113,9 @@ CREATE TABLE dim_date (
     month_short         VARCHAR2(3)    NOT NULL,
     year_month          CHAR(7)        NOT NULL, -- YYYY-MM
     CONSTRAINT pk_dim_date PRIMARY KEY (date_key),
-    CONSTRAINT uq_dim_date_full UNIQUE (full_date)
+    CONSTRAINT uq_dim_date_full UNIQUE (full_date),
+    CONSTRAINT ck_dim_date_quarter CHECK (quarter_num BETWEEN 1 AND 4),
+    CONSTRAINT ck_dim_date_month CHECK (month_num BETWEEN 1 AND 12)
 );
 
 -- -----------------------------------------------------------------------------
@@ -130,8 +142,11 @@ CREATE TABLE fact_employee_compensation (
     CONSTRAINT fk_fact_department FOREIGN KEY (department_key) REFERENCES dim_department (department_key),
     CONSTRAINT fk_fact_salary_band FOREIGN KEY (salary_band_key) REFERENCES dim_salary_band (salary_band_key),
     CONSTRAINT fk_fact_hire_date FOREIGN KEY (hire_date_key) REFERENCES dim_date (date_key),
+    CONSTRAINT ck_fact_job_level CHECK (job_level IN ('Junior', 'Mid', 'Senior', 'Lead', 'Director')),
+    CONSTRAINT ck_fact_emp_type CHECK (employment_type IN ('Full-Time', 'Part-Time', 'Contract')),
     CONSTRAINT ck_fact_base_salary CHECK (base_salary > 0),
-    CONSTRAINT ck_fact_bonus CHECK (bonus >= 0)
+    CONSTRAINT ck_fact_bonus CHECK (bonus >= 0),
+    CONSTRAINT ck_fact_total_comp CHECK (total_compensation >= base_salary)
 );
 
 -- Indexes for department aggregations, ranking, and monthly hiring trend queries
