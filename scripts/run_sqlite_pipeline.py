@@ -69,17 +69,21 @@ def run_sqlite_pipeline(
                 conn.commit()
                 logger.info("Applied SQLite reporting views from %s", views_path)
 
-            exported: list[tuple[str, int]] = []
-            for out_name, stmt in _parse_named_queries(queries_path.read_text(encoding="utf-8")):
-                cur = conn.execute(stmt)
-                headers = [desc[0] for desc in cur.description]
-                rows = cur.fetchall()
-                out_file = outputs_dir / out_name
-                with out_file.open("w", newline="", encoding="utf-8") as fh:
-                    writer = csv.writer(fh)
-                    writer.writerow(headers)
-                    writer.writerows(rows)
-                exported.append((out_name, len(rows)))
+            with tempfile.TemporaryDirectory(prefix=".sql-exports-", dir=outputs_dir) as staged_outputs_dir:
+                staged_outputs_path = Path(staged_outputs_dir)
+                exported: list[tuple[str, int]] = []
+                for out_name, stmt in _parse_named_queries(queries_path.read_text(encoding="utf-8")):
+                    cur = conn.execute(stmt)
+                    headers = [desc[0] for desc in cur.description]
+                    rows = cur.fetchall()
+                    out_file = staged_outputs_path / out_name
+                    with out_file.open("w", newline="", encoding="utf-8") as fh:
+                        writer = csv.writer(fh)
+                        writer.writerow(headers)
+                        writer.writerows(rows)
+                    exported.append((out_name, len(rows)))
+                for out_name, _ in exported:
+                    (staged_outputs_path / out_name).replace(outputs_dir / out_name)
         finally:
             conn.close()
 

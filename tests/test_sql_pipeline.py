@@ -32,6 +32,31 @@ class SqlPipelineTests(unittest.TestCase):
                 )
             self.assertEqual(db_path.read_bytes(), b"previous verified database")
 
+    def test_failed_query_preserves_existing_sql_exports(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            query_path = root / "queries.sql"
+            query_path.write_text(
+                "-- QUERY: first.csv\nSELECT 1 AS value;\n"
+                "-- QUERY: second.csv\nSELECT missing_column FROM fact_employee_compensation;\n",
+                encoding="utf-8",
+            )
+            outputs = root / "outputs"
+            outputs.mkdir()
+            (outputs / "first.csv").write_text("previous first\n", encoding="utf-8")
+            (outputs / "second.csv").write_text("previous second\n", encoding="utf-8")
+
+            with self.assertRaises(sqlite3.OperationalError):
+                run_sqlite_pipeline(
+                    schema_path=PROJECT_ROOT / "sql" / "schema_sqlite.sql",
+                    queries_path=query_path,
+                    clean_dir=PROJECT_ROOT / "data" / "clean",
+                    db_path=root / "analytics.db",
+                    outputs_dir=outputs,
+                )
+            self.assertEqual((outputs / "first.csv").read_text(encoding="utf-8"), "previous first\n")
+            self.assertEqual((outputs / "second.csv").read_text(encoding="utf-8"), "previous second\n")
+
     def test_parse_named_queries_rejects_missing_duplicate_and_empty(self) -> None:
         with self.assertRaises(SchemaValidationError):
             _parse_named_queries("SELECT 1;")
