@@ -1,11 +1,13 @@
 -- =============================================================================
 -- hr_salaries_raw.ctl
 -- Oracle SQL*Loader control file to ingest data/raw/hr_education_salaries_raw.csv
--- Usage: sqlldr userid=hr_user/password@orclpdb control=sql/hr_salaries_raw.ctl
+-- Usage: sqlldr userid=hr_user/password@orclpdb control=sql/hr_salaries_raw.ctl log=hr_load.log bad=hr_load.bad discard=hr_load.dsc
 -- =============================================================================
-OPTIONS (SKIP=1, ERRORS=50)
+OPTIONS (SKIP=1, ERRORS=50, SILENT=(HEADER, FEEDBACK))
 LOAD DATA
 INFILE 'data/raw/hr_education_salaries_raw.csv'
+BADFILE 'logs/hr_salaries_raw.bad'
+DISCARDFILE 'logs/hr_salaries_raw.dsc'
 TRUNCATE INTO TABLE stg_hr_salaries_raw
 FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"'
 TRAILING NULLCOLS
