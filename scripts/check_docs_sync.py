@@ -57,6 +57,8 @@ def find_doc_discrepancies(project_root: Path) -> list[str]:
 
     if f"{len(sql_outputs)} Business-Question SQL Queries" not in readme:
         issues.append(f"README.md query count does not match {len(sql_outputs)} exported SQL outputs")
+    if f"{len(sql_outputs)} SQL analytical queries" not in readme:
+        issues.append(f"README.md project overview does not mention {len(sql_outputs)} SQL analytical queries")
 
     return issues
 
