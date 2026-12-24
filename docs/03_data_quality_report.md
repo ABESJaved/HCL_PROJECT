@@ -24,6 +24,8 @@
 
 ## 2. Detailed Edge-Case Documentation & Remediation
 
+The cleaner also checks normalized text against the shared Oracle column limits before export. Rows that exceed a limit are written to quarantine with issue code `TEXT_TOO_LONG`; Oracle uses explicit character-length semantics so multibyte names follow the same character-count contract.
+
 ### Issue 1: Duplicate Employee IDs (10 Quarantined Rows)
 
 #### 1A. Exact Duplicates (5 Rows)

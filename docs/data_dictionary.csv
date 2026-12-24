@@ -56,7 +56,7 @@ data_quality_quarantine,hire_date,DATE,Start date (YYYY-MM-DD),2027-01-10
 data_quality_quarantine,base_salary,INTEGER,Base salary in USD,86000
 data_quality_quarantine,bonus,INTEGER,Bonus in USD,2000
 data_quality_quarantine,record_updated_at,TIMESTAMP,Source modification timestamp,2026-12-10T10:00:00
-data_quality_quarantine,issue_code,VARCHAR(50),Quarantine reason code,FUTURE_HIRE_DATE / EXACT_DUPLICATE_EMPLOYEE_ID / CONFLICTING_DUPLICATE_EMPLOYEE_ID / INVALID_COMPENSATION / MALFORMED_RECORD / UNKNOWN_DEPARTMENT / INVALID_DOMAIN_VALUE
+data_quality_quarantine,issue_code,VARCHAR(50),Quarantine reason code,FUTURE_HIRE_DATE / EXACT_DUPLICATE_EMPLOYEE_ID / CONFLICTING_DUPLICATE_EMPLOYEE_ID / INVALID_COMPENSATION / MALFORMED_RECORD / UNKNOWN_DEPARTMENT / INVALID_DOMAIN_VALUE / TEXT_TOO_LONG
 data_quality_quarantine,resolution_note,VARCHAR(500),Human-readable audit explanation,hire_date 2027-01-10 exceeds as_of_date 2026-12-15
 data_quality_log,issue,VARCHAR(80),Data-quality issue identifier,CONFLICTING_DUPLICATE_EMPLOYEE_ID
 data_quality_log,rule_applied,VARCHAR(255),One-line remediation rule description,Keep row with latest record_updated_at; quarantine superseded rows.
