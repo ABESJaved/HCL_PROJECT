@@ -79,6 +79,24 @@ class SqlPipelineTests(unittest.TestCase):
             self.assertEqual((outputs / "second.csv").read_text(encoding="utf-8"), "previous second\n")
             self.assertEqual(list(outputs.glob(".sql-exports-*")), [])
 
+    def test_query_runner_rejects_mutating_named_queries(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            query_path = root / "queries.sql"
+            query_path.write_text(
+                "-- QUERY: mutation.csv\nDELETE FROM fact_employee_compensation;",
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(sqlite3.OperationalError, "readonly database"):
+                run_sqlite_pipeline(
+                    schema_path=PROJECT_ROOT / "sql" / "schema_sqlite.sql",
+                    queries_path=query_path,
+                    clean_dir=PROJECT_ROOT / "data" / "clean",
+                    db_path=root / "analytics.db",
+                    outputs_dir=root / "outputs",
+                )
+            self.assertEqual(list((root / "outputs").glob("*.csv")), [])
+
     def test_parse_named_queries_rejects_missing_duplicate_and_empty(self) -> None:
         with self.assertRaises(SchemaValidationError):
             _parse_named_queries("SELECT 1;")

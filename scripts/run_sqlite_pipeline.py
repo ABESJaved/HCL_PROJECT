@@ -69,6 +69,7 @@ def run_sqlite_pipeline(
                 conn.commit()
                 logger.info("Applied SQLite reporting views from %s", views_path)
 
+            conn.execute("PRAGMA query_only = ON")
             with tempfile.TemporaryDirectory(prefix=".sql-exports-", dir=outputs_dir) as staged_outputs_dir:
                 staged_outputs_path = Path(staged_outputs_dir)
                 exported: list[tuple[str, int]] = []
