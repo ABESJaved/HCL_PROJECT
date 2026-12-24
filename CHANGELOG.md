@@ -11,7 +11,7 @@ All notable changes to `HCL_PROJECT` are documented in this file.
 - Additional SQLite analytical queries (`q8` location summary, `q9` job-level progression, `q10` bonus ratio) and reporting views (`sql/views_sqlite.sql`).
 - Extracted pure-Python Streamlit logic (`app/dashboard_logic.py`) and enhanced interactive controls.
 - GitHub Actions CI workflow (`.github/workflows/ci.yml`), `pyproject.toml`, `LICENSE`, `.editorconfig`, `CONTRIBUTING.md`.
-- Comprehensive unit, contract, and end-to-end reproducibility test suites under `tests/`.
+- Comprehensive unit, contract, and end-to-end reproducibility test suites under `tests/` (`33` passing tests).
 
 ### Fixed
 - `sql/queries_sqlite.sql`: Continuous monthly calendar CTE in Q4 so zero-hire month `2026-09` is included for accurate `LAG()` MoM deltas.
