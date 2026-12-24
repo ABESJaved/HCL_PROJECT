@@ -259,7 +259,7 @@ def verify_all(
         # 5. Optional SQL Outputs CSV Cross-Check
         # ---------------------------------------------------------------------
         if outputs_dir is not None:
-            _verify_exported_sql_outputs(outputs_dir, dept_comparison, len(clean_rows))
+            _verify_exported_sql_outputs(outputs_dir, dept_comparison, clean_rows)
 
         # ---------------------------------------------------------------------
         # 6. Quarantine Payroll Impact Audit & Overall KPIs
@@ -312,14 +312,29 @@ def verify_all(
 def _verify_exported_sql_outputs(
     outputs_dir: Path,
     dept_comparison: list[dict[str, object]],
-    expected_headcount: int,
+    clean_rows: list[dict[str, str]],
 ) -> None:
     """Cross-check exported SQL CSVs against verified metrics."""
     if not outputs_dir.is_dir():
         raise VerificationError(f"SQL output directory does not exist: {outputs_dir}")
+    expected_names = [f"q{number}_{suffix}.csv" for number, suffix in (
+        (1, "department_salary_rankings"),
+        (2, "employee_ranks_and_ties"),
+        (3, "salary_band_distribution"),
+        (4, "monthly_hiring_mom_lag"),
+        (5, "pay_tier_case_breakdown"),
+        (6, "education_and_employment_mix"),
+        (7, "hiring_by_dept_and_year"),
+        (8, "location_salary_summary"),
+        (9, "job_level_progression"),
+        (10, "bonus_compensation_ratio"),
+    )]
+    for filename in expected_names:
+        _require((outputs_dir / filename).is_file(), f"Missing required SQL output: {filename}")
+    expected_headcount = len(clean_rows)
+
     q1_path = outputs_dir / "q1_department_salary_rankings.csv"
-    q1_rows = load_csv_rows(q1_path) if q1_path.is_file() else []
-    _require(q1_path.is_file(), f"Missing required SQL output: {q1_path.name}")
+    q1_rows = load_csv_rows(q1_path)
     _require(len(q1_rows) == len(dept_comparison), "q1 row count disagrees with department_comparison.")
     for q1_r, expected in zip(q1_rows, dept_comparison):
         _require(q1_r["department_name"] == expected["department_name"], "q1 department ranking order mismatch.")
@@ -329,14 +344,46 @@ def _verify_exported_sql_outputs(
         )
 
     q2_path = outputs_dir / "q2_employee_ranks_and_ties.csv"
-    _require(q2_path.is_file(), f"Missing required SQL output: {q2_path.name}")
-    _require(len(load_csv_rows(q2_path)) == expected_headcount, "q2 row count disagrees with active headcount.")
+    q2_rows = load_csv_rows(q2_path)
+    _require(len(q2_rows) == expected_headcount, "q2 row count disagrees with active headcount.")
+    manual_ranks = _compute_manual_ranks(clean_rows)
+    for row in q2_rows:
+        expected_rank = manual_ranks.get((row["department_name"], row["employee_id"]))
+        _require(expected_rank is not None, f"q2 has unknown employee {row['employee_id']}.")
+        _require(int(row["salary_rank"]) == expected_rank[0], f"q2 salary_rank mismatch for {row['employee_id']}.")
+        _require(
+            int(row["salary_dense_rank"]) == expected_rank[1],
+            f"q2 salary_dense_rank mismatch for {row['employee_id']}.",
+        )
+
+    q3_rows = load_csv_rows(outputs_dir / "q3_salary_band_distribution.csv")
+    _require(sum(int(row["headcount"]) for row in q3_rows) == expected_headcount, "q3 band counts do not conserve headcount.")
+    pct_by_dept: dict[str, float] = defaultdict(float)
+    for row in q3_rows:
+        pct_by_dept[row["department_name"]] += float(row["pct_of_department"])
+    for dept, pct in pct_by_dept.items():
+        _require(abs(pct - 100.0) <= 0.02, f"q3 department band percentages for {dept} sum to {pct}.")
 
     q4_path = outputs_dir / "q4_monthly_hiring_mom_lag.csv"
-    _require(q4_path.is_file(), f"Missing required SQL output: {q4_path.name}")
     q4_rows = load_csv_rows(q4_path)
     _require(bool(q4_rows), "q4 SQL output is empty.")
     _require(int(q4_rows[-1]["cumulative_hires"]) == expected_headcount, "q4 final cumulative_hires mismatch.")
+
+    for number, count_column in (
+        (5, "headcount"),
+        (6, "headcount"),
+        (7, "hires"),
+        (8, "headcount"),
+        (9, "headcount"),
+        (10, "headcount"),
+    ):
+        filename = expected_names[number - 1]
+        rows = load_csv_rows(outputs_dir / filename)
+        _require(bool(rows), f"q{number} SQL output is empty.")
+        _require(
+            sum(int(row[count_column]) for row in rows) == expected_headcount,
+            f"q{number} grouped counts do not conserve active headcount.",
+        )
 
 
 def main() -> None:

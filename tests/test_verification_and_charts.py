@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import csv
 import shutil
 import sys
 import tempfile
@@ -94,6 +95,23 @@ class VerificationAndChartsTests(unittest.TestCase):
             empty_dir.mkdir()
             with self.assertRaisesRegex(VerificationError, "Missing required SQL output: q1_department"):
                 verify_all(PROJECT_ROOT / "data" / "processed", outputs_dir=empty_dir, write_report=False)
+
+    def test_verify_all_detects_corrupted_bonus_ratio_export_counts(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            outputs = Path(td) / "sql_outputs"
+            shutil.copytree(PROJECT_ROOT / "reports" / "sql_outputs", outputs)
+            q10_path = outputs / "q10_bonus_compensation_ratio.csv"
+            with q10_path.open("r", newline="", encoding="utf-8") as fh:
+                reader = csv.DictReader(fh)
+                fields = reader.fieldnames
+                rows = list(reader)
+            rows[0]["headcount"] = str(int(rows[0]["headcount"]) + 1)
+            with q10_path.open("w", newline="", encoding="utf-8") as fh:
+                writer = csv.DictWriter(fh, fieldnames=fields)
+                writer.writeheader()
+                writer.writerows(rows)
+            with self.assertRaisesRegex(VerificationError, "q10 grouped counts do not conserve"):
+                verify_all(PROJECT_ROOT / "data" / "processed", outputs_dir=outputs, write_report=False)
 
     def test_preview_html_has_no_slice_truncation_and_escapes_script_tags(self) -> None:
         with tempfile.TemporaryDirectory() as td:
