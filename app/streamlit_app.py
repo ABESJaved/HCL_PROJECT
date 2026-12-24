@@ -33,7 +33,7 @@ SUMMARY_PATH = PROJECT_ROOT / "data" / "clean" / "cleaning_summary.json"
 
 
 @st.cache_data
-def load_data() -> pd.DataFrame:
+def load_data(modified_at: int) -> pd.DataFrame:
     if not CLEAN_FACT_PATH.exists():
         raise FileNotFoundError(
             f"Cleaned dataset missing at {CLEAN_FACT_PATH}. Run `python scripts/clean_hr_data.py` first."
@@ -44,12 +44,19 @@ def load_data() -> pd.DataFrame:
 
 
 @st.cache_data
+def _load_optional_csv(path: Path, modified_at: int) -> pd.DataFrame:
+    return pd.read_csv(path)
+
+
 def load_optional_csv(path: Path) -> pd.DataFrame | None:
-    return pd.read_csv(path) if path.exists() else None
+    """Load an optional CSV and invalidate its cache when the file changes."""
+    if not path.exists():
+        return None
+    return _load_optional_csv(path, path.stat().st_mtime_ns)
 
 
 @st.cache_data
-def load_as_of_date() -> str:
+def load_as_of_date(modified_at: int) -> str:
     """Read the cutoff associated with the currently cleaned dataset."""
     if not SUMMARY_PATH.exists():
         return "unknown"
@@ -60,7 +67,7 @@ def load_as_of_date() -> str:
 
 
 try:
-    df = load_data()
+    df = load_data(CLEAN_FACT_PATH.stat().st_mtime_ns if CLEAN_FACT_PATH.exists() else 0)
 except FileNotFoundError as exc:
     st.error(str(exc))
     st.stop()
@@ -68,7 +75,8 @@ except FileNotFoundError as exc:
 st.title("Salary and Hiring Trends by Department (HR & Education)")
 st.caption(
     f"Data Source: Cleaned HR & Education Salary Dataset (`data/clean/hr_salaries_clean.csv`, "
-    f"{len(df):,} validated active employees as of {load_as_of_date()}; "
+    f"{len(df):,} validated active employees as of "
+    f"{load_as_of_date(SUMMARY_PATH.stat().st_mtime_ns if SUMMARY_PATH.exists() else 0)}; "
     "duplicate and future-dated rows quarantined)."
 )
 
