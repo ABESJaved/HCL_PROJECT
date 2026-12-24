@@ -18,6 +18,20 @@ from run_sqlite_pipeline import _parse_named_queries, run_sqlite_pipeline  # noq
 
 
 class SqlPipelineTests(unittest.TestCase):
+    def test_failed_database_build_preserves_existing_database_file(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            db_path = Path(td) / "analytics.db"
+            db_path.write_bytes(b"previous verified database")
+            with self.assertRaises(FileNotFoundError):
+                run_sqlite_pipeline(
+                    schema_path=Path(td) / "missing-schema.sql",
+                    queries_path=PROJECT_ROOT / "sql" / "queries_sqlite.sql",
+                    clean_dir=PROJECT_ROOT / "data" / "clean",
+                    db_path=db_path,
+                    outputs_dir=Path(td) / "outputs",
+                )
+            self.assertEqual(db_path.read_bytes(), b"previous verified database")
+
     def test_parse_named_queries_rejects_missing_duplicate_and_empty(self) -> None:
         with self.assertRaises(SchemaValidationError):
             _parse_named_queries("SELECT 1;")

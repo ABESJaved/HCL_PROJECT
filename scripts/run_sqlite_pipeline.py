@@ -10,6 +10,7 @@ import csv
 import logging
 import re
 import sqlite3
+import tempfile
 from pathlib import Path
 
 from db_utils import load_star_schema_into_sqlite
@@ -53,36 +54,37 @@ def run_sqlite_pipeline(
     views_path: Path | None = None,
 ) -> list[tuple[str, int]]:
     """Create SQLite DB, load CSVs, apply views, execute all queries, and save CSV results."""
-    if db_path.exists():
-        db_path.unlink()
     db_path.parent.mkdir(parents=True, exist_ok=True)
     outputs_dir.mkdir(parents=True, exist_ok=True)
 
-    conn = sqlite3.connect(db_path)
-    try:
-        counts = load_star_schema_into_sqlite(conn, schema_path, clean_dir)
-        logger.info("Loaded SQLite star schema: %s", counts)
+    with tempfile.TemporaryDirectory(prefix=f".{db_path.stem}-", dir=db_path.parent) as temp_dir:
+        staged_db_path = Path(temp_dir) / db_path.name
+        conn = sqlite3.connect(staged_db_path)
+        try:
+            counts = load_star_schema_into_sqlite(conn, schema_path, clean_dir)
+            logger.info("Loaded SQLite star schema: %s", counts)
 
-        if views_path is not None and views_path.exists():
-            conn.executescript(views_path.read_text(encoding="utf-8"))
-            conn.commit()
-            logger.info("Applied SQLite reporting views from %s", views_path)
+            if views_path is not None and views_path.exists():
+                conn.executescript(views_path.read_text(encoding="utf-8"))
+                conn.commit()
+                logger.info("Applied SQLite reporting views from %s", views_path)
 
-        exported: list[tuple[str, int]] = []
-        for out_name, stmt in _parse_named_queries(queries_path.read_text(encoding="utf-8")):
-            cur = conn.execute(stmt)
-            headers = [desc[0] for desc in cur.description]
-            rows = cur.fetchall()
-            out_file = outputs_dir / out_name
-            with out_file.open("w", newline="", encoding="utf-8") as fh:
-                writer = csv.writer(fh)
-                writer.writerow(headers)
-                writer.writerows(rows)
-            exported.append((out_name, len(rows)))
+            exported: list[tuple[str, int]] = []
+            for out_name, stmt in _parse_named_queries(queries_path.read_text(encoding="utf-8")):
+                cur = conn.execute(stmt)
+                headers = [desc[0] for desc in cur.description]
+                rows = cur.fetchall()
+                out_file = outputs_dir / out_name
+                with out_file.open("w", newline="", encoding="utf-8") as fh:
+                    writer = csv.writer(fh)
+                    writer.writerow(headers)
+                    writer.writerows(rows)
+                exported.append((out_name, len(rows)))
+        finally:
+            conn.close()
 
+        staged_db_path.replace(db_path)
         return exported
-    finally:
-        conn.close()
 
 
 def main() -> None:
