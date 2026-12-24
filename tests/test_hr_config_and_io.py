@@ -131,6 +131,14 @@ class HrConfigAndIoTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "payload.json.*line 1, column"):
                 load_json(path)
 
+            path.write_text('{"count": 1, "count": 2}', encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "duplicate object key 'count'"):
+                load_json(path)
+
+            path.write_text('{"count": NaN}', encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "non-standard numeric constant 'NaN'"):
+                load_json(path)
+
     def test_failed_csv_write_preserves_previous_file(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             path = Path(td) / "stable.csv"
@@ -151,6 +159,9 @@ class HrConfigAndIoTests(unittest.TestCase):
             path.write_text('{"previous": true}\n', encoding="utf-8")
             with self.assertRaises(TypeError):
                 write_json(path, {"unsupported": {1, 2}})
+            self.assertEqual(path.read_text(encoding="utf-8"), '{"previous": true}\n')
+            with self.assertRaises(ValueError):
+                write_json(path, {"unsupported": float("nan")})
             self.assertEqual(path.read_text(encoding="utf-8"), '{"previous": true}\n')
 
 

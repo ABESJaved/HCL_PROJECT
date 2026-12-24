@@ -13,6 +13,19 @@ from typing import Any
 from exceptions import SchemaValidationError
 
 
+def _reject_json_constant(token: str) -> None:
+    raise ValueError(f"non-standard numeric constant {token!r}")
+
+
+def _unique_json_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate object key {key!r}")
+        result[key] = value
+    return result
+
+
 def load_csv_rows(path: Path, required_columns: Sequence[str] | None = None) -> list[dict[str, str]]:
     """Read a UTF-8 CSV file into a list of dicts and optionally validate required headers."""
     if not path.exists():
@@ -87,15 +100,21 @@ def load_json(path: Path) -> Any:
         raise FileNotFoundError(f"JSON file not found: {path}")
     content = path.read_text(encoding="utf-8-sig")
     try:
-        return json.loads(content)
+        return json.loads(
+            content,
+            parse_constant=_reject_json_constant,
+            object_pairs_hook=_unique_json_object,
+        )
     except json.JSONDecodeError as exc:
         raise ValueError(f"Invalid JSON in {path} at line {exc.lineno}, column {exc.colno}: {exc.msg}") from exc
+    except ValueError as exc:
+        raise ValueError(f"Invalid JSON in {path}: {exc}") from exc
 
 
 def write_json(path: Path, payload: Any, indent: int = 2) -> Path:
     """Atomically serialize formatted UTF-8 JSON with a trailing newline."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    content = json.dumps(payload, indent=indent) + "\n"
+    content = json.dumps(payload, indent=indent, allow_nan=False) + "\n"
     temp_path: Path | None = None
     try:
         with tempfile.NamedTemporaryFile(
