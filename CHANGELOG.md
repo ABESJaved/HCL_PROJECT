@@ -11,12 +11,14 @@ All notable changes to `HCL_PROJECT` are documented in this file.
 - Dynamic dashboard cutoff metadata and source-file cache invalidation.
 - Matching exact `total_compensation = base_salary + bonus` constraints in SQLite and Oracle.
 - Additional validation for whole-number compensation, timezone-mixed duplicate timestamps, and CLI cutoff dates.
+- Verification coverage for all ten SQL exports, including rank, workforce, payroll, and bonus consistency checks.
+- End-to-end reproducibility coverage for generated reports, charts, and dashboard preview artifacts.
 
 ### Fixed
 - Updated the README overview to reflect the current 10-query and PNG/SVG feature set.
 
 ### Tests
-- Expanded the automated suite from 33 to 44 tests, including CSV/JSON edge cases, database preservation, and schema constraints.
+- Expanded the automated suite from 33 to 53 tests, including CSV/JSON edge cases, database preservation, schema constraints, and repeat-run reproducibility.
 
 ## [1.1.0] - 2026-12-24
 
