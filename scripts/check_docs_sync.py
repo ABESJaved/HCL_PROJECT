@@ -45,11 +45,18 @@ def find_doc_discrepancies(project_root: Path) -> list[str]:
         if token not in insights:
             issues.append(f"docs/04_insights_summary.md missing {label} value {token}")
 
-    # 4. Verify headcount conservation
+    # 4. Verify headcount conservation and SQL output coverage
     if len(clean_rows) != ov["active_headcount"]:
         issues.append(f"kpis.json active_headcount ({ov['active_headcount']}) != clean CSV ({len(clean_rows)})")
     if len(q_rows) != kpis["data_quality"]["quarantined_row_count"]:
         issues.append("kpis.json quarantined_row_count disagrees with data_quality_quarantine.csv")
+
+    sql_outputs = list((project_root / "reports" / "sql_outputs").glob("q*.csv"))
+    if len(sql_outputs) != 10:
+        issues.append(f"Expected 10 exported SQL query CSVs in reports/sql_outputs/, found {len(sql_outputs)}")
+
+    if f"{len(sql_outputs)} Business-Question SQL Queries" not in readme:
+        issues.append(f"README.md query count does not match {len(sql_outputs)} exported SQL outputs")
 
     return issues
 
