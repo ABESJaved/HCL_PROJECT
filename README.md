@@ -81,7 +81,7 @@ Upload or clone this repository inside [Google Colab](https://colab.research.goo
 
 ### Oracle Database Execution Order
 1. `@sql/01_ddl_star_schema.sql`
-2. `sqlldr userid=<user>/<pass>@<tns> control=sql/hr_salaries_raw.ctl`
+2. `sqlldr userid=<user>/<pass>@<tns> control=sql/hr_salaries_raw.ctl log=logs/hr_salaries_raw.log bad=logs/hr_salaries_raw.bad discard=logs/hr_salaries_raw.dsc`
 3. `@sql/02_load_data.sql`
 4. `@sql/04_reporting_views.sql`
 5. `@sql/03_analysis_queries.sql`

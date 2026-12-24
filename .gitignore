@@ -20,6 +20,11 @@ data/private/
 data/real/
 *.sensitive.csv
 
+# SQL*Loader runtime diagnostics
+logs/*.log
+logs/*.bad
+logs/*.dsc
+
 # Jupyter
 .ipynb_checkpoints/
 

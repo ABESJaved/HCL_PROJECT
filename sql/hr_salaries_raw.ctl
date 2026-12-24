@@ -1,7 +1,7 @@
 -- =============================================================================
 -- hr_salaries_raw.ctl
 -- Oracle SQL*Loader control file to ingest data/raw/hr_education_salaries_raw.csv
--- Usage: sqlldr userid=hr_user/password@orclpdb control=sql/hr_salaries_raw.ctl log=hr_load.log bad=hr_load.bad discard=hr_load.dsc
+-- Usage: sqlldr userid=hr_user/password@orclpdb control=sql/hr_salaries_raw.ctl log=logs/hr_salaries_raw.log bad=logs/hr_salaries_raw.bad discard=logs/hr_salaries_raw.dsc
 -- =============================================================================
 OPTIONS (SKIP=1, ERRORS=50, SILENT=(HEADER, FEEDBACK))
 LOAD DATA
