@@ -32,6 +32,24 @@ class SqlPipelineTests(unittest.TestCase):
                 )
             self.assertEqual(db_path.read_bytes(), b"previous verified database")
 
+    def test_successful_database_build_replaces_previous_database_atomically(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            db_path = root / "analytics.db"
+            db_path.write_bytes(b"previous verified database")
+            query_path = root / "query.sql"
+            query_path.write_text("-- QUERY: result.csv\nSELECT COUNT(*) AS employee_count FROM fact_employee_compensation;", encoding="utf-8")
+            run_sqlite_pipeline(
+                schema_path=PROJECT_ROOT / "sql" / "schema_sqlite.sql",
+                queries_path=query_path,
+                clean_dir=PROJECT_ROOT / "data" / "clean",
+                db_path=db_path,
+                outputs_dir=root / "outputs",
+            )
+            with sqlite3.connect(db_path) as conn:
+                self.assertEqual(conn.execute("PRAGMA integrity_check").fetchone()[0], "ok")
+                self.assertEqual(conn.execute("SELECT COUNT(*) FROM fact_employee_compensation").fetchone()[0], 200)
+
     def test_failed_query_preserves_existing_sql_exports(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
@@ -56,6 +74,7 @@ class SqlPipelineTests(unittest.TestCase):
                 )
             self.assertEqual((outputs / "first.csv").read_text(encoding="utf-8"), "previous first\n")
             self.assertEqual((outputs / "second.csv").read_text(encoding="utf-8"), "previous second\n")
+            self.assertEqual(list(outputs.glob(".sql-exports-*")), [])
 
     def test_parse_named_queries_rejects_missing_duplicate_and_empty(self) -> None:
         with self.assertRaises(SchemaValidationError):
