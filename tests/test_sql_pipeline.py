@@ -1,0 +1,97 @@
+"""Unit tests for SQLite schema loading, views, query parser, and Q1-Q10 outputs."""
+
+from __future__ import annotations
+
+import sqlite3
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(PROJECT_ROOT / "scripts"))
+
+from db_utils import load_star_schema_into_sqlite, validate_star_schema_integrity  # noqa: E402
+from exceptions import SchemaValidationError, VerificationError  # noqa: E402
+from io_utils import load_csv_rows  # noqa: E402
+from run_sqlite_pipeline import _parse_named_queries, run_sqlite_pipeline  # noqa: E402
+
+
+class SqlPipelineTests(unittest.TestCase):
+    def test_parse_named_queries_rejects_missing_duplicate_and_empty(self) -> None:
+        with self.assertRaises(SchemaValidationError):
+            _parse_named_queries("SELECT 1;")
+        with self.assertRaises(SchemaValidationError):
+            _parse_named_queries("-- QUERY: a.csv\nSELECT 1;\n-- QUERY: a.csv\nSELECT 2;")
+        with self.assertRaises(SchemaValidationError):
+            _parse_named_queries("-- QUERY: empty.csv\n   ;\n")
+
+    def test_sqlite_pipeline_creates_all_views_and_ten_queries(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            db_path = Path(td) / "test.db"
+            out_dir = Path(td) / "sql_outputs"
+            exported = run_sqlite_pipeline(
+                schema_path=PROJECT_ROOT / "sql" / "schema_sqlite.sql",
+                queries_path=PROJECT_ROOT / "sql" / "queries_sqlite.sql",
+                clean_dir=PROJECT_ROOT / "data" / "clean",
+                db_path=db_path,
+                outputs_dir=out_dir,
+                views_path=PROJECT_ROOT / "sql" / "views_sqlite.sql",
+            )
+            self.assertEqual(len(exported), 10)
+
+            conn = sqlite3.connect(db_path)
+            try:
+                views = {
+                    row[0]
+                    for row in conn.execute("SELECT name FROM sqlite_master WHERE type='view'").fetchall()
+                }
+                self.assertTrue(
+                    {
+                        "vw_dept_salary_summary",
+                        "vw_employee_salary_ranks",
+                        "vw_monthly_hiring_trends",
+                        "vw_salary_band_distribution",
+                        "vw_education_employment_mix",
+                        "vw_location_summary",
+                    }.issubset(views)
+                )
+            finally:
+                conn.close()
+
+            # Q4 continuous month spine must contain 36 months including 2026-09 (0 hires)
+            q4 = load_csv_rows(out_dir / "q4_monthly_hiring_mom_lag.csv")
+            self.assertEqual(len(q4), 36)
+            sep_2026 = next(r for r in q4 if r["hire_month"] == "2026-09")
+            self.assertEqual(int(sep_2026["monthly_hires"]), 0)
+            self.assertEqual(int(sep_2026["prev_month_hires"]), 2)
+            self.assertEqual(int(sep_2026["mom_hire_delta"]), -2)
+            self.assertEqual(int(q4[-1]["cumulative_hires"]), 200)
+
+            # Q8 location summary sums to 200 employees
+            q8 = load_csv_rows(out_dir / "q8_location_salary_summary.csv")
+            self.assertEqual(sum(int(r["headcount"]) for r in q8), 200)
+
+            # Q9 job level progression and Q10 bonus ratio cover active workforce
+            q9 = load_csv_rows(out_dir / "q9_job_level_progression.csv")
+            self.assertEqual(sum(int(r["headcount"]) for r in q9), 200)
+            q10 = load_csv_rows(out_dir / "q10_bonus_compensation_ratio.csv")
+            self.assertEqual(sum(int(r["headcount"]) for r in q10), 200)
+
+    def test_validate_star_schema_integrity_catches_bad_total_comp(self) -> None:
+        conn = sqlite3.connect(":memory:")
+        try:
+            load_star_schema_into_sqlite(
+                conn,
+                PROJECT_ROOT / "sql" / "schema_sqlite.sql",
+                PROJECT_ROOT / "data" / "clean",
+            )
+            conn.execute("UPDATE fact_employee_compensation SET total_compensation = base_salary + bonus + 1 WHERE employee_key = 1")
+            with self.assertRaises(VerificationError):
+                validate_star_schema_integrity(conn)
+        finally:
+            conn.close()
+
+
+if __name__ == "__main__":
+    unittest.main()
