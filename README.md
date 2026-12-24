@@ -22,6 +22,10 @@ End-to-end HR & Education compensation and hiring analytics project featuring **
 | **P12–P13** | Power BI Model, DAX (with 1-line explanations), 3-Page + Drill-Through Guide & Preview | [`powerbi/POWER_BI_DASHBOARD_GUIDE.md`](powerbi/POWER_BI_DASHBOARD_GUIDE.md) / [`powerbi/dashboard_preview.html`](powerbi/dashboard_preview.html) | Complete |
 | **QA & Reports** | Data-Quality Report, Insights Summary, Demo Script, CI & Automated Test Suite | [`docs/03_data_quality_report.md`](docs/03_data_quality_report.md) / [`tests/`](tests/test_pipeline.py) | Passing |
 
+## Data Privacy & Scope
+
+The checked-in employee dataset is synthetic and contains no real workforce records. Do not commit identifiable HR data; keep any authorized private inputs in a local, ignored directory and out of version control.
+
 ---
 
 ## Verified Key Findings (As of `2026-12-15`)
