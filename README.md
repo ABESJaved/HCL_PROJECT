@@ -1,6 +1,6 @@
 # HCL_PROJECT — Salary and Hiring Trends by Department (HR & Education)
 
-End-to-end HR & Education compensation and hiring analytics project featuring **Project Synopsis & SRS**, **Excel-ready Data Dictionary**, **Python & Pandas data cleaning (`data_quality_log.csv`)**, **Star-Schema modeling (SQLite & Oracle)**, **7 SQL analytical queries (`RANK`, `DENSE_RANK`, `CASE`, `LAG`)**, **SQL-vs-manual calculation verification**, **4 PNG charts & `kpis.json`**, **Google Colab Jupyter notebook**, **Streamlit dashboard**, and **Power BI assets** (DAX, Power Query M, 3-page + drill-through build guide, and interactive HTML preview).
+End-to-end HR & Education compensation and hiring analytics project featuring **Project Synopsis & SRS**, **Excel-ready Data Dictionary**, **Python & Pandas data cleaning (`data_quality_log.csv`)**, **Star-Schema modeling (SQLite & Oracle)**, **10 SQL analytical queries (`RANK`, `DENSE_RANK`, `CASE`, `LAG`)**, **SQL-vs-manual calculation verification**, **4 PNG and SVG charts & `kpis.json`**, **Google Colab Jupyter notebook**, **Streamlit dashboard**, and **Power BI assets** (DAX, Power Query M, 3-page + drill-through build guide, and interactive HTML preview).
 
 ---
 
