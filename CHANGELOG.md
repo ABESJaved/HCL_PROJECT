@@ -18,7 +18,7 @@ All notable changes to `HCL_PROJECT` are documented in this file.
 - Updated the README overview to reflect the current 10-query and PNG/SVG feature set.
 
 ### Tests
-- Expanded the automated suite from 33 to 53 tests, including CSV/JSON edge cases, database preservation, schema constraints, and repeat-run reproducibility.
+- Expanded the automated suite from 33 to 54 tests, including CSV/JSON edge cases, database preservation, schema constraints, and repeat-run reproducibility.
 
 ## [1.1.0] - 2026-12-24
 
