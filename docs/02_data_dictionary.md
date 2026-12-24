@@ -63,7 +63,19 @@
 | `fact_employee_compensation` | `base_salary` | `INTEGER` | Validated annual base salary (`> 0`) | `115000` |
 | `fact_employee_compensation` | `bonus` | `INTEGER` | Validated annual bonus (`>= 0`) | `5500` |
 | `fact_employee_compensation` | `total_compensation` | `INTEGER` | Derived `base_salary + bonus` | `120500` |
-| `data_quality_quarantine` | `issue_code` | `VARCHAR(50)` | Quarantine reason code | `FUTURE_HIRE_DATE`, `EXACT_DUPLICATE_EMPLOYEE_ID`, `CONFLICTING_DUPLICATE_EMPLOYEE_ID` |
+| `data_quality_quarantine` | `employee_id` | `VARCHAR(20)` | Quarantined employee identifier | `EMP-1201` |
+| `data_quality_quarantine` | `full_name` | `VARCHAR(120)` | Employee full name from raw/normalized record | `Jordan Ellis` |
+| `data_quality_quarantine` | `department_name` | `VARCHAR(100)` | Standardized department name | `Academic Instruction` |
+| `data_quality_quarantine` | `job_title` | `VARCHAR(120)` | Role title | `Assistant Professor` |
+| `data_quality_quarantine` | `job_level` | `VARCHAR(30)` | Seniority tier | `Mid` |
+| `data_quality_quarantine` | `education_level` | `VARCHAR(40)` | Education credential | `PhD` |
+| `data_quality_quarantine` | `employment_type` | `VARCHAR(30)` | Employment category | `Full-Time` |
+| `data_quality_quarantine` | `location` | `VARCHAR(60)` | Campus/location | `Main Campus` |
+| `data_quality_quarantine` | `hire_date` | `DATE` | Start date (`YYYY-MM-DD`) | `2027-01-10` |
+| `data_quality_quarantine` | `base_salary` | `INTEGER` | Base salary in USD | `86000` |
+| `data_quality_quarantine` | `bonus` | `INTEGER` | Bonus in USD | `2000` |
+| `data_quality_quarantine` | `record_updated_at` | `TIMESTAMP` | Source update timestamp | `2026-12-10T10:00:00` |
+| `data_quality_quarantine` | `issue_code` | `VARCHAR(50)` | Quarantine reason code | `FUTURE_HIRE_DATE`, `EXACT_DUPLICATE_EMPLOYEE_ID`, `CONFLICTING_DUPLICATE_EMPLOYEE_ID`, `INVALID_COMPENSATION`, `MALFORMED_RECORD`, `UNKNOWN_DEPARTMENT`, `INVALID_DOMAIN_VALUE` |
 | `data_quality_quarantine` | `resolution_note` | `VARCHAR(500)` | Human-readable audit explanation | `hire_date 2027-01-10 exceeds as_of_date 2026-12-15` |
 | `data_quality_log` | `issue` | `VARCHAR(80)` | Data-quality issue identifier | `CONFLICTING_DUPLICATE_EMPLOYEE_ID` |
 | `data_quality_log` | `rule_applied` | `VARCHAR(255)` | One-line remediation rule description | `Keep row with latest record_updated_at; quarantine superseded rows.` |
