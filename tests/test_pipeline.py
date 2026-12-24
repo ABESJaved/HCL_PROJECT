@@ -104,7 +104,7 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(list(dq_rows[0].keys()), ["issue", "rule_applied", "rows_affected"])
 
         sql_outputs = list((PROJECT_ROOT / "reports" / "sql_outputs").glob("q*.csv"))
-        self.assertEqual(len(sql_outputs), 7)
+        self.assertEqual(len(sql_outputs), 10)
 
         kpis = json.loads((PROJECT_ROOT / "reports" / "kpis.json").read_text(encoding="utf-8"))
         self.assertEqual(kpis["overall_kpis"]["active_headcount"], 200)
@@ -114,6 +114,11 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(len(charts), 4)
         for chart in charts:
             self.assertGreater(chart.stat().st_size, 1024)
+
+        svg_charts = list((PROJECT_ROOT / "reports" / "charts").glob("*.svg"))
+        self.assertEqual(len(svg_charts), 4)
+        for chart in svg_charts:
+            self.assertGreater(chart.stat().st_size, 500)
 
         self.assertTrue((PROJECT_ROOT / "app" / "streamlit_app.py").exists())
         self.assertTrue((PROJECT_ROOT / "sql" / "schema_sqlite.sql").exists())
