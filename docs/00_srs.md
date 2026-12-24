@@ -44,9 +44,9 @@ The system ingests raw HR & Education employee salary records (`216` raw rows), 
 | **FR4** | The cleaning script shall exclude records with `hire_date > as_of_date` or non-positive `base_salary` from active fact outputs and write all excluded rows to `data_quality_quarantine.csv` plus a rule-level summary in `data_quality_log.csv`. | High |
 | **FR5** | The pipeline shall export Star-Schema CSVs (`dim_department.csv`, `dim_salary_band.csv`, `dim_date.csv`, `fact_employee_compensation.csv`) into both `data/processed/` and `data/clean/`. | High |
 | **FR6** | The SQL layer shall provide both SQLite DDL (`sql/schema_sqlite.sql`) and Oracle DDL/load/views (`sql/01`–`04`) enforcing primary keys, foreign keys, unique constraints, and check constraints. | High |
-| **FR7** | The SQL loader & query runner (`scripts/run_sqlite_pipeline.py`) shall build the SQLite DB from `sql/schema_sqlite.sql`, load cleaned CSVs, execute all 7 analytical queries in `sql/queries_sqlite.sql` (using `JOIN`, `GROUP BY`, `CASE`, `RANK`, `DENSE_RANK`, and `LAG`), and export each result to `reports/sql_outputs/*.csv`. | High |
+| **FR7** | The SQL loader & query runner (`scripts/run_sqlite_pipeline.py`) shall build the SQLite DB from `sql/schema_sqlite.sql`, apply reporting views (`sql/views_sqlite.sql`), execute all 10 analytical queries in `sql/queries_sqlite.sql` (using `JOIN`, `GROUP BY`, `CASE`, `RANK`, `DENSE_RANK`, and `LAG` with a continuous monthly spine), and export each result to `reports/sql_outputs/*.csv`. | High |
 | **FR8** | The verification script (`scripts/verify_calculations.py`) shall compare SQL department average salaries and within-department `RANK` / `DENSE_RANK` values against independent manual Python calculations and fail on any discrepancy `> $0.01`. | High |
-| **FR9** | The analysis script (`scripts/generate_analysis_and_charts.py`) shall compute KPIs into `reports/kpis.json` and generate 4 titled, labeled PNG charts in `reports/charts/`. | Medium |
+| **FR9** | The analysis script (`scripts/generate_analysis_and_charts.py`) shall compute KPIs into `reports/kpis.json` and generate 4 titled, labeled charts in `reports/charts/` (PNG and/or stdlib SVG). | Medium |
 | **FR10** | The Jupyter notebook (`notebooks/01_hr_salary_cleaning_and_eda.ipynb`) shall run end-to-end in Google Colab with explanatory markdown before every code cell and cite verified insights. | Medium |
 | **FR11** | The Streamlit app (`app/streamlit_app.py`) shall provide sidebar filters, 4 KPI tiles, 3 reactive charts, and a data-source caption. | Medium |
 | **FR12** | Power BI documentation (`powerbi/POWER_BI_DASHBOARD_GUIDE.md`) and scripts (`dax_measures.dax`, `power_query_m_transforms.m`, `dashboard_preview.html`) shall specify star-schema relationships, a marked date table, 3 pages, slicers, and a drill-through page. | Medium |
@@ -78,6 +78,6 @@ The system ingests raw HR & Education employee salary records (`216` raw rows), 
 
 1. Running `python scripts/clean_hr_data.py` produces `200` clean rows, `16` quarantined rows, and `data_quality_log.csv` with explicit counts per rule.
 2. Running `python scripts/verify_calculations.py` outputs `0.0000` difference between SQL and manual department averages across all 6 departments.
-3. Running `python scripts/run_sqlite_pipeline.py` populates `data/hr_analytics.db` and writes all 7 query result CSVs to `reports/sql_outputs/`.
+3. Running `python scripts/run_sqlite_pipeline.py` populates `data/hr_analytics.db`, creates 6 reporting views, and writes all 10 query result CSVs to `reports/sql_outputs/`.
 4. Running `python scripts/generate_analysis_and_charts.py` writes `reports/kpis.json` and 4 non-empty PNG files in `reports/charts/`.
 5. Running `python -m unittest discover -s tests -v` passes all automated tests with exit code `0`.
