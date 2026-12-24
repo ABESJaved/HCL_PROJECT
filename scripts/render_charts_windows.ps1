@@ -55,13 +55,17 @@ function Draw-AxisLabels {
 # -----------------------------------------------------------------------------
 $c1 = New-Canvas
 $g = $c1.G
-Draw-Header $g "Monthly Hiring Trend (2024-01 to 2026-12)" "Validated hires per calendar month (future 2027 offers excluded as of 2026-12-15)"
+$asOf = $kpis.data_quality.as_of_date
+$months = $kpis.monthly_hiring_trends
+$firstMonth = $months[0].hire_month
+$lastMonth = $months[$months.Count - 1].hire_month
+Draw-Header $g "Monthly Hiring Trend ($firstMonth to $lastMonth)" "Validated hires per calendar month (future offers excluded as of $asOf)"
 Draw-AxisLabels $g "Hire Month (YYYY-MM)" "Monthly Hires (Count)" $c1.W $c1.H
 
 $left = 95; $top = 105; $right = 1135; $bottom = 590
 $pw = $right - $left; $ph = $bottom - $top
-$months = $kpis.monthly_hiring_trends
-$maxHires = 12
+$rawMaxHires = ($months | Measure-Object -Property monthly_hires -Maximum).Maximum
+$maxHires = [Math]::Max(2, [int]([Math]::Ceiling($rawMaxHires / 2.0) * 2))
 $gridPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(226, 232, 240), 1)
 $axisPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(71, 85, 105), 1.5)
 $tickFont = New-Object System.Drawing.Font("Segoe UI", 9)
@@ -102,13 +106,16 @@ $g.Dispose(); $c1.Bmp.Dispose()
 # -----------------------------------------------------------------------------
 $c2 = New-Canvas
 $g = $c2.G
-Draw-Header $g "Average Base Salary by Department (Ranked)" "SQL AVG(base_salary) verified 0.00 diff vs manual calculation | Org Avg = `$88,430"
+$orgAvg = [double]$kpis.overall_kpis.overall_avg_base_salary
+$orgAvgFmt = [string]::Format([System.Globalization.CultureInfo]::InvariantCulture, "{0:N0}", $orgAvg)
+Draw-Header $g "Average Base Salary by Department (Ranked)" "SQL AVG(base_salary) verified vs manual calculation | Org Avg = `$$orgAvgFmt"
 Draw-AxisLabels $g "Average Base Salary (USD)" "Department" $c2.W $c2.H
 
 $left = 240; $top = 110; $right = 1120; $bottom = 590
 $pw = $right - $left; $ph = $bottom - $top
 $depts = $kpis.department_comparison
-$maxSal = 120000
+$rawMaxSal = ($depts | Measure-Object -Property sql_avg_salary -Maximum).Maximum
+$maxSal = [Math]::Max(20000, [int]([Math]::Ceiling(($rawMaxSal * 1.15) / 20000.0) * 20000))
 for ($xVal = 0; $xVal -le $maxSal; $xVal += 20000) {
     $xPos = $left + ($xVal / $maxSal) * $pw
     $g.DrawLine($gridPen, $xPos, $top, $xPos, $bottom)
@@ -118,11 +125,13 @@ $g.DrawLine($axisPen, $left, $top, $left, $bottom)
 $g.DrawLine($axisPen, $left, $bottom, $right, $bottom)
 
 # Org average dashed line
-$orgX = $left + ($kpis.overall_kpis.overall_avg_base_salary / $maxSal) * $pw
+$orgX = $left + ($orgAvg / $maxSal) * $pw
 $dashPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(220, 38, 38), 2)
 $dashPen.DashStyle = [System.Drawing.Drawing2D.DashStyle]::Dash
+$orgBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(185, 28, 28))
 $g.DrawLine($dashPen, [float]$orgX, [float]$top, [float]$orgX, [float]$bottom)
-$g.DrawString("Org Avg `$88,430", $tickFont, (New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(185, 28, 28))), [float]($orgX + 6), [float]($top + 4))
+$g.DrawString("Org Avg `$$orgAvgFmt", $tickFont, $orgBrush, [float]($orgX + 6), [float]($top + 4))
+$orgBrush.Dispose()
 
 $rowStep = $ph / $depts.Count
 $rowH = $rowStep * 0.56
@@ -154,14 +163,19 @@ $g.Dispose(); $c2.Bmp.Dispose()
 # -----------------------------------------------------------------------------
 $c3 = New-Canvas
 $g = $c3.G
-Draw-Header $g "Workforce Distribution by Salary Band" "69.5% of active employees (139 of 200) fall in Bands 2 & 3 (`$60k - `$109.9k)"
+$bands = $kpis.salary_band_distribution
+$totalHc = [Math]::Max(1, [int]$kpis.overall_kpis.active_headcount)
+$midBandsCount = [int]$bands[1].headcount + [int]$bands[2].headcount
+$midBandsPct = [Math]::Round(($midBandsCount / $totalHc) * 100, 1)
+Draw-Header $g "Workforce Distribution by Salary Band" "$midBandsPct% of active employees ($midBandsCount of $totalHc) fall in Bands 2 & 3 (`$60k - `$109.9k)"
 Draw-AxisLabels $g "Standardized Salary Band" "Employee Headcount" $c3.W $c3.H
 
 $left = 95; $top = 110; $right = 1135; $bottom = 585
 $pw = $right - $left; $ph = $bottom - $top
-$bands = $kpis.salary_band_distribution
-$maxBand = 100
-for ($yVal = 0; $yVal -le $maxBand; $yVal += 20) {
+$rawMaxBand = ($bands | Measure-Object -Property headcount -Maximum).Maximum
+$maxBand = [Math]::Max(20, [int]([Math]::Ceiling(($rawMaxBand * 1.12) / 20.0) * 20))
+$bandStep = [Math]::Max(10, [int]($maxBand / 5))
+for ($yVal = 0; $yVal -le $maxBand; $yVal += $bandStep) {
     $yPos = $bottom - ($yVal / $maxBand) * $ph
     $g.DrawLine($gridPen, $left, $yPos, $right, $yPos)
     $g.DrawString("$yVal", $tickFont, $tickBrush, ($left - 34), ($yPos - 8))
@@ -185,7 +199,7 @@ for ($i = 0; $i -lt $bands.Count; $i++) {
     $y = $bottom - $bh
     $b = New-Object System.Drawing.SolidBrush($bandColors[$i % $bandColors.Count])
     $g.FillRectangle($b, [float]$x, [float]$y, [float]$bWidth, [float]$bh)
-    $pct = [Math]::Round(($band.headcount / 200) * 100, 1)
+    $pct = [Math]::Round(($band.headcount / $totalHc) * 100, 1)
     $g.DrawString("$($band.headcount) ($pct%)", $valFont, $tickBrush, [float]($x + 10), [float]($y - 24))
     $g.DrawString($band.salary_band_label, $tickFont, $tickBrush, [float]($x - 10), [float]($bottom + 10))
     $b.Dispose()
@@ -198,21 +212,31 @@ $g.Dispose(); $c3.Bmp.Dispose()
 # -----------------------------------------------------------------------------
 $c4 = New-Canvas
 $g = $c4.G
-Draw-Header $g "Problem Area Audit: Quarantined Payroll & Tie Divergence" "16 raw rows quarantined (`$930k payroll exposure) + 27 salary tie groups handled via RANK/DENSE_RANK"
-Draw-AxisLabels $g "Rows Affected (Count)" "Data-Quality / Ranking Issue" $c4.W $c4.H
+$dq = $kpis.data_quality
+$tieGroups = [int]$kpis.overall_kpis.salary_tie_group_count
+$tieRows = [int]$kpis.overall_kpis.rank_vs_dense_rank_divergent_rows
+$qi = $kpis.quarantine_impact
+$futPayK = if ($qi -and $qi.future_hire_payroll) { [Math]::Round($qi.future_hire_payroll / 1000) } else { 0 }
+$dupPayK = if ($qi -and $qi.exact_dup_payroll) { [Math]::Round($qi.exact_dup_payroll / 1000) } else { 0 }
+$deltaK = if ($qi -and $qi.stale_salary_delta) { [Math]::Round($qi.stale_salary_delta / 1000) } else { 0 }
+$totalExpK = $futPayK + $dupPayK + $deltaK
+Draw-Header $g "Problem Area Audit: Quarantined Payroll & Tie Divergence" "$($dq.quarantined_row_count) raw rows quarantined (`$${totalExpK}k impact) + $tieGroups salary tie groups handled via RANK/DENSE_RANK"
+Draw-AxisLabels $g "Rows / Groups Affected (Count)" "Data-Quality / Ranking Issue" $c4.W $c4.H
 
 $left = 305; $top = 115; $right = 1110; $bottom = 585
 $pw = $right - $left; $ph = $bottom - $top
 $items = @(
-    @{ Label = "Dept Casing/Whitespace Fixed"; Val = $kpis.data_quality.department_casing_standardized; Note = "34 normalized in place"; Color = [System.Drawing.Color]::FromArgb(2, 132, 199) },
-    @{ Label = "Future Hire Dates (>2026-12-15)"; Val = $kpis.data_quality.future_hires_quarantined; Note = "6 rows (`$533k excluded)"; Color = [System.Drawing.Color]::FromArgb(225, 29, 72) },
-    @{ Label = "Exact Duplicate Employee IDs"; Val = $kpis.data_quality.exact_duplicates_removed; Note = "5 rows (`$367k double-count)"; Color = [System.Drawing.Color]::FromArgb(217, 119, 6) },
-    @{ Label = "Conflicting Duplicate Emp IDs"; Val = $kpis.data_quality.conflicting_duplicates_superseded; Note = "5 stale rows (`$30k delta)"; Color = [System.Drawing.Color]::FromArgb(147, 51, 234) },
-    @{ Label = "Missing Education Imputed"; Val = $kpis.data_quality.missing_education_filled; Note = "4 mapped to Unspecified"; Color = [System.Drawing.Color]::FromArgb(13, 148, 136) },
-    @{ Label = "Dept Salary Tie Groups (RANK!=DENSE)"; Val = $kpis.overall_kpis.salary_tie_group_count; Note = "27 tie groups (144 emp rows)"; Color = [System.Drawing.Color]::FromArgb(30, 64, 175) }
+    @{ Label = "Dept Casing/Whitespace Fixed"; Val = $dq.department_casing_standardized; Note = "$($dq.department_casing_standardized) normalized in place"; Color = [System.Drawing.Color]::FromArgb(2, 132, 199) },
+    @{ Label = "Future Hire Dates (>$($dq.as_of_date))"; Val = $dq.future_hires_quarantined; Note = "$($dq.future_hires_quarantined) rows (`$${futPayK}k excluded)"; Color = [System.Drawing.Color]::FromArgb(225, 29, 72) },
+    @{ Label = "Exact Duplicate Employee IDs"; Val = $dq.exact_duplicates_removed; Note = "$($dq.exact_duplicates_removed) rows (`$${dupPayK}k double-count)"; Color = [System.Drawing.Color]::FromArgb(217, 119, 6) },
+    @{ Label = "Conflicting Duplicate Emp IDs"; Val = $dq.conflicting_duplicates_superseded; Note = "$($dq.conflicting_duplicates_superseded) stale rows (`$${deltaK}k delta)"; Color = [System.Drawing.Color]::FromArgb(147, 51, 234) },
+    @{ Label = "Missing Education Imputed"; Val = $dq.missing_education_filled; Note = "$($dq.missing_education_filled) mapped to Unspecified"; Color = [System.Drawing.Color]::FromArgb(13, 148, 136) },
+    @{ Label = "Dept Salary Tie Groups (RANK!=DENSE)"; Val = $tieGroups; Note = "$tieGroups tie groups ($tieRows emp rows)"; Color = [System.Drawing.Color]::FromArgb(30, 64, 175) }
 )
-$maxVal = 40
-for ($xVal = 0; $xVal -le $maxVal; $xVal += 10) {
+$rawMaxVal = ($items | ForEach-Object { [int]$_.Val } | Measure-Object -Maximum).Maximum
+$maxVal = [Math]::Max(10, [int]([Math]::Ceiling(($rawMaxVal * 1.15) / 10.0) * 10))
+$valStep = [Math]::Max(5, [int]($maxVal / 4))
+for ($xVal = 0; $xVal -le $maxVal; $xVal += $valStep) {
     $xPos = $left + ($xVal / $maxVal) * $pw
     $g.DrawLine($gridPen, $xPos, $top, $xPos, $bottom)
     $g.DrawString("$xVal", $tickFont, $tickBrush, ($xPos - 8), ($bottom + 8))
