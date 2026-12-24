@@ -144,6 +144,18 @@ class VerificationAndChartsTests(unittest.TestCase):
             self.assertIn("escHtml(", content)
             self.assertIn("200 Active Records", content)
 
+    def test_preview_rejects_invalid_cutoff_before_html_insertion(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            summary = Path(td) / "summary.json"
+            summary.write_text('{"as_of_date":"2026-12-15</p><script>alert(1)</script>"}', encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "valid ISO date"):
+                build_preview_html(
+                    clean_csv=PROJECT_ROOT / "data" / "processed" / "hr_salaries_clean.csv",
+                    quarantine_csv=None,
+                    summary_json=summary,
+                    out_path=Path(td) / "preview.html",
+                )
+
     def test_docs_sync_passes_with_zero_discrepancies(self) -> None:
         self.assertEqual(find_doc_discrepancies(PROJECT_ROOT), [])
 

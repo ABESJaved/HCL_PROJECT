@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import csv
 import json
+from datetime import date
 from pathlib import Path
 
 HTML_TEMPLATE = r"""<!DOCTYPE html>
@@ -185,7 +186,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <header>
   <div>
     <h1>Salary &amp; Hiring Trends by Department (HR &amp; Education)</h1>
-    <p>Interactive Power BI Layout Preview &mdash; Verified Star-Schema Dataset (As of 2026-12-15; 16 DQ rows quarantined)</p>
+    <p>Interactive Power BI Layout Preview &mdash; Verified Star-Schema Dataset (As of __AS_OF_DATE__; 16 DQ rows quarantined)</p>
   </div>
   <span class="badge">200 Active Records &bull; RANK vs DENSE_RANK Verified</span>
 </header>
@@ -493,7 +494,13 @@ def build_preview_html(
     as_of_date = "2026-12-15"
     if summary_json is not None and summary_json.exists():
         summary = json.loads(summary_json.read_text(encoding="utf-8"))
-        as_of_date = str(summary.get("as_of_date", as_of_date))
+        raw_as_of_date = summary.get("as_of_date", as_of_date)
+        if not isinstance(raw_as_of_date, str):
+            raise ValueError("cleaning summary as_of_date must be an ISO date string")
+        try:
+            as_of_date = date.fromisoformat(raw_as_of_date).isoformat()
+        except ValueError as exc:
+            raise ValueError("cleaning summary as_of_date must be a valid ISO date") from exc
 
     slim = [
         {
@@ -514,7 +521,7 @@ def build_preview_html(
     rendered = (
         HTML_TEMPLATE
         .replace("__DATA_JSON__", safe_json)
-        .replace("2026-12-15", as_of_date)
+        .replace("__AS_OF_DATE__", as_of_date)
         .replace("16 DQ rows quarantined", f"{quarantined_count} DQ rows quarantined")
         .replace("200 Active Records", f"{len(slim)} Active Records")
     )
