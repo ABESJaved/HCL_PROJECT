@@ -198,24 +198,35 @@ ORDER BY avg_base_salary DESC, headcount DESC;
 -- -----------------------------------------------------------------------------
 -- Query 8: Year-over-Year Hiring Growth by Department (LAG)
 -- -----------------------------------------------------------------------------
-WITH dept_yr AS (
+WITH year_bounds AS (
+    SELECT MIN(year_num) AS min_year, MAX(year_num) AS max_year
+    FROM dim_date
+),
+years AS (
+    SELECT min_year + LEVEL - 1 AS hire_year
+    FROM year_bounds
+    CONNECT BY LEVEL <= max_year - min_year + 1
+),
+dept_yr AS (
     SELECT
         d.department_name,
-        dt.year_num AS hire_year,
-        COUNT(*) AS hires,
+        y.hire_year,
+        COUNT(f.employee_key) AS hires,
         ROUND(AVG(f.base_salary), 2) AS avg_hire_salary
-    FROM fact_employee_compensation f
-    JOIN dim_department d
+    FROM dim_department d
+    CROSS JOIN years y
+    LEFT JOIN dim_date dt
+      ON dt.year_num = y.hire_year
+    LEFT JOIN fact_employee_compensation f
       ON f.department_key = d.department_key
-    JOIN dim_date dt
-      ON f.hire_date_key = dt.date_key
-    GROUP BY d.department_name, dt.year_num
+     AND f.hire_date_key = dt.date_key
+    GROUP BY d.department_name, y.hire_year
 )
 SELECT
     department_name,
     hire_year,
     hires,
-    LAG(hires) OVER (PARTITION BY department_name ORDER BY hire_year) AS prev_year_hires,
+    NVL(LAG(hires) OVER (PARTITION BY department_name ORDER BY hire_year), 0) AS prev_year_hires,
     hires - NVL(LAG(hires) OVER (PARTITION BY department_name ORDER BY hire_year), 0) AS yoy_hire_change,
     avg_hire_salary
 FROM dept_yr

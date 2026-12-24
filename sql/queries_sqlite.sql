@@ -153,25 +153,38 @@ ORDER BY avg_base_salary DESC, headcount DESC;
 
 -- QUERY: q7_hiring_by_dept_and_year.csv
 -- Q7: Which departments drove hiring growth across 2024, 2025, and 2026?
--- Oracle diff: Identical JOIN + GROUP BY + LAG window across years per department.
-WITH dept_yr AS (
+-- Oracle uses CONNECT BY for the year spine; both preserve zero-hire department-years.
+WITH RECURSIVE year_bounds AS (
+    SELECT MIN(year_num) AS min_year, MAX(year_num) AS max_year
+    FROM dim_date
+),
+years(hire_year) AS (
+    SELECT min_year FROM year_bounds
+    UNION ALL
+    SELECT hire_year + 1
+    FROM years, year_bounds
+    WHERE hire_year < max_year
+),
+dept_yr AS (
     SELECT
         d.department_name,
-        dt.year_num AS hire_year,
-        COUNT(*) AS hires,
+        y.hire_year,
+        COUNT(f.employee_key) AS hires,
         ROUND(AVG(f.base_salary), 2) AS avg_hire_salary
-    FROM fact_employee_compensation f
-    JOIN dim_department d
+    FROM dim_department d
+    CROSS JOIN years y
+    LEFT JOIN dim_date dt
+      ON dt.year_num = y.hire_year
+    LEFT JOIN fact_employee_compensation f
       ON f.department_key = d.department_key
-    JOIN dim_date dt
-      ON f.hire_date_key = dt.date_key
-    GROUP BY d.department_name, dt.year_num
+     AND f.hire_date_key = dt.date_key
+    GROUP BY d.department_name, y.hire_year
 )
 SELECT
     department_name,
     hire_year,
     hires,
-    LAG(hires) OVER (PARTITION BY department_name ORDER BY hire_year) AS prev_year_hires,
+    COALESCE(LAG(hires) OVER (PARTITION BY department_name ORDER BY hire_year), 0) AS prev_year_hires,
     hires - COALESCE(LAG(hires) OVER (PARTITION BY department_name ORDER BY hire_year), 0) AS yoy_hire_change,
     avg_hire_salary
 FROM dept_yr

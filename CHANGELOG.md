@@ -5,6 +5,7 @@ All notable changes to `HCL_PROJECT` are documented in this file.
 ## [Unreleased]
 
 ### Added
+- Contiguous department-year spines in SQLite and Oracle Q7 so year-over-year hiring deltas include zero-hire years.
 - Stronger CSV and JSON input checks for UTF-8 BOMs, duplicate or blank headers, malformed rows, and parse diagnostics.
 - Atomic CSV/JSON artifact writes and staged SQLite database replacement to preserve previous outputs after failed runs.
 - SQL export filename/path validation and documentation checks that compare exact query output names.
@@ -18,7 +19,7 @@ All notable changes to `HCL_PROJECT` are documented in this file.
 - Updated the README overview to reflect the current 10-query and PNG/SVG feature set.
 
 ### Tests
-- Expanded the automated suite from 33 to 54 tests, including CSV/JSON edge cases, database preservation, schema constraints, and repeat-run reproducibility.
+- Expanded the automated suite from 33 to 63 tests, including CSV/JSON edge cases, database preservation, schema constraints, and repeat-run reproducibility.
 
 ## [1.1.0] - 2026-12-24
 

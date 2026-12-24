@@ -189,6 +189,48 @@ class SqlPipelineTests(unittest.TestCase):
         ddl = (PROJECT_ROOT / "sql" / "01_ddl_star_schema.sql").read_text(encoding="utf-8")
         self.assertIn("CHECK (total_compensation = base_salary + bonus)", ddl)
 
+    def test_year_over_year_query_keeps_zero_hire_department_years(self) -> None:
+        conn = sqlite3.connect(":memory:")
+        try:
+            load_star_schema_into_sqlite(
+                conn,
+                PROJECT_ROOT / "sql" / "schema_sqlite.sql",
+                PROJECT_ROOT / "data" / "clean",
+            )
+            department_key, department_name = conn.execute(
+                "SELECT department_key, department_name FROM dim_department ORDER BY department_key LIMIT 1"
+            ).fetchone()
+            prior_year_hires = conn.execute(
+                """SELECT COUNT(*)
+                   FROM fact_employee_compensation f
+                   JOIN dim_date dt ON dt.date_key = f.hire_date_key
+                   WHERE f.department_key = ? AND dt.year_num = 2024""",
+                (department_key,),
+            ).fetchone()[0]
+            conn.execute(
+                """DELETE FROM fact_employee_compensation
+                   WHERE department_key = ? AND hire_date_key IN
+                     (SELECT date_key FROM dim_date WHERE year_num = 2025)""",
+                (department_key,),
+            )
+
+            sql_text = (PROJECT_ROOT / "sql" / "queries_sqlite.sql").read_text(encoding="utf-8")
+            query = dict(_parse_named_queries(sql_text))["q7_hiring_by_dept_and_year.csv"]
+            row = conn.execute(query).fetchall()
+            zero_year = next(item for item in row if item[0] == department_name and item[1] == 2025)
+            self.assertEqual(zero_year[2], 0)
+            self.assertEqual(zero_year[3], prior_year_hires)
+            self.assertEqual(zero_year[4], -prior_year_hires)
+        finally:
+            conn.close()
+
+    def test_oracle_year_over_year_query_builds_contiguous_year_spine(self) -> None:
+        sql = (PROJECT_ROOT / "sql" / "03_analysis_queries.sql").read_text(encoding="utf-8")
+        query = sql.split("-- Query 8: Year-over-Year Hiring Growth by Department", 1)[1]
+        self.assertIn("CONNECT BY LEVEL <= max_year - min_year + 1", query)
+        self.assertIn("CROSS JOIN years y", query)
+        self.assertIn("LEFT JOIN fact_employee_compensation f", query)
+
 
 if __name__ == "__main__":
     unittest.main()
