@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import sqlite3
 import sys
 import tempfile
@@ -14,10 +15,17 @@ sys.path.insert(0, str(PROJECT_ROOT / "scripts"))
 from db_utils import load_star_schema_into_sqlite  # noqa: E402
 from exceptions import SchemaValidationError  # noqa: E402
 from io_utils import load_csv_rows  # noqa: E402
+from hr_config import RAW_TEXT_MAX_LENGTHS  # noqa: E402
 from run_sqlite_pipeline import _parse_named_queries, run_sqlite_pipeline  # noqa: E402
 
 
 class SqlPipelineTests(unittest.TestCase):
+    def test_oracle_text_columns_use_explicit_character_semantics(self) -> None:
+        ddl = (PROJECT_ROOT / "sql" / "01_ddl_star_schema.sql").read_text(encoding="utf-8")
+        self.assertIsNone(re.search(r"VARCHAR2\(\d+\)", ddl))
+        for column, limit in RAW_TEXT_MAX_LENGTHS.items():
+            self.assertRegex(ddl, rf"\b{column}\s+VARCHAR2\({limit} CHAR\)")
+
     def test_failed_database_build_preserves_existing_database_file(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             db_path = Path(td) / "analytics.db"
