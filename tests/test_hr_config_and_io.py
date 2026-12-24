@@ -99,6 +99,14 @@ class HrConfigAndIoTests(unittest.TestCase):
             with self.assertRaisesRegex(SchemaValidationError, "different number of fields"):
                 load_csv_rows(path)
 
+            path.write_text("id,,name\n1,x,Ada\n", encoding="utf-8")
+            with self.assertRaisesRegex(SchemaValidationError, "blank header"):
+                load_csv_rows(path)
+
+            path.write_text('id,name\n1,"Ada\n', encoding="utf-8")
+            with self.assertRaisesRegex(SchemaValidationError, "Unable to parse CSV row"):
+                load_csv_rows(path)
+
     def test_validate_required_columns_against_raw_schema(self) -> None:
         validate_required_columns(list(REQUIRED_RAW_COLUMNS), REQUIRED_RAW_COLUMNS)
         with self.assertRaises(SchemaValidationError):
