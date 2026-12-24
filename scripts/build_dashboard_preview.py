@@ -280,6 +280,9 @@ const BAND_ORDER = Object.keys(BAND_COLORS);
 
 const fmtMoney = (n) => "$" + Math.round(n).toLocaleString("en-US");
 const fmtMoney2 = (n) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const escHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (ch) => (
+  { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]
+));
 
 function populateSelect(id, values) {
   const sel = document.getElementById(id);
@@ -362,8 +365,8 @@ function render() {
 
   const deptBarsEl = document.getElementById("deptBars");
   deptBarsEl.innerHTML = barItems.map(b => `
-    <div class="bar-row" data-key="${b.label}">
-      <div class="bar-label" title="${b.label} (${b.count})">${b.label} (${b.count})</div>
+    <div class="bar-row" data-key="${escHtml(b.label)}">
+      <div class="bar-label" title="${escHtml(b.label)} (${b.count})">${escHtml(b.label)} (${b.count})</div>
       <div class="bar-track"><div class="bar-fill" style="width:${(b.avg / maxAvg * 100).toFixed(1)}%"></div></div>
       <div class="bar-val">${fmtMoney(b.avg)}</div>
     </div>
@@ -395,9 +398,9 @@ function render() {
     const segs = BAND_ORDER.map(b => {
       const c = counts[b] || 0;
       const pct = total ? (c / total * 100) : 0;
-      return c ? `<div title="${dept} | ${b}: ${c} (${pct.toFixed(1)}%)" style="width:${pct.toFixed(2)}%;background:${BAND_COLORS[b]}"></div>` : "";
+      return c ? `<div title="${escHtml(dept)} | ${escHtml(b)}: ${c} (${pct.toFixed(1)}%)" style="width:${pct.toFixed(2)}%;background:${BAND_COLORS[b]}"></div>` : "";
     }).join("");
-    return `<div class="stacked-row"><div class="bar-label">${dept}</div><div class="stacked-track">${segs}</div><div class="bar-val">${total}</div></div>`;
+    return `<div class="stacked-row"><div class="bar-label">${escHtml(dept)}</div><div class="stacked-track">${segs}</div><div class="bar-val">${total}</div></div>`;
   }).join("");
 
   // Monthly hiring trend SVG
@@ -446,13 +449,13 @@ function render() {
     `;
   }
 
-  // Ranking table
+  // Ranking table (all matching rows; no silent 60-row truncation)
   ranked.sort((a, b) => a.department_name.localeCompare(b.department_name) || a.rank - b.rank || a.employee_id.localeCompare(b.employee_id));
-  document.getElementById("rankTbody").innerHTML = ranked.slice(0, 60).map(r => {
+  document.getElementById("rankTbody").innerHTML = ranked.map(r => {
     const diff = r.rank !== r.dense_rank;
     return `<tr class="${diff ? "tie-diff" : ""}">
-      <td><strong>${r.employee_id}</strong> ${r.full_name}</td>
-      <td>${r.department_name}</td>
+      <td><strong>${escHtml(r.employee_id)}</strong> ${escHtml(r.full_name)}</td>
+      <td>${escHtml(r.department_name)}</td>
       <td class="num">${fmtMoney(r.base_salary)}</td>
       <td class="num">${r.rank}</td>
       <td class="num">${r.dense_rank} ${diff ? '<span class="pill pill-tie">tie gap</span>' : ""}</td>
@@ -472,11 +475,25 @@ render();
 """
 
 
-def main() -> None:
-    project_root = Path(__file__).resolve().parent.parent
-    clean_csv = project_root / "data" / "processed" / "hr_salaries_clean.csv"
+def build_preview_html(
+    clean_csv: Path,
+    quarantine_csv: Path | None,
+    summary_json: Path | None,
+    out_path: Path,
+) -> Path:
+    """Build standalone interactive HTML dashboard preview from cleaned CSV data."""
     with clean_csv.open("r", newline="", encoding="utf-8") as fh:
         rows = list(csv.DictReader(fh))
+
+    quarantined_count = 0
+    if quarantine_csv is not None and quarantine_csv.exists():
+        with quarantine_csv.open("r", newline="", encoding="utf-8") as fh:
+            quarantined_count = sum(1 for _ in csv.DictReader(fh))
+
+    as_of_date = "2026-12-15"
+    if summary_json is not None and summary_json.exists():
+        summary = json.loads(summary_json.read_text(encoding="utf-8"))
+        as_of_date = str(summary.get("as_of_date", as_of_date))
 
     slim = [
         {
@@ -493,9 +510,28 @@ def main() -> None:
         }
         for r in rows
     ]
-    out_path = project_root / "powerbi" / "dashboard_preview.html"
-    out_path.write_text(HTML_TEMPLATE.replace("__DATA_JSON__", json.dumps(slim)), encoding="utf-8")
-    print(f"Generated interactive HTML preview at {out_path} ({len(slim)} records embedded)")
+    safe_json = json.dumps(slim).replace("</", "<\\/")
+    rendered = (
+        HTML_TEMPLATE
+        .replace("__DATA_JSON__", safe_json)
+        .replace("2026-12-15", as_of_date)
+        .replace("16 DQ rows quarantined", f"{quarantined_count} DQ rows quarantined")
+        .replace("200 Active Records", f"{len(slim)} Active Records")
+    )
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(rendered, encoding="utf-8")
+    return out_path
+
+
+def main() -> None:
+    project_root = Path(__file__).resolve().parent.parent
+    out_path = build_preview_html(
+        clean_csv=project_root / "data" / "processed" / "hr_salaries_clean.csv",
+        quarantine_csv=project_root / "data" / "processed" / "data_quality_quarantine.csv",
+        summary_json=project_root / "data" / "processed" / "cleaning_summary.json",
+        out_path=project_root / "powerbi" / "dashboard_preview.html",
+    )
+    print(f"Generated interactive HTML preview at {out_path}")
 
 
 if __name__ == "__main__":
