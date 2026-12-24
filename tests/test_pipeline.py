@@ -14,6 +14,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT / "scripts"))
 
 from clean_hr_data import assign_salary_band, normalize_department  # noqa: E402
+from generate_dataset import generate_dataset_with_summary  # noqa: E402
 from verify_calculations import verify_all  # noqa: E402
 
 
@@ -97,6 +98,21 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertIn("usage:", result.stderr)
         self.assertNotIn("Traceback", result.stderr)
+
+    def test_generator_is_reproducible_for_a_seed(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            first = Path(td) / "first.csv"
+            second = Path(td) / "second.csv"
+            alternate = Path(td) / "alternate.csv"
+            generate_dataset_with_summary(first, seed=42)
+            generate_dataset_with_summary(second, seed=42)
+            generate_dataset_with_summary(alternate, seed=43)
+            self.assertEqual(first.read_bytes(), second.read_bytes())
+            self.assertNotEqual(first.read_bytes(), alternate.read_bytes())
+
+    def test_generator_rejects_cutoff_before_supported_hire_window(self) -> None:
+        with tempfile.TemporaryDirectory() as td, self.assertRaisesRegex(ValueError, "must be on or after"):
+            generate_dataset_with_summary(Path(td) / "never-written.csv", as_of_date=date(2023, 12, 31))
 
     def test_notebook_is_valid_json_with_markdown_before_every_code_cell(self) -> None:
         nb_path = PROJECT_ROOT / "notebooks" / "01_hr_salary_cleaning_and_eda.ipynb"
