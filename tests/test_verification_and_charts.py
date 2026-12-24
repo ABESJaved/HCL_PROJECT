@@ -40,6 +40,11 @@ class VerificationAndChartsTests(unittest.TestCase):
             ["New KPI"],
         )
 
+    def test_employee_rank_dax_keeps_department_key_in_fact_context(self) -> None:
+        dax = (PROJECT_ROOT / "powerbi" / "dax_measures.dax").read_text(encoding="utf-8")
+        self.assertEqual(dax.count("ALLEXCEPT(fact_employee_compensation, fact_employee_compensation[department_key])"), 2)
+        self.assertNotIn("ALLEXCEPT(fact_employee_compensation, dim_department[department_name])", dax)
+
     def test_svg_charts_are_well_formed_xml(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             kpis_path = build_kpis_json(PROJECT_ROOT / "data" / "processed", Path(td))

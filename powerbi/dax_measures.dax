@@ -69,7 +69,7 @@ Employee Salary Rank in Dept =
 IF(
     ISINSCOPE(fact_employee_compensation[employee_id]),
     RANKX(
-        ALLEXCEPT(fact_employee_compensation, dim_department[department_name]),
+        ALLEXCEPT(fact_employee_compensation, fact_employee_compensation[department_key]),
         CALCULATE(SUM(fact_employee_compensation[base_salary])),
         ,
         DESC,
@@ -81,7 +81,7 @@ Employee Salary Dense Rank in Dept =
 IF(
     ISINSCOPE(fact_employee_compensation[employee_id]),
     RANKX(
-        ALLEXCEPT(fact_employee_compensation, dim_department[department_name]),
+        ALLEXCEPT(fact_employee_compensation, fact_employee_compensation[department_key]),
         CALCULATE(SUM(fact_employee_compensation[base_salary])),
         ,
         DESC,
