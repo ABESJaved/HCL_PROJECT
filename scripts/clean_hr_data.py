@@ -1,44 +1,60 @@
 """Clean, validate, and star-schema-shape the raw HR & Education salary dataset.
 
 Cleaning & Business Rules:
-1. Text normalization: strip whitespace, standardize department casing, map blank
-   education_level to 'Unspecified'.
-2. Duplicate employee_id resolution:
+1. Schema validation: verify all required raw CSV columns are present.
+2. Text normalization: strip whitespace, standardize department casing, map blank
+   education_level to 'Unspecified', uppercase employee_id.
+3. Malformed record protection: rows with unparseable dates, timestamps, or numeric
+   compensation values are quarantined as MALFORMED_RECORD instead of crashing.
+4. Duplicate employee_id resolution:
    - Exact duplicates: retain 1 row, quarantine copies as EXACT_DUPLICATE_EMPLOYEE_ID.
    - Conflicting duplicates: retain the row with the latest record_updated_at,
      quarantine superseded rows as CONFLICTING_DUPLICATE_EMPLOYEE_ID.
-3. Future hire dates:
-   - Records with hire_date > as_of_date (default 2026-12-15) are excluded from active
-     analytics and quarantined as FUTURE_HIRE_DATE.
-4. Invalid compensation:
+5. Future hire dates & domain checks:
+   - Records with hire_date > as_of_date (default 2026-12-15) are quarantined as FUTURE_HIRE_DATE.
    - Non-positive base_salary or negative bonus quarantined as INVALID_COMPENSATION.
-5. Star-schema export:
+   - Unknown department_name quarantined as UNKNOWN_DEPARTMENT.
+   - Unexpected job_level or employment_type quarantined as INVALID_DOMAIN_VALUE.
+6. Star-schema export:
    - Writes dim_department, dim_salary_band, dim_date, fact_employee_compensation,
-     hr_salaries_clean, data_quality_quarantine, and cleaning_summary.json.
+     hr_salaries_clean, data_quality_quarantine, data_quality_log, and cleaning_summary.json.
 """
 
 from __future__ import annotations
 
 import argparse
-import csv
 import json
+import logging
+import shutil
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
 
-DEFAULT_AS_OF_DATE = date(2026, 12, 15)
+from hr_config import (
+    BUSINESS_SIGNATURE_COLUMNS,
+    CLEAN_EXPORT_COLUMNS,
+    DEFAULT_AS_OF_DATE,
+    DEPARTMENT_METADATA,
+    FACT_EXPORT_COLUMNS,
+    QUARANTINE_EXPORT_COLUMNS,
+    REQUIRED_RAW_COLUMNS,
+    SALARY_BANDS,
+    VALID_EMPLOYMENT_TYPES,
+    VALID_JOB_LEVELS,
+    assign_salary_band,
+    lookup_department_metadata,
+    normalize_department,
+    normalize_education,
+    normalize_employee_id,
+    normalize_whitespace,
+)
+from io_utils import load_csv_rows, write_csv_rows, write_json
 
-DEPARTMENT_METADATA: dict[str, tuple[int, str, str]] = {
-    "academic instruction": (1, "DEPT-101", "Academic"),
-    "educational technology": (2, "DEPT-102", "Technology"),
-    "institutional research": (3, "DEPT-103", "Analytics"),
-    "student services": (4, "DEPT-104", "Operations"),
-    "finance & grants": (5, "DEPT-105", "Administration"),
-    "human resources": (6, "DEPT-106", "Administration"),
-}
+logger = logging.getLogger(__name__)
 
-CANONICAL_DEPARTMENT_NAMES: dict[str, str] = {
+# Re-export canonical constants for callers importing from clean_hr_data
+CANONICAL_DEPARTMENT_NAMES = {
     "academic instruction": "Academic Instruction",
     "educational technology": "Educational Technology",
     "institutional research": "Institutional Research",
@@ -47,12 +63,17 @@ CANONICAL_DEPARTMENT_NAMES: dict[str, str] = {
     "human resources": "Human Resources",
 }
 
-SALARY_BANDS: list[tuple[int, str, int, int | None, int]] = [
-    (1, "Band 1: < $60k", 0, 59999, 1),
-    (2, "Band 2: $60k - $84.9k", 60000, 84999, 2),
-    (3, "Band 3: $85k - $109.9k", 85000, 109999, 3),
-    (4, "Band 4: $110k - $134.9k", 110000, 134999, 4),
-    (5, "Band 5: >= $135k", 135000, None, 5),
+__all__ = [
+    "DEFAULT_AS_OF_DATE",
+    "DEPARTMENT_METADATA",
+    "CANONICAL_DEPARTMENT_NAMES",
+    "SALARY_BANDS",
+    "CleanSummary",
+    "normalize_department",
+    "assign_salary_band",
+    "resolve_duplicate_group",
+    "compute_quarantine_payroll_impact",
+    "clean_dataset",
 ]
 
 
@@ -68,39 +89,159 @@ class CleanSummary:
     department_casing_standardized: int
     missing_education_filled: int
     as_of_date: str
-
-
-def normalize_department(raw_dept: str) -> tuple[str, bool]:
-    """Return canonical department name and whether normalization modified input."""
-    cleaned = " ".join(raw_dept.strip().split())
-    canonical = CANONICAL_DEPARTMENT_NAMES.get(cleaned.lower(), cleaned.title())
-    return canonical, (canonical != raw_dept)
-
-
-def assign_salary_band(base_salary: int) -> tuple[int, str]:
-    """Map base salary to (salary_band_key, salary_band_label)."""
-    for band_key, label, min_sal, max_sal, _ in SALARY_BANDS:
-        if base_salary >= min_sal and (max_sal is None or base_salary <= max_sal):
-            return band_key, label
-    raise ValueError(f"Unable to map salary {base_salary} to a salary band")
+    malformed_rows_quarantined: int = 0
+    unknown_departments_quarantined: int = 0
+    invalid_domain_rows_quarantined: int = 0
 
 
 def _row_signature(row: dict[str, str]) -> tuple[str, ...]:
     """Canonical tuple of business columns to detect exact vs conflicting duplicates."""
-    keys = (
-        "employee_id",
-        "full_name",
-        "department_name",
-        "job_title",
-        "job_level",
-        "education_level",
-        "employment_type",
-        "location",
-        "hire_date",
-        "base_salary",
-        "bonus",
+    return tuple(row[k] for k in BUSINESS_SIGNATURE_COLUMNS)
+
+
+def _parse_int_amount(raw_value: str) -> int:
+    """Parse an integer or decimal-formatted numeric string into an int."""
+    return int(float(raw_value.strip()))
+
+
+def _quarantine_entry(row: dict[str, str], issue_code: str, resolution_note: str) -> dict[str, str]:
+    """Build a normalized quarantine audit record containing all expected columns."""
+    entry = {col: str(row.get(col, "")) for col in QUARANTINE_EXPORT_COLUMNS}
+    entry["issue_code"] = issue_code
+    entry["resolution_note"] = resolution_note
+    return entry
+
+
+def resolve_duplicate_group(
+    group: list[dict[str, str]],
+) -> tuple[dict[str, str], list[dict[str, str]], int, int]:
+    """Deduplicate rows sharing an employee_id, keeping the latest record_updated_at.
+
+    Returns (winner_row, quarantined_losers, exact_dup_count, conflict_dup_count).
+    """
+    if len(group) == 1:
+        return group[0], [], 0, 0
+
+    group_sorted = sorted(
+        group,
+        key=lambda r: (
+            datetime.fromisoformat(r["record_updated_at"]),
+            int(r["base_salary"]),
+        ),
+        reverse=True,
     )
-    return tuple(row[k] for k in keys)
+    winner = group_sorted[0]
+    winner_sig = _row_signature(winner)
+    emp_id = winner["employee_id"]
+
+    losers: list[dict[str, str]] = []
+    exact_count = 0
+    conflict_count = 0
+
+    for loser in group_sorted[1:]:
+        is_exact = (
+            _row_signature(loser) == winner_sig
+            and loser["record_updated_at"] == winner["record_updated_at"]
+        )
+        if is_exact:
+            issue_code = "EXACT_DUPLICATE_EMPLOYEE_ID"
+            note = f"Exact duplicate of {emp_id}; retained first canonical row."
+            exact_count += 1
+        else:
+            issue_code = "CONFLICTING_DUPLICATE_EMPLOYEE_ID"
+            note = (
+                f"Superseded by newer record_updated_at={winner['record_updated_at']} "
+                f"(retained salary={winner['base_salary']}, quarantined salary={loser['base_salary']})."
+            )
+            conflict_count += 1
+        losers.append(_quarantine_entry(loser, issue_code, note))
+
+    return winner, losers, exact_count, conflict_count
+
+
+def compute_quarantine_payroll_impact(quarantine_rows: list[dict[str, str]]) -> dict[str, int]:
+    """Quantify payroll exposure across quarantined categories for executive reporting."""
+    exact_dup_payroll = 0
+    future_hire_payroll = 0
+    stale_snapshot_payroll = 0
+    stale_salary_delta = 0
+
+    for row in quarantine_rows:
+        code = row.get("issue_code", "")
+        try:
+            sal = _parse_int_amount(row.get("base_salary", "0"))
+        except ValueError:
+            sal = 0
+
+        if code == "EXACT_DUPLICATE_EMPLOYEE_ID":
+            exact_dup_payroll += sal
+        elif code == "FUTURE_HIRE_DATE":
+            future_hire_payroll += sal
+        elif code == "CONFLICTING_DUPLICATE_EMPLOYEE_ID":
+            stale_snapshot_payroll += sal
+            note = row.get("resolution_note", "")
+            if "retained salary=" in note:
+                try:
+                    retained_str = note.split("retained salary=")[1].split(",")[0]
+                    stale_salary_delta += int(retained_str) - sal
+                except (IndexError, ValueError):
+                    pass
+
+    return {
+        "exact_dup_payroll": exact_dup_payroll,
+        "stale_snapshot_payroll": stale_snapshot_payroll,
+        "stale_salary_delta": stale_salary_delta,
+        "future_hire_payroll": future_hire_payroll,
+        "total_quarantined_rows": len(quarantine_rows),
+    }
+
+
+def _normalize_and_parse_row(
+    raw_row: dict[str, str],
+) -> tuple[dict[str, str] | None, dict[str, str] | None, bool, bool]:
+    """Normalize text fields and validate parseability of date/timestamp/numeric fields.
+
+    Returns (normalized_row, quarantine_row, dept_changed, edu_imputed).
+    """
+    dept_canon, dept_changed = normalize_department(raw_row["department_name"])
+    edu, edu_imputed = normalize_education(raw_row["education_level"])
+
+    emp_id = normalize_employee_id(raw_row["employee_id"])
+    hire_date_str = raw_row["hire_date"].strip()
+    updated_str = raw_row["record_updated_at"].strip()
+
+    try:
+        date.fromisoformat(hire_date_str)
+        datetime.fromisoformat(updated_str)
+        base_salary = _parse_int_amount(raw_row["base_salary"])
+        bonus = _parse_int_amount(raw_row["bonus"])
+    except ValueError as exc:
+        q_row = _quarantine_entry(
+            raw_row,
+            "MALFORMED_RECORD",
+            f"Unable to parse date, timestamp, or compensation field: {exc}",
+        )
+        return None, q_row, dept_changed, edu_imputed
+
+    if not emp_id:
+        q_row = _quarantine_entry(raw_row, "MALFORMED_RECORD", "employee_id must not be blank.")
+        return None, q_row, dept_changed, edu_imputed
+
+    normalized = {
+        "employee_id": emp_id,
+        "full_name": normalize_whitespace(raw_row["full_name"]),
+        "department_name": dept_canon,
+        "job_title": normalize_whitespace(raw_row["job_title"]),
+        "job_level": normalize_whitespace(raw_row["job_level"]),
+        "education_level": edu,
+        "employment_type": normalize_whitespace(raw_row["employment_type"]),
+        "location": normalize_whitespace(raw_row["location"]),
+        "hire_date": hire_date_str,
+        "base_salary": str(base_salary),
+        "bonus": str(bonus),
+        "record_updated_at": updated_str,
+    }
+    return normalized, None, dept_changed, edu_imputed
 
 
 def clean_dataset(
@@ -109,37 +250,26 @@ def clean_dataset(
     as_of_date: date = DEFAULT_AS_OF_DATE,
 ) -> CleanSummary:
     """Run the end-to-end cleaning pipeline and emit processed star-schema files."""
-    with raw_path.open("r", newline="", encoding="utf-8") as fh:
-        raw_rows = list(csv.DictReader(fh))
+    raw_rows = load_csv_rows(raw_path, required_columns=REQUIRED_RAW_COLUMNS)
 
     dept_standardized_count = 0
     missing_edu_count = 0
+    malformed_count = 0
     normalized_rows: list[dict[str, str]] = []
+    quarantine_rows: list[dict[str, str]] = []
 
     for row in raw_rows:
-        dept_canon, dept_changed = normalize_department(row["department_name"])
+        norm_row, q_row, dept_changed, edu_imputed = _normalize_and_parse_row(row)
         if dept_changed:
             dept_standardized_count += 1
-
-        edu = row["education_level"].strip()
-        if not edu:
-            edu = "Unspecified"
+        if edu_imputed:
             missing_edu_count += 1
-
-        normalized_rows.append({
-            "employee_id": row["employee_id"].strip().upper(),
-            "full_name": " ".join(row["full_name"].strip().split()),
-            "department_name": dept_canon,
-            "job_title": " ".join(row["job_title"].strip().split()),
-            "job_level": row["job_level"].strip(),
-            "education_level": edu,
-            "employment_type": row["employment_type"].strip(),
-            "location": row["location"].strip(),
-            "hire_date": row["hire_date"].strip(),
-            "base_salary": str(int(float(row["base_salary"].strip()))),
-            "bonus": str(int(float(row["bonus"].strip()))),
-            "record_updated_at": row["record_updated_at"].strip(),
-        })
+        if q_row is not None:
+            malformed_count += 1
+            quarantine_rows.append(q_row)
+            continue
+        assert norm_row is not None
+        normalized_rows.append(norm_row)
 
     # Step 1: Deduplicate by employee_id
     by_emp_id: dict[str, list[dict[str, str]]] = defaultdict(list)
@@ -147,52 +277,22 @@ def clean_dataset(
         by_emp_id[row["employee_id"]].append(row)
 
     deduped_rows: list[dict[str, str]] = []
-    quarantine_rows: list[dict[str, str]] = []
     exact_dup_count = 0
     conflict_dup_count = 0
 
     for emp_id in sorted(by_emp_id):
-        group = by_emp_id[emp_id]
-        if len(group) == 1:
-            deduped_rows.append(group[0])
-            continue
-
-        # Sort newest update first; tie-break deterministically by base_salary desc
-        group_sorted = sorted(
-            group,
-            key=lambda r: (
-                datetime.fromisoformat(r["record_updated_at"]),
-                int(r["base_salary"]),
-            ),
-            reverse=True,
-        )
-        winner = group_sorted[0]
-        winner_sig = _row_signature(winner)
+        winner, losers, e_cnt, c_cnt = resolve_duplicate_group(by_emp_id[emp_id])
         deduped_rows.append(winner)
+        quarantine_rows.extend(losers)
+        exact_dup_count += e_cnt
+        conflict_dup_count += c_cnt
 
-        for loser in group_sorted[1:]:
-            is_exact = _row_signature(loser) == winner_sig and loser["record_updated_at"] == winner["record_updated_at"]
-            if is_exact:
-                issue_code = "EXACT_DUPLICATE_EMPLOYEE_ID"
-                note = f"Exact duplicate of {emp_id}; retained first canonical row."
-                exact_dup_count += 1
-            else:
-                issue_code = "CONFLICTING_DUPLICATE_EMPLOYEE_ID"
-                note = (
-                    f"Superseded by newer record_updated_at={winner['record_updated_at']} "
-                    f"(retained salary={winner['base_salary']}, quarantined salary={loser['base_salary']})."
-                )
-                conflict_dup_count += 1
-
-            q_row = dict(loser)
-            q_row["issue_code"] = issue_code
-            q_row["resolution_note"] = note
-            quarantine_rows.append(q_row)
-
-    # Step 2: Validate hire dates and compensation amounts
+    # Step 2: Validate hire dates, compensation, department lookup, and domain values
     clean_rows: list[dict[str, object]] = []
     future_hire_count = 0
     invalid_comp_count = 0
+    unknown_dept_count = 0
+    invalid_domain_count = 0
 
     for row in deduped_rows:
         hire_dt = date.fromisoformat(row["hire_date"])
@@ -201,24 +301,52 @@ def clean_dataset(
 
         if hire_dt > as_of_date:
             future_hire_count += 1
-            q_row = dict(row)
-            q_row["issue_code"] = "FUTURE_HIRE_DATE"
-            q_row["resolution_note"] = (
-                f"hire_date {hire_dt.isoformat()} exceeds as_of_date {as_of_date.isoformat()}; "
-                "excluded from active salary and historical hiring metrics."
+            quarantine_rows.append(
+                _quarantine_entry(
+                    row,
+                    "FUTURE_HIRE_DATE",
+                    (
+                        f"hire_date {hire_dt.isoformat()} exceeds as_of_date {as_of_date.isoformat()}; "
+                        "excluded from active salary and historical hiring metrics."
+                    ),
+                )
             )
-            quarantine_rows.append(q_row)
             continue
 
         if base_sal <= 0 or bonus < 0:
             invalid_comp_count += 1
-            q_row = dict(row)
-            q_row["issue_code"] = "INVALID_COMPENSATION"
-            q_row["resolution_note"] = "base_salary must be > 0 and bonus >= 0."
-            quarantine_rows.append(q_row)
+            quarantine_rows.append(
+                _quarantine_entry(row, "INVALID_COMPENSATION", "base_salary must be > 0 and bonus >= 0.")
+            )
             continue
 
-        dept_key, dept_code, dept_group = DEPARTMENT_METADATA[row["department_name"].lower()]
+        dept_meta = lookup_department_metadata(row["department_name"])
+        if dept_meta is None:
+            unknown_dept_count += 1
+            quarantine_rows.append(
+                _quarantine_entry(
+                    row,
+                    "UNKNOWN_DEPARTMENT",
+                    f"department_name '{row['department_name']}' is not in canonical department metadata.",
+                )
+            )
+            continue
+
+        if row["job_level"] not in VALID_JOB_LEVELS or row["employment_type"] not in VALID_EMPLOYMENT_TYPES:
+            invalid_domain_count += 1
+            quarantine_rows.append(
+                _quarantine_entry(
+                    row,
+                    "INVALID_DOMAIN_VALUE",
+                    (
+                        f"Unexpected job_level='{row['job_level']}' or "
+                        f"employment_type='{row['employment_type']}'."
+                    ),
+                )
+            )
+            continue
+
+        dept_key, dept_code, dept_group = dept_meta
         band_key, band_label = assign_salary_band(base_sal)
 
         clean_rows.append({
@@ -261,10 +389,12 @@ def clean_dataset(
         department_casing_standardized=dept_standardized_count,
         missing_education_filled=missing_edu_count,
         as_of_date=as_of_date.isoformat(),
+        malformed_rows_quarantined=malformed_count,
+        unknown_departments_quarantined=unknown_dept_count,
+        invalid_domain_rows_quarantined=invalid_domain_count,
     )
 
-    with (processed_dir / "cleaning_summary.json").open("w", encoding="utf-8") as fh:
-        json.dump(summary.__dict__, fh, indent=2)
+    write_json(processed_dir / "cleaning_summary.json", summary.__dict__)
 
     dq_log_rows = [
         {
@@ -298,11 +428,38 @@ def clean_dataset(
             "rows_affected": summary.invalid_compensation_quarantined,
         },
     ]
-    with (processed_dir / "data_quality_log.csv").open("w", newline="", encoding="utf-8") as fh:
-        writer = csv.DictWriter(fh, fieldnames=["issue", "rule_applied", "rows_affected"])
-        writer.writeheader()
-        writer.writerows(dq_log_rows)
+    if summary.malformed_rows_quarantined:
+        dq_log_rows.append({
+            "issue": "MALFORMED_RECORD",
+            "rule_applied": "Quarantine rows with blank employee_id or unparseable dates, timestamps, or numeric amounts.",
+            "rows_affected": summary.malformed_rows_quarantined,
+        })
+    if summary.unknown_departments_quarantined:
+        dq_log_rows.append({
+            "issue": "UNKNOWN_DEPARTMENT",
+            "rule_applied": "Quarantine rows whose department_name is absent from canonical department metadata.",
+            "rows_affected": summary.unknown_departments_quarantined,
+        })
+    if summary.invalid_domain_rows_quarantined:
+        dq_log_rows.append({
+            "issue": "INVALID_DOMAIN_VALUE",
+            "rule_applied": "Quarantine rows with unexpected job_level or employment_type values.",
+            "rows_affected": summary.invalid_domain_rows_quarantined,
+        })
 
+    write_csv_rows(
+        processed_dir / "data_quality_log.csv",
+        dq_log_rows,
+        fieldnames=["issue", "rule_applied", "rows_affected"],
+    )
+
+    logger.info(
+        "Cleaned %d raw rows -> %d active, %d quarantined (as_of=%s)",
+        summary.raw_row_count,
+        summary.clean_row_count,
+        summary.quarantined_row_count,
+        summary.as_of_date,
+    )
     return summary
 
 
@@ -312,13 +469,8 @@ def _write_outputs(
     quarantine_rows: list[dict[str, str]],
 ) -> None:
     """Write cleaned flat table, star-schema dimensions/fact, and quarantine CSVs."""
-    # 1. hr_salaries_clean.csv
-    if clean_rows:
-        clean_fields = list(clean_rows[0].keys())
-        with (processed_dir / "hr_salaries_clean.csv").open("w", newline="", encoding="utf-8") as fh:
-            writer = csv.DictWriter(fh, fieldnames=clean_fields)
-            writer.writeheader()
-            writer.writerows(clean_rows)
+    # 1. hr_salaries_clean.csv (always emit header even if empty)
+    write_csv_rows(processed_dir / "hr_salaries_clean.csv", clean_rows, CLEAN_EXPORT_COLUMNS)
 
     # 2. dim_department.csv
     dim_dept_rows = [
@@ -330,10 +482,11 @@ def _write_outputs(
         }
         for key, meta in sorted(DEPARTMENT_METADATA.items(), key=lambda item: item[1][0])
     ]
-    with (processed_dir / "dim_department.csv").open("w", newline="", encoding="utf-8") as fh:
-        writer = csv.DictWriter(fh, fieldnames=["department_key", "department_code", "department_name", "department_group"])
-        writer.writeheader()
-        writer.writerows(dim_dept_rows)
+    write_csv_rows(
+        processed_dir / "dim_department.csv",
+        dim_dept_rows,
+        ["department_key", "department_code", "department_name", "department_group"],
+    )
 
     # 3. dim_salary_band.csv
     dim_band_rows = [
@@ -346,12 +499,13 @@ def _write_outputs(
         }
         for band_key, label, min_sal, max_sal, sort_order in SALARY_BANDS
     ]
-    with (processed_dir / "dim_salary_band.csv").open("w", newline="", encoding="utf-8") as fh:
-        writer = csv.DictWriter(fh, fieldnames=["salary_band_key", "salary_band_label", "min_salary", "max_salary", "band_sort_order"])
-        writer.writeheader()
-        writer.writerows(dim_band_rows)
+    write_csv_rows(
+        processed_dir / "dim_salary_band.csv",
+        dim_band_rows,
+        ["salary_band_key", "salary_band_label", "min_salary", "max_salary", "band_sort_order"],
+    )
 
-    # 4. dim_date.csv (unique hire dates present in clean dataset, plus continuous month coverage 2024-01..2026-12)
+    # 4. dim_date.csv (unique hire dates present in clean dataset)
     unique_dates = sorted({date.fromisoformat(str(r["hire_date"])) for r in clean_rows})
     dim_date_rows = []
     for dt in unique_dates:
@@ -367,18 +521,25 @@ def _write_outputs(
             "month_short": dt.strftime("%b"),
             "year_month": dt.strftime("%Y-%m"),
         })
-    with (processed_dir / "dim_date.csv").open("w", newline="", encoding="utf-8") as fh:
-        writer = csv.DictWriter(
-            fh,
-            fieldnames=["date_key", "full_date", "year_num", "quarter_num", "quarter_label", "month_num", "month_name", "month_short", "year_month"],
-        )
-        writer.writeheader()
-        writer.writerows(dim_date_rows)
+    write_csv_rows(
+        processed_dir / "dim_date.csv",
+        dim_date_rows,
+        [
+            "date_key",
+            "full_date",
+            "year_num",
+            "quarter_num",
+            "quarter_label",
+            "month_num",
+            "month_name",
+            "month_short",
+            "year_month",
+        ],
+    )
 
     # 5. fact_employee_compensation.csv
-    fact_rows = []
-    for idx, r in enumerate(clean_rows, start=1):
-        fact_rows.append({
+    fact_rows = [
+        {
             "employee_key": idx,
             "employee_id": r["employee_id"],
             "full_name": r["full_name"],
@@ -394,59 +555,80 @@ def _write_outputs(
             "base_salary": r["base_salary"],
             "bonus": r["bonus"],
             "total_compensation": r["total_compensation"],
-        })
-    if fact_rows:
-        with (processed_dir / "fact_employee_compensation.csv").open("w", newline="", encoding="utf-8") as fh:
-            writer = csv.DictWriter(fh, fieldnames=list(fact_rows[0].keys()))
-            writer.writeheader()
-            writer.writerows(fact_rows)
+        }
+        for idx, r in enumerate(clean_rows, start=1)
+    ]
+    write_csv_rows(processed_dir / "fact_employee_compensation.csv", fact_rows, FACT_EXPORT_COLUMNS)
 
     # 6. data_quality_quarantine.csv
-    q_fields = [
-        "employee_id",
-        "full_name",
-        "department_name",
-        "job_title",
-        "job_level",
-        "education_level",
-        "employment_type",
-        "location",
-        "hire_date",
-        "base_salary",
-        "bonus",
-        "record_updated_at",
-        "issue_code",
-        "resolution_note",
-    ]
-    with (processed_dir / "data_quality_quarantine.csv").open("w", newline="", encoding="utf-8") as fh:
-        writer = csv.DictWriter(fh, fieldnames=q_fields)
-        writer.writeheader()
-        writer.writerows(quarantine_rows)
+    write_csv_rows(processed_dir / "data_quality_quarantine.csv", quarantine_rows, QUARANTINE_EXPORT_COLUMNS)
+
+
+def _mirror_outputs(source_dir: Path, target_dir: Path) -> None:
+    """Copy generated star-schema & DQ files from processed_dir to clean_dir without recomputing."""
+    target_dir.mkdir(parents=True, exist_ok=True)
+    filenames = (
+        "hr_salaries_clean.csv",
+        "dim_department.csv",
+        "dim_salary_band.csv",
+        "dim_date.csv",
+        "fact_employee_compensation.csv",
+        "data_quality_quarantine.csv",
+        "data_quality_log.csv",
+        "cleaning_summary.json",
+    )
+    for name in filenames:
+        shutil.copy2(source_dir / name, target_dir / name)
 
 
 def main() -> None:
+    project_root = Path(__file__).resolve().parent.parent
     parser = argparse.ArgumentParser(description="Clean HR & Education salary dataset.")
+    parser.add_argument(
+        "--raw-path",
+        type=Path,
+        default=project_root / "data" / "raw" / "hr_education_salaries_raw.csv",
+        help="Path to raw HR salaries CSV.",
+    )
+    parser.add_argument(
+        "--processed-dir",
+        type=Path,
+        default=project_root / "data" / "processed",
+        help="Output directory for processed Star Schema and DQ files.",
+    )
+    parser.add_argument(
+        "--clean-dir",
+        type=Path,
+        default=project_root / "data" / "clean",
+        help="Mirror output directory for P6/P11 compatibility.",
+    )
+    parser.add_argument(
+        "--no-mirror",
+        action="store_true",
+        help="Skip mirroring outputs to --clean-dir.",
+    )
     parser.add_argument(
         "--as-of-date",
         default=DEFAULT_AS_OF_DATE.isoformat(),
         help="Reference cutoff date YYYY-MM-DD for future hire detection.",
     )
+    parser.add_argument("--verbose", action="store_true", help="Enable debug/info logging.")
     args = parser.parse_args()
 
-    project_root = Path(__file__).resolve().parent.parent
-    raw_file = project_root / "data" / "raw" / "hr_education_salaries_raw.csv"
-    processed_dir = project_root / "data" / "processed"
-    clean_dir = project_root / "data" / "clean"
+    logging.basicConfig(
+        level=logging.INFO if args.verbose else logging.WARNING,
+        format="%(levelname)s: %(message)s",
+    )
 
     as_of = date.fromisoformat(args.as_of_date)
-    summary = clean_dataset(raw_file, processed_dir, as_of)
-    # Mirror clean outputs to data/clean/ for P6/P11 compatibility
-    clean_dataset(raw_file, clean_dir, as_of)
+    summary = clean_dataset(args.raw_path, args.processed_dir, as_of)
+    if not args.no_mirror and args.clean_dir.resolve() != args.processed_dir.resolve():
+        _mirror_outputs(args.processed_dir, args.clean_dir)
+
     print(json.dumps(summary.__dict__, indent=2))
 
-    # Print quarantine breakdown
-    with (processed_dir / "data_quality_quarantine.csv").open("r", newline="", encoding="utf-8") as fh:
-        counts = Counter(row["issue_code"] for row in csv.DictReader(fh))
+    q_rows = load_csv_rows(args.processed_dir / "data_quality_quarantine.csv")
+    counts = Counter(row["issue_code"] for row in q_rows)
     print("Quarantine breakdown:", dict(counts))
 
 
