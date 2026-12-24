@@ -49,7 +49,7 @@ Higher-education and HR teams rely on monthly HR salary exports to track departm
 | **Week 1** | Problem & Requirements | Define problem statement, 4 objectives, 5 business questions, synopsis, and SRS | `docs/00_project_synopsis.md`, `docs/00_srs.md`, `docs/01_problem_statement_and_kpis.md` |
 | **Week 2** | Dataset & Data Dictionary | Generate raw HR dataset (`seed=42`) with DQ edge cases; build Excel-ready data dictionary | `data/raw/hr_education_salaries_raw.csv`, `docs/02_data_dictionary.md` |
 | **Week 3** | Python Cleaning & Audit | Build cleaning pipeline, quarantine future hires/duplicates, log row counts | `scripts/clean_hr_data.py`, `data_quality_log.csv`, `data/clean/` & `data/processed/` |
-| **Week 4** | Data Modeling & SQL | Create SQLite + Oracle Star Schema, load data, run 7 SQL queries (`RANK`, `DENSE_RANK`, `LAG`), verify manual math | `sql/*.sql`, `scripts/verify_calculations.py`, `reports/sql_outputs/*.csv` |
+| **Week 4** | Data Modeling & SQL | Create SQLite + Oracle Star Schema, load data, run 10 SQL queries (`RANK`, `DENSE_RANK`, `LAG`), verify manual math | `sql/*.sql`, `scripts/verify_calculations.py`, `reports/sql_outputs/*.csv` |
 | **Week 5** | Analysis, Charts & Apps | Compute `reports/kpis.json`, export 4 PNG charts, build Colab notebook & Streamlit app | `reports/charts/*.png`, `notebooks/*.ipynb`, `app/streamlit_app.py` |
 | **Week 6** | Power BI, QA & Presentation | Assemble Power BI 3-page report (`.pbix`), run automated tests, finalize README & demo video | `powerbi/*`, `tests/test_pipeline.py`, GitHub repo & demo video |
 
