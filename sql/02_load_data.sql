@@ -68,6 +68,8 @@ USING (
         TO_CHAR(hire_date, 'YYYY-MM')               AS year_month
     FROM stg_hr_salaries_raw
     WHERE hire_date <= TO_DATE('&AS_OF_DATE', 'YYYY-MM-DD')
+      AND base_salary > 0
+      AND bonus >= 0
 ) src
 ON (tgt.date_key = src.date_key)
 WHEN NOT MATCHED THEN
@@ -76,39 +78,88 @@ WHEN NOT MATCHED THEN
 
 -- -----------------------------------------------------------------------------
 -- 4. Quarantine duplicate and future-hire rows from staging before fact load
+--    Uses canonical CASE department normalization and avoids duplicate audit rows
+--    on rerun for the same (employee_id, record_updated_at, issue_code).
 -- -----------------------------------------------------------------------------
 INSERT INTO dq_quarantine_audit (
     employee_id, department_name, hire_date, base_salary, record_updated_at, issue_code, resolution_note
 )
 SELECT
-    UPPER(TRIM(employee_id)),
-    INITCAP(REGEXP_REPLACE(TRIM(department_name), '\s+', ' ')),
-    hire_date,
-    base_salary,
-    record_updated_at,
-    CASE
-        WHEN rn > 1 THEN 'DUPLICATE_EMPLOYEE_ID'
-        WHEN hire_date > TO_DATE('&AS_OF_DATE', 'YYYY-MM-DD') THEN 'FUTURE_HIRE_DATE'
-        ELSE 'INVALID_COMPENSATION'
-    END AS issue_code,
-    CASE
-        WHEN rn > 1 THEN 'Superseded or exact duplicate row filtered by ROW_NUMBER() window.'
-        WHEN hire_date > TO_DATE('&AS_OF_DATE', 'YYYY-MM-DD') THEN 'hire_date exceeds as_of_date &AS_OF_DATE.'
-        ELSE 'base_salary <= 0 or bonus < 0.'
-    END AS resolution_note
+    q.employee_id,
+    q.department_name,
+    q.hire_date,
+    q.base_salary,
+    q.record_updated_at,
+    q.issue_code,
+    q.resolution_note
 FROM (
     SELECT
-        s.*,
-        ROW_NUMBER() OVER (
-            PARTITION BY UPPER(TRIM(s.employee_id))
-            ORDER BY s.record_updated_at DESC, s.base_salary DESC
-        ) AS rn
-    FROM stg_hr_salaries_raw s
-)
-WHERE rn > 1
-   OR hire_date > TO_DATE('&AS_OF_DATE', 'YYYY-MM-DD')
-   OR base_salary <= 0
-   OR bonus < 0;
+        UPPER(TRIM(employee_id)) AS employee_id,
+        CASE LOWER(REGEXP_REPLACE(TRIM(department_name), '\s+', ' '))
+            WHEN 'academic instruction'   THEN 'Academic Instruction'
+            WHEN 'educational technology' THEN 'Educational Technology'
+            WHEN 'institutional research' THEN 'Institutional Research'
+            WHEN 'student services'       THEN 'Student Services'
+            WHEN 'finance & grants'       THEN 'Finance & Grants'
+            WHEN 'human resources'        THEN 'Human Resources'
+            ELSE INITCAP(REGEXP_REPLACE(TRIM(department_name), '\s+', ' '))
+        END AS department_name,
+        hire_date,
+        base_salary,
+        record_updated_at,
+        CASE
+            WHEN rn > 1 AND is_exact_dup = 1 THEN 'EXACT_DUPLICATE_EMPLOYEE_ID'
+            WHEN rn > 1 THEN 'CONFLICTING_DUPLICATE_EMPLOYEE_ID'
+            WHEN hire_date > TO_DATE('&AS_OF_DATE', 'YYYY-MM-DD') THEN 'FUTURE_HIRE_DATE'
+            ELSE 'INVALID_COMPENSATION'
+        END AS issue_code,
+        CASE
+            WHEN rn > 1 AND is_exact_dup = 1 THEN 'Exact duplicate employee_id row filtered by ROW_NUMBER() window.'
+            WHEN rn > 1 THEN 'Superseded by newer record_updated_at (tie-break base_salary DESC).'
+            WHEN hire_date > TO_DATE('&AS_OF_DATE', 'YYYY-MM-DD') THEN 'hire_date exceeds as_of_date &AS_OF_DATE.'
+            ELSE 'base_salary <= 0 or bonus < 0.'
+        END AS resolution_note,
+        rn
+    FROM (
+        SELECT
+            s.*,
+            ROW_NUMBER() OVER (
+                PARTITION BY UPPER(TRIM(s.employee_id))
+                ORDER BY s.record_updated_at DESC, s.base_salary DESC
+            ) AS rn,
+            CASE
+                WHEN COUNT(*) OVER (
+                    PARTITION BY
+                        UPPER(TRIM(s.employee_id)),
+                        REGEXP_REPLACE(TRIM(s.full_name), '\s+', ' '),
+                        LOWER(REGEXP_REPLACE(TRIM(s.department_name), '\s+', ' ')),
+                        REGEXP_REPLACE(TRIM(s.job_title), '\s+', ' '),
+                        TRIM(s.job_level),
+                        NVL(NULLIF(TRIM(s.education_level), ''), 'Unspecified'),
+                        TRIM(s.employment_type),
+                        TRIM(s.location),
+                        TRUNC(s.hire_date),
+                        s.base_salary,
+                        s.bonus,
+                        s.record_updated_at
+                ) > 1 THEN 1
+                ELSE 0
+            END AS is_exact_dup
+        FROM stg_hr_salaries_raw s
+    )
+    WHERE rn > 1
+       OR hire_date > TO_DATE('&AS_OF_DATE', 'YYYY-MM-DD')
+       OR base_salary <= 0
+       OR bonus < 0
+) q
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM dq_quarantine_audit a
+    WHERE a.employee_id = q.employee_id
+      AND a.record_updated_at = q.record_updated_at
+      AND a.issue_code = q.issue_code
+      AND a.base_salary = q.base_salary
+);
 
 -- -----------------------------------------------------------------------------
 -- 5. Merge deduplicated, validated records into fact_employee_compensation
