@@ -145,6 +145,14 @@ class HrConfigAndIoTests(unittest.TestCase):
             self.assertEqual(path.read_text(encoding="utf-8"), "previous,content\n")
             self.assertEqual(list(Path(td).glob("*.tmp")), [])
 
+    def test_failed_json_serialization_preserves_previous_file(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "stable.json"
+            path.write_text('{"previous": true}\n', encoding="utf-8")
+            with self.assertRaises(TypeError):
+                write_json(path, {"unsupported": {1, 2}})
+            self.assertEqual(path.read_text(encoding="utf-8"), '{"previous": true}\n')
+
 
 if __name__ == "__main__":
     unittest.main()
