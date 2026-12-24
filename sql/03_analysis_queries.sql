@@ -129,16 +129,40 @@ ORDER BY
     sb.band_sort_order;
 
 -- -----------------------------------------------------------------------------
--- Query 5: Monthly Hiring Trend (Overall + Cumulative Hires)
+-- Query 5: Monthly Hiring Trend (Continuous Month Spine + MoM LAG + Cumulative)
+-- Ensures zero-hire months (e.g., 2026-09) are represented for accurate MoM LAG.
 -- -----------------------------------------------------------------------------
+WITH bounds AS (
+    SELECT
+        TRUNC(MIN(hire_date), 'MM') AS min_mm,
+        TRUNC(MAX(hire_date), 'MM') AS max_mm
+    FROM fact_employee_compensation
+),
+month_spine AS (
+    SELECT ADD_MONTHS(min_mm, LEVEL - 1) AS month_start
+    FROM bounds
+    CONNECT BY ADD_MONTHS(min_mm, LEVEL - 1) <= max_mm
+),
+actual_monthly AS (
+    SELECT
+        TRUNC(f.hire_date, 'MM') AS month_start,
+        COUNT(*)                 AS monthly_hires,
+        ROUND(AVG(f.base_salary), 2) AS avg_new_hire_salary
+    FROM fact_employee_compensation f
+    GROUP BY TRUNC(f.hire_date, 'MM')
+)
 SELECT
-    TO_CHAR(TRUNC(f.hire_date, 'MM'), 'YYYY-MM')       AS hire_month,
-    COUNT(*)                                           AS monthly_hires,
-    SUM(COUNT(*)) OVER (ORDER BY TRUNC(f.hire_date, 'MM')) AS cumulative_hires,
-    ROUND(AVG(f.base_salary), 2)                       AS avg_new_hire_salary
-FROM fact_employee_compensation f
-GROUP BY TRUNC(f.hire_date, 'MM')
-ORDER BY TRUNC(f.hire_date, 'MM');
+    TO_CHAR(ms.month_start, 'YYYY-MM')                                    AS hire_month,
+    NVL(am.monthly_hires, 0)                                              AS monthly_hires,
+    LAG(NVL(am.monthly_hires, 0), 1, 0) OVER (ORDER BY ms.month_start)    AS prev_month_hires,
+    NVL(am.monthly_hires, 0) - LAG(NVL(am.monthly_hires, 0), 1, 0)
+        OVER (ORDER BY ms.month_start)                                    AS mom_hire_delta,
+    SUM(NVL(am.monthly_hires, 0)) OVER (ORDER BY ms.month_start)          AS cumulative_hires,
+    NVL(am.avg_new_hire_salary, 0)                                        AS avg_new_hire_salary
+FROM month_spine ms
+LEFT JOIN actual_monthly am
+  ON ms.month_start = am.month_start
+ORDER BY ms.month_start;
 
 -- -----------------------------------------------------------------------------
 -- Query 6: Monthly Hiring Trend by Department
@@ -157,3 +181,42 @@ GROUP BY
 ORDER BY
     hire_month,
     d.department_name;
+
+-- -----------------------------------------------------------------------------
+-- Query 7: Education Level & Employment Type Compensation Mix
+-- -----------------------------------------------------------------------------
+SELECT
+    f.education_level,
+    f.employment_type,
+    COUNT(*)                            AS headcount,
+    ROUND(AVG(f.base_salary), 2)        AS avg_base_salary,
+    ROUND(AVG(f.total_compensation), 2) AS avg_total_comp
+FROM fact_employee_compensation f
+GROUP BY f.education_level, f.employment_type
+ORDER BY avg_base_salary DESC, headcount DESC;
+
+-- -----------------------------------------------------------------------------
+-- Query 8: Year-over-Year Hiring Growth by Department (LAG)
+-- -----------------------------------------------------------------------------
+WITH dept_yr AS (
+    SELECT
+        d.department_name,
+        dt.year_num AS hire_year,
+        COUNT(*) AS hires,
+        ROUND(AVG(f.base_salary), 2) AS avg_hire_salary
+    FROM fact_employee_compensation f
+    JOIN dim_department d
+      ON f.department_key = d.department_key
+    JOIN dim_date dt
+      ON f.hire_date_key = dt.date_key
+    GROUP BY d.department_name, dt.year_num
+)
+SELECT
+    department_name,
+    hire_year,
+    hires,
+    LAG(hires) OVER (PARTITION BY department_name ORDER BY hire_year) AS prev_year_hires,
+    hires - NVL(LAG(hires) OVER (PARTITION BY department_name ORDER BY hire_year), 0) AS yoy_hire_change,
+    avg_hire_salary
+FROM dept_yr
+ORDER BY department_name, hire_year;
