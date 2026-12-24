@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import json
+import subprocess
 import sys
 import unittest
 from datetime import date
@@ -84,6 +85,18 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(assign_salary_band(59999)[0], 1)
         self.assertEqual(assign_salary_band(60000)[0], 2)
         self.assertEqual(assign_salary_band(135000)[0], 5)
+
+    def test_invalid_as_of_date_is_reported_by_argparse(self) -> None:
+        result = subprocess.run(
+            [sys.executable, str(PROJECT_ROOT / "scripts" / "clean_hr_data.py"), "--as-of-date", "yesterday"],
+            cwd=PROJECT_ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("usage:", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
 
     def test_notebook_is_valid_json_with_markdown_before_every_code_cell(self) -> None:
         nb_path = PROJECT_ROOT / "notebooks" / "01_hr_salary_cleaning_and_eda.ipynb"
