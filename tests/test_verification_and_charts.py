@@ -161,6 +161,35 @@ class VerificationAndChartsTests(unittest.TestCase):
             self.assertEqual(summary["charts_rendered"], 4)
             self.assertEqual(summary["verified_headcount"], 200)
 
+    def test_full_pipeline_outputs_are_reproducible_across_runs(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            first_root = root / "first"
+            second_root = root / "second"
+            for work_dir in (first_root, second_root):
+                run_full_pipeline(
+                    project_root=PROJECT_ROOT,
+                    as_of_date=date(2026, 12, 15),
+                    work_dir=work_dir,
+                    chart_format="svg",
+                )
+
+            relative_paths = [
+                Path("data/processed/cleaning_summary.json"),
+                Path("data/processed/verified_metrics.json"),
+                Path("data/processed/hr_salaries_clean.csv"),
+                Path("reports/kpis.json"),
+                Path("powerbi/dashboard_preview.html"),
+                *[Path("reports/sql_outputs") / path.name for path in (first_root / "reports/sql_outputs").glob("*.csv")],
+                *[Path("reports/charts") / path.name for path in (first_root / "reports/charts").glob("*.svg")],
+            ]
+            for relative_path in relative_paths:
+                with self.subTest(path=str(relative_path)):
+                    self.assertEqual(
+                        (first_root / relative_path).read_bytes(),
+                        (second_root / relative_path).read_bytes(),
+                    )
+
 
 if __name__ == "__main__":
     unittest.main()
