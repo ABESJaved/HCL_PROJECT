@@ -12,6 +12,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT / "scripts"))
 
 from clean_hr_data import (  # noqa: E402
+    _parse_int_amount,
     clean_dataset,
     compute_quarantine_payroll_impact,
     resolve_duplicate_group,
@@ -41,6 +42,12 @@ def _make_raw_row(**overrides: str) -> dict[str, str]:
 
 
 class CleaningEdgeCaseTests(unittest.TestCase):
+    def test_compensation_parser_rejects_fractional_and_non_finite_values(self) -> None:
+        self.assertEqual(_parse_int_amount("65000.00"), 65000)
+        for value in ("65000.99", "NaN", "Infinity", "not-a-number"):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                _parse_int_amount(value)
+
     def test_missing_raw_columns_raises_schema_error(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             raw = Path(td) / "bad.csv"

@@ -29,6 +29,7 @@ import shutil
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from datetime import date, datetime
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 from hr_config import (
@@ -100,8 +101,14 @@ def _row_signature(row: dict[str, str]) -> tuple[str, ...]:
 
 
 def _parse_int_amount(raw_value: str) -> int:
-    """Parse an integer or decimal-formatted numeric string into an int."""
-    return int(float(raw_value.strip()))
+    """Parse a finite whole-number amount without silently truncating decimals."""
+    try:
+        amount = Decimal(raw_value.strip())
+    except (InvalidOperation, AttributeError) as exc:
+        raise ValueError(f"invalid compensation amount {raw_value!r}") from exc
+    if not amount.is_finite() or amount != amount.to_integral_value():
+        raise ValueError(f"compensation amount must be a finite whole number: {raw_value!r}")
+    return int(amount)
 
 
 def _quarantine_entry(row: dict[str, str], issue_code: str, resolution_note: str) -> dict[str, str]:
