@@ -1,0 +1,5 @@
+location,headcount,pct_of_workforce,avg_base_salary,min_base_salary,max_base_salary,avg_bonus,bonus_pct_of_base
+North Campus,45,22.5,98222.22,51500,172000,4100.0,4.17
+Remote,55,27.5,89209.09,50500,165000,3381.82,3.79
+Main Campus,51,25.5,83862.75,53000,144500,3960.78,4.72
+Downtown Center,49,24.5,83316.33,51000,164500,3775.51,4.53

@@ -1,0 +1,30 @@
+department_name,job_level,level_order,headcount,avg_base_salary,min_base_salary,max_base_salary,avg_total_comp
+Academic Instruction,Junior,1,6,62750.0,55000,68000,65500.0
+Academic Instruction,Mid,2,10,80800.0,75500,87500,83100.0
+Academic Instruction,Senior,3,10,107500.0,95500,115000,111600.0
+Academic Instruction,Lead,4,4,123625.0,120000,134500,127875.0
+Academic Instruction,Director,5,6,155333.33,146000,165000,159333.33
+Educational Technology,Junior,1,10,63900.0,60000,69000,65750.0
+Educational Technology,Mid,2,11,85863.64,77500,93000,87863.64
+Educational Technology,Senior,3,8,116875.0,104000,128000,120750.0
+Educational Technology,Lead,4,3,128833.33,127500,131000,136833.33
+Educational Technology,Director,5,2,164750.0,157500,172000,172000.0
+Finance & Grants,Junior,1,4,56000.0,54000,59000,57875.0
+Finance & Grants,Mid,2,14,75321.43,68500,81500,77571.43
+Finance & Grants,Senior,3,10,97100.0,89000,108000,103700.0
+Finance & Grants,Lead,4,2,121250.0,115000,127500,125750.0
+Finance & Grants,Director,5,2,149500.0,144500,154500,153750.0
+Human Resources,Junior,1,6,55166.67,51000,60000,56500.0
+Human Resources,Mid,2,11,70363.64,66500,76500,72727.27
+Human Resources,Senior,3,10,88250.0,82000,96500,95800.0
+Human Resources,Lead,4,3,110833.33,104000,117500,120666.67
+Institutional Research,Junior,1,9,63444.44,59500,68000,65388.89
+Institutional Research,Mid,2,12,83375.0,77500,89500,84708.33
+Institutional Research,Senior,3,8,104500.0,98500,117500,111000.0
+Institutional Research,Lead,4,2,131750.0,129000,134500,137750.0
+Institutional Research,Director,5,1,162000.0,162000,162000,170500.0
+Student Services,Junior,1,7,53428.57,50500,56000,55571.43
+Student Services,Mid,2,11,62272.73,59500,71500,64590.91
+Student Services,Senior,3,8,80187.5,72000,86500,87687.5
+Student Services,Lead,4,6,100916.67,94000,111500,106666.67
+Student Services,Director,5,4,128875.0,117500,137000,134750.0

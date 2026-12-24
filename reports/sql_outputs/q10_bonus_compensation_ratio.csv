@@ -1,0 +1,30 @@
+department_name,job_level,headcount,total_base_payroll,total_bonus_pool,bonus_pct_of_base,avg_total_comp
+Student Services,Senior,8,641500,60000,9.35,87687.5
+Human Resources,Lead,3,332500,29500,8.87,120666.67
+Human Resources,Senior,10,882500,75500,8.56,95800.0
+Finance & Grants,Senior,10,971000,66000,6.8,103700.0
+Institutional Research,Senior,8,836000,52000,6.22,111000.0
+Educational Technology,Lead,3,386500,24000,6.21,136833.33
+Student Services,Lead,6,605500,34500,5.7,106666.67
+Institutional Research,Director,1,162000,8500,5.25,170500.0
+Student Services,Director,4,515500,23500,4.56,134750.0
+Institutional Research,Lead,2,263500,12000,4.55,137750.0
+Educational Technology,Director,2,329500,14500,4.4,172000.0
+Academic Instruction,Junior,6,376500,16500,4.38,65500.0
+Student Services,Junior,7,374000,15000,4.01,55571.43
+Academic Instruction,Senior,10,1075000,41000,3.81,111600.0
+Student Services,Mid,11,685000,25500,3.72,64590.91
+Finance & Grants,Lead,2,242500,9000,3.71,125750.0
+Academic Instruction,Lead,4,494500,17000,3.44,127875.0
+Human Resources,Mid,11,774000,26000,3.36,72727.27
+Finance & Grants,Junior,4,224000,7500,3.35,57875.0
+Educational Technology,Senior,8,935000,31000,3.32,120750.0
+Institutional Research,Junior,9,571000,17500,3.06,65388.89
+Finance & Grants,Mid,14,1054500,31500,2.99,77571.43
+Educational Technology,Junior,10,639000,18500,2.9,65750.0
+Academic Instruction,Mid,10,808000,23000,2.85,83100.0
+Finance & Grants,Director,2,299000,8500,2.84,153750.0
+Academic Instruction,Director,6,932000,24000,2.58,159333.33
+Human Resources,Junior,6,331000,8000,2.42,56500.0
+Educational Technology,Mid,11,944500,22000,2.33,87863.64
+Institutional Research,Mid,12,1000500,16000,1.6,84708.33
