@@ -2,10 +2,23 @@
 
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
 from io_utils import load_csv_rows, load_json
+
+
+def compare_sql_output_names(expected: set[str], actual: set[str]) -> list[str]:
+    """Describe missing or stale SQL result files relative to named SQL queries."""
+    issues: list[str] = []
+    missing = sorted(expected - actual)
+    unexpected = sorted(actual - expected)
+    if missing:
+        issues.append(f"Missing SQL output file(s): {', '.join(missing)}")
+    if unexpected:
+        issues.append(f"Unexpected SQL output file(s): {', '.join(unexpected)}")
+    return issues
 
 
 def find_doc_discrepancies(project_root: Path) -> list[str]:
@@ -51,14 +64,17 @@ def find_doc_discrepancies(project_root: Path) -> list[str]:
     if len(q_rows) != kpis["data_quality"]["quarantined_row_count"]:
         issues.append("kpis.json quarantined_row_count disagrees with data_quality_quarantine.csv")
 
+    query_sql = (project_root / "sql" / "queries_sqlite.sql").read_text(encoding="utf-8")
+    expected_query_names = set(re.findall(r"^--\s*QUERY:\s*(\S+\.csv)", query_sql, re.MULTILINE))
     sql_outputs = list((project_root / "reports" / "sql_outputs").glob("q*.csv"))
-    if len(sql_outputs) != 10:
-        issues.append(f"Expected 10 exported SQL query CSVs in reports/sql_outputs/, found {len(sql_outputs)}")
+    output_names = {path.name for path in sql_outputs}
+    issues.extend(compare_sql_output_names(expected_query_names, output_names))
 
-    if f"{len(sql_outputs)} Business-Question SQL Queries" not in readme:
-        issues.append(f"README.md query count does not match {len(sql_outputs)} exported SQL outputs")
-    if f"{len(sql_outputs)} SQL analytical queries" not in readme:
-        issues.append(f"README.md project overview does not mention {len(sql_outputs)} SQL analytical queries")
+    query_count = len(expected_query_names)
+    if f"{query_count} Business-Question SQL Queries" not in readme:
+        issues.append(f"README.md query count does not match {query_count} named SQL queries")
+    if f"{query_count} SQL analytical queries" not in readme:
+        issues.append(f"README.md project overview does not mention {query_count} SQL analytical queries")
 
     return issues
 
