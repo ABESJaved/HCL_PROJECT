@@ -28,7 +28,7 @@ import logging
 import shutil
 from collections import Counter, defaultdict
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
@@ -111,6 +111,17 @@ def _parse_int_amount(raw_value: str) -> int:
     return int(amount)
 
 
+def _timestamp_sort_key(raw_value: str) -> datetime:
+    """Return a UTC comparison key; treat timezone-free source timestamps as UTC."""
+    normalized = raw_value.strip()
+    if normalized.endswith("Z"):
+        normalized = normalized[:-1] + "+00:00"
+    parsed = datetime.fromisoformat(normalized)
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
+
+
 def _quarantine_entry(row: dict[str, str], issue_code: str, resolution_note: str) -> dict[str, str]:
     """Build a normalized quarantine audit record containing all expected columns."""
     entry = {col: str(row.get(col, "")) for col in QUARANTINE_EXPORT_COLUMNS}
@@ -132,7 +143,7 @@ def resolve_duplicate_group(
     group_sorted = sorted(
         group,
         key=lambda r: (
-            datetime.fromisoformat(r["record_updated_at"]),
+            _timestamp_sort_key(r["record_updated_at"]),
             int(r["base_salary"]),
         ),
         reverse=True,
@@ -219,7 +230,7 @@ def _normalize_and_parse_row(
 
     try:
         date.fromisoformat(hire_date_str)
-        datetime.fromisoformat(updated_str)
+        _timestamp_sort_key(updated_str)
         base_salary = _parse_int_amount(raw_row["base_salary"])
         bonus = _parse_int_amount(raw_row["bonus"])
     except ValueError as exc:

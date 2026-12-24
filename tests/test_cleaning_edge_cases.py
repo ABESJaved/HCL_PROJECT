@@ -121,6 +121,18 @@ class CleaningEdgeCaseTests(unittest.TestCase):
         self.assertEqual(losers[0]["base_salary"], "70000")
         self.assertEqual((exact_c, conflict_c), (0, 1))
 
+    def test_duplicate_resolution_compares_mixed_timezone_timestamps(self) -> None:
+        offset_earlier = _make_raw_row(
+            employee_id="EMP-TZ", record_updated_at="2026-11-01T10:00:00+02:00", base_salary="70000"
+        )
+        naive_later = _make_raw_row(
+            employee_id="EMP-TZ", record_updated_at="2026-11-01T08:30:00", base_salary="72000"
+        )
+        winner, losers, exact_count, conflict_count = resolve_duplicate_group([offset_earlier, naive_later])
+        self.assertEqual(winner["base_salary"], "72000")
+        self.assertEqual(losers[0]["base_salary"], "70000")
+        self.assertEqual((exact_count, conflict_count), (0, 1))
+
     def test_quarantine_payroll_impact_on_real_dataset(self) -> None:
         q_rows = load_csv_rows(PROJECT_ROOT / "data" / "processed" / "data_quality_quarantine.csv")
         impact = compute_quarantine_payroll_impact(q_rows)
