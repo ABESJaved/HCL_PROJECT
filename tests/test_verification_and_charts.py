@@ -14,7 +14,11 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT / "scripts"))
 
 from build_dashboard_preview import build_preview_html  # noqa: E402
-from check_docs_sync import compare_sql_output_names, find_doc_discrepancies  # noqa: E402
+from check_docs_sync import (  # noqa: E402
+    compare_sql_output_names,
+    find_doc_discrepancies,
+    find_undocumented_dax_measures,
+)
 from exceptions import VerificationError  # noqa: E402
 from generate_analysis_and_charts import build_kpis_json, validate_chart_outputs  # noqa: E402
 from io_utils import load_json  # noqa: E402
@@ -28,6 +32,12 @@ class VerificationAndChartsTests(unittest.TestCase):
         self.assertEqual(
             compare_sql_output_names({"q1.csv", "q2.csv"}, {"q1.csv", "q3.csv"}),
             ["Missing SQL output file(s): q2.csv", "Unexpected SQL output file(s): q3.csv"],
+        )
+
+    def test_dax_sync_finds_measures_missing_from_guide(self) -> None:
+        self.assertEqual(
+            find_undocumented_dax_measures("Active Headcount =\nCOUNTROWS(fact)\n\nNew KPI =\nSUM(fact[x])", "`Active Headcount`"),
+            ["New KPI"],
         )
 
     def test_svg_charts_are_well_formed_xml(self) -> None:

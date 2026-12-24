@@ -21,6 +21,12 @@ def compare_sql_output_names(expected: set[str], actual: set[str]) -> list[str]:
     return issues
 
 
+def find_undocumented_dax_measures(dax_text: str, guide_text: str) -> list[str]:
+    """Return DAX measure definitions missing from the Power BI guide summary."""
+    names = re.findall(r"^([A-Za-z][A-Za-z0-9 %]*?)\s*=\s*$", dax_text, re.MULTILINE)
+    return [name for name in names if f"`{name}`" not in guide_text]
+
+
 def find_doc_discrepancies(project_root: Path) -> list[str]:
     """Return a list of documentation consistency issues, empty when all checks pass."""
     issues: list[str] = []
@@ -69,6 +75,12 @@ def find_doc_discrepancies(project_root: Path) -> list[str]:
     sql_outputs = list((project_root / "reports" / "sql_outputs").glob("q*.csv"))
     output_names = {path.name for path in sql_outputs}
     issues.extend(compare_sql_output_names(expected_query_names, output_names))
+
+    dax_text = (project_root / "powerbi" / "dax_measures.dax").read_text(encoding="utf-8")
+    powerbi_guide = (project_root / "powerbi" / "POWER_BI_DASHBOARD_GUIDE.md").read_text(encoding="utf-8")
+    undocumented_measures = find_undocumented_dax_measures(dax_text, powerbi_guide)
+    if undocumented_measures:
+        issues.append(f"Power BI guide is missing DAX measure(s): {', '.join(undocumented_measures)}")
 
     query_count = len(expected_query_names)
     if f"{query_count} Business-Question SQL Queries" not in readme:
