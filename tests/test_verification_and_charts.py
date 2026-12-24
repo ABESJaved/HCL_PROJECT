@@ -15,6 +15,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT / "scripts"))
 
 from build_dashboard_preview import build_preview_html  # noqa: E402
+from exceptions import SchemaValidationError  # noqa: E402
 from check_docs_sync import (  # noqa: E402
     compare_sql_output_names,
     find_doc_discrepancies,
@@ -155,6 +156,13 @@ class VerificationAndChartsTests(unittest.TestCase):
                     summary_json=summary,
                     out_path=Path(td) / "preview.html",
                 )
+
+    def test_preview_rejects_incomplete_clean_csv_schema(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            clean_csv = Path(td) / "incomplete.csv"
+            clean_csv.write_text("employee_id\nEMP-1\n", encoding="utf-8")
+            with self.assertRaisesRegex(SchemaValidationError, "Missing required column"):
+                build_preview_html(clean_csv, None, None, Path(td) / "preview.html")
 
     def test_docs_sync_passes_with_zero_discrepancies(self) -> None:
         self.assertEqual(find_doc_discrepancies(PROJECT_ROOT), [])

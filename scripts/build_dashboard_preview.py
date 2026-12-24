@@ -5,10 +5,25 @@ RANK vs DENSE_RANK ties, and monthly hiring trends are 100% live and accurate.
 
 from __future__ import annotations
 
-import csv
 import json
 from datetime import date
 from pathlib import Path
+
+from exceptions import SchemaValidationError
+from io_utils import load_csv_rows
+
+_PREVIEW_COLUMNS = (
+    "employee_id",
+    "full_name",
+    "department_name",
+    "job_level",
+    "employment_type",
+    "hire_date",
+    "hire_year_month",
+    "base_salary",
+    "total_compensation",
+    "salary_band_label",
+)
 
 HTML_TEMPLATE = r"""<!DOCTYPE html>
 <html lang="en">
@@ -483,17 +498,17 @@ def build_preview_html(
     out_path: Path,
 ) -> Path:
     """Build standalone interactive HTML dashboard preview from cleaned CSV data."""
-    with clean_csv.open("r", newline="", encoding="utf-8") as fh:
-        rows = list(csv.DictReader(fh))
+    rows = load_csv_rows(clean_csv, required_columns=_PREVIEW_COLUMNS)
 
     quarantined_count = 0
     if quarantine_csv is not None and quarantine_csv.exists():
-        with quarantine_csv.open("r", newline="", encoding="utf-8") as fh:
-            quarantined_count = sum(1 for _ in csv.DictReader(fh))
+        quarantined_count = len(load_csv_rows(quarantine_csv))
 
     as_of_date = "2026-12-15"
     if summary_json is not None and summary_json.exists():
         summary = json.loads(summary_json.read_text(encoding="utf-8"))
+        if not isinstance(summary, dict):
+            raise SchemaValidationError("cleaning summary must be a JSON object")
         raw_as_of_date = summary.get("as_of_date", as_of_date)
         if not isinstance(raw_as_of_date, str):
             raise ValueError("cleaning summary as_of_date must be an ISO date string")
