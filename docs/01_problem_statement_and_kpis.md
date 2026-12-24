@@ -38,7 +38,7 @@ Higher-education and HR leadership need accurate visibility into salary distribu
 
 ---
 
-## 3. Standardized Salary Bands
+## 5. Standardized Salary Bands
 
 | Band Key | Band Label | Min Base Salary | Max Base Salary |
 |---:|---|---:|---:|
