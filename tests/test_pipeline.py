@@ -115,6 +115,20 @@ class PipelineTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td, self.assertRaisesRegex(ValueError, "must be on or after"):
             generate_dataset_with_summary(Path(td) / "never-written.csv", as_of_date=date(2023, 12, 31))
 
+    def test_generator_keeps_injected_future_hires_after_custom_cutoff(self) -> None:
+        cutoff = date(2028, 12, 15)
+        with tempfile.TemporaryDirectory() as td:
+            output = Path(td) / "custom-cutoff.csv"
+            generate_dataset_with_summary(output, as_of_date=cutoff)
+            with output.open("r", newline="", encoding="utf-8") as fh:
+                future_dates = [
+                    date.fromisoformat(row["hire_date"])
+                    for row in csv.DictReader(fh)
+                    if row["employee_id"] in {f"EMP-120{number}" for number in range(1, 7)}
+                ]
+        self.assertEqual(len(future_dates), 6)
+        self.assertTrue(all(hire_date > cutoff for hire_date in future_dates))
+
     def test_notebook_is_valid_json_with_markdown_before_every_code_cell(self) -> None:
         nb_path = PROJECT_ROOT / "notebooks" / "01_hr_salary_cleaning_and_eda.ipynb"
         data = json.loads(nb_path.read_text(encoding="utf-8"))

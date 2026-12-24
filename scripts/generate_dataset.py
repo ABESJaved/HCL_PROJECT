@@ -243,14 +243,14 @@ def generate_dataset_with_summary(
         stale["record_updated_at"] = "2025-06-15T08:00:00"
         rows.append(stale)
 
-    # Edge Case 3: Future hire dates (6 rows after AS_OF_DATE = 2026-12-15)
+    # Keep injected future hires beyond the selected cutoff for every supported run.
     future_hires = [
-        ("EMP-1201", "Jordan Ellis", "Academic Instruction", "Assistant Professor", "Mid", "PhD", "Full-Time", "Main Campus", "2027-01-10", "86000", "2000"),
-        ("EMP-1202", "Sienna Park", "Educational Technology", "EdTech Solutions Engineer", "Senior", "Master's", "Full-Time", "Remote", "2027-02-01", "118000", "5000"),
-        ("EMP-1203", "Devon Brooks", "Institutional Research", "Senior BI Engineer", "Senior", "Master's", "Full-Time", "Main Campus", "2027-03-15", "105000", "4000"),
-        ("EMP-1204", "Meera Kapoor", "Student Services", "Academic Advisor I", "Junior", "Bachelor's", "Full-Time", "North Campus", "2027-04-05", "54000", "1000"),
-        ("EMP-1205", "Tariq Mansour", "Finance & Grants", "Budget Analyst", "Mid", "Master's", "Full-Time", "Downtown Center", "2027-05-12", "79000", "2500"),
-        ("EMP-1206", "Clara Lindqvist", "Human Resources", "HR Business Partner", "Senior", "Master's", "Full-Time", "Main Campus", "2027-06-20", "91000", "3000"),
+        ("EMP-1201", "Jordan Ellis", "Academic Instruction", "Assistant Professor", "Mid", "PhD", "Full-Time", "Main Campus", (as_of_date + timedelta(days=26)).isoformat(), "86000", "2000"),
+        ("EMP-1202", "Sienna Park", "Educational Technology", "EdTech Solutions Engineer", "Senior", "Master's", "Full-Time", "Remote", (as_of_date + timedelta(days=48)).isoformat(), "118000", "5000"),
+        ("EMP-1203", "Devon Brooks", "Institutional Research", "Senior BI Engineer", "Senior", "Master's", "Full-Time", "Main Campus", (as_of_date + timedelta(days=90)).isoformat(), "105000", "4000"),
+        ("EMP-1204", "Meera Kapoor", "Student Services", "Academic Advisor I", "Junior", "Bachelor's", "Full-Time", "North Campus", (as_of_date + timedelta(days=111)).isoformat(), "54000", "1000"),
+        ("EMP-1205", "Tariq Mansour", "Finance & Grants", "Budget Analyst", "Mid", "Master's", "Full-Time", "Downtown Center", (as_of_date + timedelta(days=148)).isoformat(), "79000", "2500"),
+        ("EMP-1206", "Clara Lindqvist", "Human Resources", "HR Business Partner", "Senior", "Master's", "Full-Time", "Main Campus", (as_of_date + timedelta(days=187)).isoformat(), "91000", "3000"),
     ]
     for emp_id, name, dept, title, level, edu, etype, loc, hdate, sal, bon in future_hires:
         rows.append({
