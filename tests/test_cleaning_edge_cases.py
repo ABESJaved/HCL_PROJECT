@@ -42,6 +42,23 @@ def _make_raw_row(**overrides: str) -> dict[str, str]:
 
 
 class CleaningEdgeCaseTests(unittest.TestCase):
+    def test_text_exceeding_oracle_width_is_quarantined_before_export(self) -> None:
+        row = _make_raw_row(full_name="A" * 121)
+        with tempfile.TemporaryDirectory() as td:
+            raw = Path(td) / "raw.csv"
+            out = Path(td) / "out"
+            write_csv_rows(raw, [row], REQUIRED_RAW_COLUMNS)
+
+            summary = clean_dataset(raw, out)
+
+            self.assertEqual(summary.clean_row_count, 0)
+            self.assertEqual(summary.overlength_text_rows_quarantined, 1)
+            quarantine = load_csv_rows(out / "data_quality_quarantine.csv")
+            self.assertEqual(quarantine[0]["issue_code"], "TEXT_TOO_LONG")
+            self.assertIn("full_name has 121 characters", quarantine[0]["resolution_note"])
+            dq_issues = {r["issue"] for r in load_csv_rows(out / "data_quality_log.csv")}
+            self.assertIn("TEXT_TOO_LONG", dq_issues)
+
     def test_compensation_parser_rejects_fractional_and_non_finite_values(self) -> None:
         self.assertEqual(_parse_int_amount("65000.00"), 65000)
         for value in ("65000.99", "NaN", "Infinity", "not-a-number"):

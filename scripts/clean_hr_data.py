@@ -42,6 +42,7 @@ from hr_config import (
     QUARANTINE_EXPORT_COLUMNS,
     REQUIRED_RAW_COLUMNS,
     SALARY_BANDS,
+    text_length_violations,
     VALID_EMPLOYMENT_TYPES,
     VALID_JOB_LEVELS,
     assign_salary_band,
@@ -85,6 +86,7 @@ class CleanSummary:
     malformed_rows_quarantined: int = 0
     unknown_departments_quarantined: int = 0
     invalid_domain_rows_quarantined: int = 0
+    overlength_text_rows_quarantined: int = 0
 
 
 def _row_signature(row: dict[str, str]) -> tuple[str, ...]:
@@ -251,6 +253,14 @@ def _normalize_and_parse_row(
         "bonus": str(bonus),
         "record_updated_at": updated_str,
     }
+    violations = text_length_violations(normalized)
+    if violations:
+        q_row = _quarantine_entry(
+            normalized,
+            "TEXT_TOO_LONG",
+            "Text fields exceed database limits: " + "; ".join(violations),
+        )
+        return None, q_row, dept_changed, edu_imputed
     return normalized, None, dept_changed, edu_imputed
 
 
@@ -265,6 +275,7 @@ def clean_dataset(
     dept_standardized_count = 0
     missing_edu_count = 0
     malformed_count = 0
+    overlength_count = 0
     normalized_rows: list[dict[str, str]] = []
     quarantine_rows: list[dict[str, str]] = []
 
@@ -275,7 +286,10 @@ def clean_dataset(
         if edu_imputed:
             missing_edu_count += 1
         if q_row is not None:
-            malformed_count += 1
+            if q_row["issue_code"] == "TEXT_TOO_LONG":
+                overlength_count += 1
+            else:
+                malformed_count += 1
             quarantine_rows.append(q_row)
             continue
         assert norm_row is not None
@@ -402,6 +416,7 @@ def clean_dataset(
         malformed_rows_quarantined=malformed_count,
         unknown_departments_quarantined=unknown_dept_count,
         invalid_domain_rows_quarantined=invalid_domain_count,
+        overlength_text_rows_quarantined=overlength_count,
     )
 
     write_json(processed_dir / "cleaning_summary.json", summary.__dict__)
@@ -455,6 +470,12 @@ def clean_dataset(
             "issue": "INVALID_DOMAIN_VALUE",
             "rule_applied": "Quarantine rows with unexpected job_level or employment_type values.",
             "rows_affected": summary.invalid_domain_rows_quarantined,
+        })
+    if summary.overlength_text_rows_quarantined:
+        dq_log_rows.append({
+            "issue": "TEXT_TOO_LONG",
+            "rule_applied": "Quarantine rows whose normalized text fields exceed shared Oracle character limits.",
+            "rows_affected": summary.overlength_text_rows_quarantined,
         })
 
     write_csv_rows(

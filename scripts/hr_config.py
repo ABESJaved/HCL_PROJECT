@@ -7,6 +7,7 @@ scripts share a single source of truth.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from datetime import date
 
 DEFAULT_AS_OF_DATE = date(2026, 12, 15)
@@ -55,6 +56,18 @@ REQUIRED_RAW_COLUMNS: tuple[str, ...] = (
     "bonus",
     "record_updated_at",
 )
+
+# Character limits shared with Oracle VARCHAR2 definitions and SQL*Loader fields.
+RAW_TEXT_MAX_LENGTHS: dict[str, int] = {
+    "employee_id": 20,
+    "full_name": 120,
+    "department_name": 100,
+    "job_title": 120,
+    "job_level": 30,
+    "education_level": 40,
+    "employment_type": 30,
+    "location": 60,
+}
 
 BUSINESS_SIGNATURE_COLUMNS: tuple[str, ...] = (
     "employee_id",
@@ -137,6 +150,15 @@ def normalize_whitespace(value: str) -> str:
 def normalize_employee_id(raw_id: str) -> str:
     """Return canonical upper-cased, trimmed employee identifier."""
     return raw_id.strip().upper()
+
+
+def text_length_violations(row: Mapping[str, str]) -> list[str]:
+    """Describe text fields that exceed their cross-database character limits."""
+    return [
+        f"{column} has {len(row.get(column, ''))} characters; maximum is {limit}"
+        for column, limit in RAW_TEXT_MAX_LENGTHS.items()
+        if len(row.get(column, "")) > limit
+    ]
 
 
 def normalize_education(raw_education: str) -> tuple[str, bool]:
