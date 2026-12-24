@@ -2,6 +2,22 @@
 
 All notable changes to `HCL_PROJECT` are documented in this file.
 
+## [Unreleased]
+
+### Added
+- Stronger CSV and JSON input checks for UTF-8 BOMs, duplicate or blank headers, malformed rows, and parse diagnostics.
+- Atomic CSV/JSON artifact writes and staged SQLite database replacement to preserve previous outputs after failed runs.
+- SQL export filename/path validation and documentation checks that compare exact query output names.
+- Dynamic dashboard cutoff metadata and source-file cache invalidation.
+- Matching exact `total_compensation = base_salary + bonus` constraints in SQLite and Oracle.
+- Additional validation for whole-number compensation, timezone-mixed duplicate timestamps, and CLI cutoff dates.
+
+### Fixed
+- Updated the README overview to reflect the current 10-query and PNG/SVG feature set.
+
+### Tests
+- Expanded the automated suite from 33 to 44 tests, including CSV/JSON edge cases, database preservation, and schema constraints.
+
 ## [1.1.0] - 2026-12-24
 
 ### Added
