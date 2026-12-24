@@ -35,6 +35,7 @@ from pathlib import Path
 from hr_config import (
     BUSINESS_SIGNATURE_COLUMNS,
     CLEAN_EXPORT_COLUMNS,
+    CANONICAL_DEPARTMENT_NAMES,
     DEFAULT_AS_OF_DATE,
     DEPARTMENT_METADATA,
     FACT_EXPORT_COLUMNS,
@@ -54,16 +55,7 @@ from io_utils import load_csv_rows, write_csv_rows, write_json
 
 logger = logging.getLogger(__name__)
 
-# Re-export canonical constants for callers importing from clean_hr_data
-CANONICAL_DEPARTMENT_NAMES = {
-    "academic instruction": "Academic Instruction",
-    "educational technology": "Educational Technology",
-    "institutional research": "Institutional Research",
-    "student services": "Student Services",
-    "finance & grants": "Finance & Grants",
-    "human resources": "Human Resources",
-}
-
+# Re-export canonical constants for callers importing from clean_hr_data.
 __all__ = [
     "DEFAULT_AS_OF_DATE",
     "DEPARTMENT_METADATA",

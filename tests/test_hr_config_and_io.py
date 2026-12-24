@@ -12,6 +12,7 @@ sys.path.insert(0, str(PROJECT_ROOT / "scripts"))
 
 from exceptions import SchemaValidationError  # noqa: E402
 from hr_config import (  # noqa: E402
+    CANONICAL_DEPARTMENT_NAMES,
     REQUIRED_RAW_COLUMNS,
     assign_salary_band,
     format_currency,
@@ -28,9 +29,13 @@ from io_utils import (  # noqa: E402
     write_csv_rows,
     write_json,
 )
+from clean_hr_data import CANONICAL_DEPARTMENT_NAMES as CLEANER_DEPARTMENT_NAMES  # noqa: E402
 
 
 class HrConfigAndIoTests(unittest.TestCase):
+    def test_cleaner_reuses_canonical_department_metadata(self) -> None:
+        self.assertIs(CLEANER_DEPARTMENT_NAMES, CANONICAL_DEPARTMENT_NAMES)
+
     def test_normalize_whitespace_collapses_internal_and_outer_spaces(self) -> None:
         self.assertEqual(normalize_whitespace("  Senior   BI\t Engineer  "), "Senior BI Engineer")
         self.assertEqual(normalize_whitespace("   "), "")
