@@ -235,11 +235,12 @@ def main() -> None:
     )
     parser.add_argument(
         "--as-of-date",
+        type=date.fromisoformat,
         default=DEFAULT_AS_OF_DATE.isoformat(),
         help="Reference cutoff date YYYY-MM-DD for future hire detection.",
     )
     args = parser.parse_args()
-    out = run_pandas_cleaning(args.raw_path, args.clean_dir, date.fromisoformat(args.as_of_date))
+    out = run_pandas_cleaning(args.raw_path, args.clean_dir, args.as_of_date)
     print(f"Pandas cleaning complete: {len(out)} active records written to {args.clean_dir}")
 
 

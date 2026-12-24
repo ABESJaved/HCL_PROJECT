@@ -297,6 +297,7 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=SEED, help="Random seed for deterministic output.")
     parser.add_argument(
         "--as-of-date",
+        type=date.fromisoformat,
         default=AS_OF_DATE.isoformat(),
         help="Reference cutoff date YYYY-MM-DD for historical hires.",
     )
@@ -306,7 +307,7 @@ def main() -> None:
     summary = generate_dataset_with_summary(
         output_path=args.output,
         seed=args.seed,
-        as_of_date=date.fromisoformat(args.as_of_date),
+        as_of_date=args.as_of_date,
     )
     print(f"Generated {summary.total_rows} raw HR records at {summary.output_path} (seed={summary.seed})")
 

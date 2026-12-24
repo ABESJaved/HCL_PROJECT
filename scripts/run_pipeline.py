@@ -90,14 +90,14 @@ def run_full_pipeline(
 def main() -> None:
     project_root = Path(__file__).resolve().parent.parent
     parser = argparse.ArgumentParser(description="Run the complete HR & Education analytics pipeline.")
-    parser.add_argument("--as-of-date", default=DEFAULT_AS_OF_DATE.isoformat())
+    parser.add_argument("--as-of-date", type=date.fromisoformat, default=DEFAULT_AS_OF_DATE.isoformat())
     parser.add_argument("--work-dir", type=Path, default=None, help="Optional isolated output root directory.")
     parser.add_argument("--chart-format", choices=("svg", "none"), default="svg")
     args = parser.parse_args()
 
     result = run_full_pipeline(
         project_root=project_root,
-        as_of_date=date.fromisoformat(args.as_of_date),
+        as_of_date=args.as_of_date,
         work_dir=args.work_dir,
         chart_format=args.chart_format,
     )

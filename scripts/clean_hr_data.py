@@ -627,6 +627,7 @@ def main() -> None:
     )
     parser.add_argument(
         "--as-of-date",
+        type=date.fromisoformat,
         default=DEFAULT_AS_OF_DATE.isoformat(),
         help="Reference cutoff date YYYY-MM-DD for future hire detection.",
     )
@@ -638,8 +639,7 @@ def main() -> None:
         format="%(levelname)s: %(message)s",
     )
 
-    as_of = date.fromisoformat(args.as_of_date)
-    summary = clean_dataset(args.raw_path, args.processed_dir, as_of)
+    summary = clean_dataset(args.raw_path, args.processed_dir, args.as_of_date)
     if not args.no_mirror and args.clean_dir.resolve() != args.processed_dir.resolve():
         _mirror_outputs(args.processed_dir, args.clean_dir)
 
