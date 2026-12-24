@@ -1,28 +1,23 @@
-"""Compute executive KPIs into reports/kpis.json and export 4 PNG charts
-into reports/charts/ with explicit titles, axis labels, and assumptions.
-
-Assumptions (P9):
-- AS_OF_DATE = 2026-12-15: employees with hire_date > 2026-12-15 are pending offers
-  and excluded from active payroll, average salary, and historical monthly hiring trends.
-- Conflicting duplicate employee_id records are resolved in favor of the latest
-  record_updated_at timestamp.
-- All monetary figures are annualized USD base salary and bonus.
+"""Compute executive KPIs into reports/kpis.json and export 4 charts (PNG and/or SVG)
+into reports/charts/ with explicit titles, axis labels, and dynamic assumptions.
 """
 
 from __future__ import annotations
 
-import json
+import argparse
 import subprocess
 import sys
 from pathlib import Path
 
+from io_utils import load_json, write_json
+from render_charts_svg import render_charts_svg
+
 
 def build_kpis_json(processed_dir: Path, reports_dir: Path) -> Path:
     """Combine cleaning_summary.json and verified_metrics.json into reports/kpis.json."""
-    cleaning = json.loads((processed_dir / "cleaning_summary.json").read_text(encoding="utf-8"))
-    verified = json.loads((processed_dir / "verified_metrics.json").read_text(encoding="utf-8"))
+    cleaning = load_json(processed_dir / "cleaning_summary.json")
+    verified = load_json(processed_dir / "verified_metrics.json")
 
-    # Add peak hiring month and salary_tie_group_count for convenient reporting
     monthly = verified["monthly_hiring_trends"]
     peak_month = max(monthly, key=lambda m: m["monthly_hires"])
     overall = dict(verified["overall_kpis"])
@@ -32,23 +27,23 @@ def build_kpis_json(processed_dir: Path, reports_dir: Path) -> Path:
     overall["highest_paying_department"] = verified["department_comparison"][0]["department_name"]
     overall["lowest_paying_department"] = verified["department_comparison"][-1]["department_name"]
 
+    as_of_date = cleaning.get("as_of_date", "2026-12-15")
     kpis_payload = {
         "assumptions": [
-            "Reference cutoff as_of_date = 2026-12-15; future hire dates excluded from active metrics.",
+            f"Reference cutoff as_of_date = {as_of_date}; future hire dates excluded from active metrics.",
             "Conflicting duplicate employee_id records resolved by latest record_updated_at.",
             "Salaries are annualized USD base compensation; total_compensation = base_salary + bonus.",
         ],
         "overall_kpis": overall,
         "data_quality": cleaning,
+        "quarantine_impact": verified.get("quarantine_impact", {}),
         "department_comparison": verified["department_comparison"],
         "salary_band_distribution": verified["salary_band_distribution"],
         "monthly_hiring_trends": monthly,
     }
 
-    reports_dir.mkdir(parents=True, exist_ok=True)
     out_path = reports_dir / "kpis.json"
-    out_path.write_text(json.dumps(kpis_payload, indent=2), encoding="utf-8")
-    return out_path
+    return write_json(out_path, kpis_payload)
 
 
 def render_charts_matplotlib(kpis_path: Path, charts_dir: Path) -> bool:
@@ -58,8 +53,9 @@ def render_charts_matplotlib(kpis_path: Path, charts_dir: Path) -> bool:
     except ImportError:
         return False
 
-    data = json.loads(kpis_path.read_text(encoding="utf-8"))
+    data = load_json(kpis_path)
     charts_dir.mkdir(parents=True, exist_ok=True)
+    as_of = data["data_quality"]["as_of_date"]
 
     # 1. Monthly Hiring Trend
     months = [m["hire_month"] for m in data["monthly_hiring_trends"]]
@@ -67,7 +63,7 @@ def render_charts_matplotlib(kpis_path: Path, charts_dir: Path) -> bool:
     fig, ax = plt.subplots(figsize=(11, 5.5))
     ax.bar(months, hires, color="#2563eb", alpha=0.82, label="Monthly Hires")
     ax.plot(months, hires, color="#d97706", marker="o", linewidth=2, markersize=4, label="Trend")
-    ax.set_title("Monthly Hiring Trend (2024-01 to 2026-12)")
+    ax.set_title(f"Monthly Hiring Trend (through {as_of})")
     ax.set_xlabel("Hire Month (YYYY-MM)")
     ax.set_ylabel("Monthly Hires (Count)")
     step = max(1, len(months) // 8)
@@ -139,25 +135,73 @@ def render_charts_matplotlib(kpis_path: Path, charts_dir: Path) -> bool:
     return True
 
 
-def main() -> None:
-    root = Path(__file__).resolve().parent.parent
-    kpis_path = build_kpis_json(root / "data" / "processed", root / "reports")
-    charts_dir = root / "reports" / "charts"
+def validate_chart_outputs(paths: list[Path], min_bytes: int = 500) -> None:
+    """Confirm every generated chart exists and exceeds minimum byte threshold."""
+    for path in paths:
+        if not path.exists() or path.stat().st_size < min_bytes:
+            raise RuntimeError(f"Chart artifact missing or unexpectedly small: {path}")
 
+
+def _render_png(root: Path, kpis_path: Path, charts_dir: Path) -> list[Path]:
+    expected = [
+        charts_dir / "01_monthly_hiring_trend.png",
+        charts_dir / "02_avg_salary_by_department.png",
+        charts_dir / "03_salary_band_distribution.png",
+        charts_dir / "04_problem_area_dq_and_ties.png",
+    ]
     if render_charts_matplotlib(kpis_path, charts_dir):
-        print(f"Generated {kpis_path} and 4 matplotlib PNG charts in {charts_dir}")
-        return
+        validate_chart_outputs(expected, min_bytes=1024)
+        return expected
 
-    # Fallback on Windows without matplotlib: render crisp PNG charts via PowerShell System.Drawing
     if sys.platform.startswith("win"):
         ps_script = root / "scripts" / "render_charts_windows.ps1"
         subprocess.run(
-            ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(ps_script), "-KpisJsonPath", str(kpis_path), "-OutDir", str(charts_dir)],
+            [
+                "powershell", "-NoProfile", "-ExecutionPolicy", "Bypass",
+                "-File", str(ps_script),
+                "-KpisJsonPath", str(kpis_path),
+                "-OutDir", str(charts_dir),
+            ],
             check=True,
         )
-        print(f"Generated {kpis_path} and 4 PNG charts via System.Drawing in {charts_dir}")
-    else:
-        raise RuntimeError("matplotlib is required on non-Windows platforms to render PNG charts.")
+        validate_chart_outputs(expected, min_bytes=1024)
+        return expected
+
+    raise RuntimeError("matplotlib is required on non-Windows platforms to render PNG charts (use --format svg).")
+
+
+def main() -> None:
+    root = Path(__file__).resolve().parent.parent
+    parser = argparse.ArgumentParser(description="Build reports/kpis.json and render analytical charts.")
+    parser.add_argument("--processed-dir", type=Path, default=root / "data" / "processed")
+    parser.add_argument("--reports-dir", type=Path, default=root / "reports")
+    parser.add_argument("--charts-dir", type=Path, default=root / "reports" / "charts")
+    parser.add_argument(
+        "--format",
+        choices=("auto", "png", "svg", "both"),
+        default="auto",
+        help="Chart output format: png, svg (stdlib), both, or auto (png + fallback svg).",
+    )
+    args = parser.parse_args()
+
+    kpis_path = build_kpis_json(args.processed_dir, args.reports_dir)
+    rendered: list[Path] = []
+
+    if args.format in ("png", "both"):
+        rendered.extend(_render_png(root, kpis_path, args.charts_dir))
+    if args.format in ("svg", "both"):
+        svg_paths = render_charts_svg(kpis_path, args.charts_dir)
+        validate_chart_outputs(svg_paths)
+        rendered.extend(svg_paths)
+    if args.format == "auto":
+        try:
+            rendered.extend(_render_png(root, kpis_path, args.charts_dir))
+        except RuntimeError:
+            svg_paths = render_charts_svg(kpis_path, args.charts_dir)
+            validate_chart_outputs(svg_paths)
+            rendered.extend(svg_paths)
+
+    print(f"Generated {kpis_path} and {len(rendered)} chart(s) in {args.charts_dir}")
 
 
 if __name__ == "__main__":
