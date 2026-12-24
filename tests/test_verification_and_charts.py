@@ -84,6 +84,17 @@ class VerificationAndChartsTests(unittest.TestCase):
                     write_report=False,
                 )
 
+    def test_verify_all_requires_requested_sql_output_directory_and_files(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            missing_dir = Path(td) / "not-created"
+            with self.assertRaisesRegex(VerificationError, "SQL output directory does not exist"):
+                verify_all(PROJECT_ROOT / "data" / "processed", outputs_dir=missing_dir, write_report=False)
+
+            empty_dir = Path(td) / "empty"
+            empty_dir.mkdir()
+            with self.assertRaisesRegex(VerificationError, "Missing required SQL output: q1_department"):
+                verify_all(PROJECT_ROOT / "data" / "processed", outputs_dir=empty_dir, write_report=False)
+
     def test_preview_html_has_no_slice_truncation_and_escapes_script_tags(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             out = Path(td) / "preview.html"

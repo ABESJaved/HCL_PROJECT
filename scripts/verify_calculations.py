@@ -258,7 +258,7 @@ def verify_all(
         # ---------------------------------------------------------------------
         # 5. Optional SQL Outputs CSV Cross-Check
         # ---------------------------------------------------------------------
-        if outputs_dir is not None and outputs_dir.exists():
+        if outputs_dir is not None:
             _verify_exported_sql_outputs(outputs_dir, dept_comparison, len(clean_rows))
 
         # ---------------------------------------------------------------------
@@ -315,25 +315,28 @@ def _verify_exported_sql_outputs(
     expected_headcount: int,
 ) -> None:
     """Cross-check exported SQL CSVs against verified metrics."""
+    if not outputs_dir.is_dir():
+        raise VerificationError(f"SQL output directory does not exist: {outputs_dir}")
     q1_path = outputs_dir / "q1_department_salary_rankings.csv"
-    if q1_path.exists():
-        q1_rows = load_csv_rows(q1_path)
-        _require(len(q1_rows) == len(dept_comparison), "q1 row count disagrees with department_comparison.")
-        for q1_r, expected in zip(q1_rows, dept_comparison):
-            _require(q1_r["department_name"] == expected["department_name"], "q1 department ranking order mismatch.")
-            _require(
-                abs(float(q1_r["avg_base_salary"]) - float(expected["sql_avg_salary"])) <= 0.01,
-                f"q1 avg_base_salary mismatch for {q1_r['department_name']}",
-            )
+    q1_rows = load_csv_rows(q1_path) if q1_path.is_file() else []
+    _require(q1_path.is_file(), f"Missing required SQL output: {q1_path.name}")
+    _require(len(q1_rows) == len(dept_comparison), "q1 row count disagrees with department_comparison.")
+    for q1_r, expected in zip(q1_rows, dept_comparison):
+        _require(q1_r["department_name"] == expected["department_name"], "q1 department ranking order mismatch.")
+        _require(
+            abs(float(q1_r["avg_base_salary"]) - float(expected["sql_avg_salary"])) <= 0.01,
+            f"q1 avg_base_salary mismatch for {q1_r['department_name']}",
+        )
 
     q2_path = outputs_dir / "q2_employee_ranks_and_ties.csv"
-    if q2_path.exists():
-        _require(len(load_csv_rows(q2_path)) == expected_headcount, "q2 row count disagrees with active headcount.")
+    _require(q2_path.is_file(), f"Missing required SQL output: {q2_path.name}")
+    _require(len(load_csv_rows(q2_path)) == expected_headcount, "q2 row count disagrees with active headcount.")
 
     q4_path = outputs_dir / "q4_monthly_hiring_mom_lag.csv"
-    if q4_path.exists():
-        q4_rows = load_csv_rows(q4_path)
-        _require(int(q4_rows[-1]["cumulative_hires"]) == expected_headcount, "q4 final cumulative_hires mismatch.")
+    _require(q4_path.is_file(), f"Missing required SQL output: {q4_path.name}")
+    q4_rows = load_csv_rows(q4_path)
+    _require(bool(q4_rows), "q4 SQL output is empty.")
+    _require(int(q4_rows[-1]["cumulative_hires"]) == expected_headcount, "q4 final cumulative_hires mismatch.")
 
 
 def main() -> None:
