@@ -15,12 +15,12 @@ End-to-end HR & Education compensation and hiring analytics project featuring **
 | **P5** | Data Dictionary (Markdown & Excel-ready CSV) | [`docs/02_data_dictionary.md`](docs/02_data_dictionary.md) / [`docs/data_dictionary.csv`](docs/data_dictionary.csv) | Complete |
 | **P6** | Python & Pandas Cleaning + `data_quality_log.csv` + Quarantine | [`scripts/clean_hr_data.py`](scripts/clean_hr_data.py) / [`scripts/clean_hr_data_pandas.py`](scripts/clean_hr_data_pandas.py) | Complete |
 | **P7** | Star-Schema DDL (SQLite & Oracle) + draw.io ER Guide | [`sql/schema_sqlite.sql`](sql/schema_sqlite.sql) / [`docs/02_star_schema_diagram.md`](docs/02_star_schema_diagram.md) | Complete |
-| **P8** | SQLite Loader & 7 Business-Question SQL Queries (`RANK`, `DENSE_RANK`, `LAG`, `CASE`) | [`scripts/run_sqlite_pipeline.py`](scripts/run_sqlite_pipeline.py) / [`sql/queries_sqlite.sql`](sql/queries_sqlite.sql) | Complete (`reports/sql_outputs/*.csv`) |
-| **P9** | KPIs (`reports/kpis.json`) & 4 Titled PNG Charts | [`scripts/generate_analysis_and_charts.py`](scripts/generate_analysis_and_charts.py) / [`reports/charts/`](reports/charts/01_monthly_hiring_trend.png) | Complete |
+| **P8** | SQLite Loader, Views & 10 Business-Question SQL Queries (`RANK`, `DENSE_RANK`, `LAG`, `CASE`) | [`scripts/run_sqlite_pipeline.py`](scripts/run_sqlite_pipeline.py) / [`sql/queries_sqlite.sql`](sql/queries_sqlite.sql) / [`sql/views_sqlite.sql`](sql/views_sqlite.sql) | Complete (`reports/sql_outputs/*.csv`) |
+| **P9** | KPIs (`reports/kpis.json`) & 4 Titled Charts (PNG + SVG) | [`scripts/generate_analysis_and_charts.py`](scripts/generate_analysis_and_charts.py) / [`scripts/render_charts_svg.py`](scripts/render_charts_svg.py) | Complete |
 | **P10** | Google Colab-Ready Jupyter Notebook (Markdown before every code cell) | [`notebooks/01_hr_salary_cleaning_and_eda.ipynb`](notebooks/01_hr_salary_cleaning_and_eda.ipynb) | Complete |
-| **P11** | Streamlit Interactive Dashboard (`app/streamlit_app.py`) | [`app/streamlit_app.py`](app/streamlit_app.py) | Complete |
+| **P11** | Streamlit Interactive Dashboard (`app/streamlit_app.py` + `app/dashboard_logic.py`) | [`app/streamlit_app.py`](app/streamlit_app.py) | Complete |
 | **P12–P13** | Power BI Model, DAX (with 1-line explanations), 3-Page + Drill-Through Guide & Preview | [`powerbi/POWER_BI_DASHBOARD_GUIDE.md`](powerbi/POWER_BI_DASHBOARD_GUIDE.md) / [`powerbi/dashboard_preview.html`](powerbi/dashboard_preview.html) | Complete |
-| **QA & Reports** | Data-Quality Report, Insights Summary, Demo Script & Unit Tests | [`docs/03_data_quality_report.md`](docs/03_data_quality_report.md) / [`tests/test_pipeline.py`](tests/test_pipeline.py) | Passing (`9/9`) |
+| **QA & Reports** | Data-Quality Report, Insights Summary, Demo Script, CI & Automated Test Suite | [`docs/03_data_quality_report.md`](docs/03_data_quality_report.md) / [`tests/`](tests/test_pipeline.py) | Passing |
 
 ---
 
@@ -45,22 +45,29 @@ End-to-end HR & Education compensation and hiring analytics project featuring **
 ## Quickstart
 
 ```powershell
+# Recommended: Run the full zero-dependency pipeline in one command
+python scripts/run_pipeline.py --as-of-date 2026-12-15
+
+# Or run individual stages:
 # 1. Clean raw data & export Star Schema CSVs + data_quality_log.csv
 python scripts/clean_hr_data.py --as-of-date 2026-12-15
 
-# 2. Build SQLite Star Schema DB & export all 7 analytical SQL queries to CSV
+# 2. Build SQLite Star Schema DB, apply views & export all 10 analytical SQL queries
 python scripts/run_sqlite_pipeline.py
 
 # 3. Verify SQL RANK / DENSE_RANK & averages against manual calculations
 python scripts/verify_calculations.py
 
-# 4. Compute reports/kpis.json and render 4 PNG charts
-python scripts/generate_analysis_and_charts.py
+# 4. Compute reports/kpis.json and render 4 charts (--format png, svg, or both)
+python scripts/generate_analysis_and_charts.py --format svg
 
-# 5. Run automated unit test suite
+# 5. Verify documentation metrics match generated artifacts
+python scripts/check_docs_sync.py
+
+# 6. Run automated unit, contract, and reproducibility test suite
 python -m unittest discover -s tests -v
 
-# 6. Optional: launch Streamlit dashboard (requires streamlit, pandas)
+# 7. Optional: launch Streamlit dashboard (requires streamlit, pandas)
 pip install -r requirements.txt
 streamlit run app/streamlit_app.py
 ```
