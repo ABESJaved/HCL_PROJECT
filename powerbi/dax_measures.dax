@@ -132,3 +132,18 @@ MoM Hires Variance =
 
 Avg New Hire Base Salary =
 AVERAGE(fact_employee_compensation[base_salary])
+
+Bonus % of Base Payroll =
+DIVIDE(
+    [Total Bonus Pool],
+    [Total Base Payroll],
+    0
+)
+
+Tie Divergence Rows =
+COUNTROWS(
+    FILTER(
+        fact_employee_compensation,
+        [Employee Salary Rank in Dept] <> [Employee Salary Dense Rank in Dept]
+    )
+)
