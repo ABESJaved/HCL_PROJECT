@@ -12,6 +12,7 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
+from csv_safety import spreadsheet_safe_cell
 from dashboard_logic import (
     JOB_LEVEL_ORDER,
     compute_department_rankings,
@@ -157,9 +158,13 @@ st.line_chart(monthly_hires.set_index("hire_year_month")["size"])
 # -----------------------------------------------------------------------------
 # Export, RANK vs DENSE_RANK Table & Data Quality Log Expander
 # -----------------------------------------------------------------------------
+download_df = filtered.copy()
+for column in download_df.select_dtypes(include=["object", "string"]).columns:
+    download_df[column] = download_df[column].map(spreadsheet_safe_cell)
+
 st.download_button(
     label="Download Filtered Data (CSV)",
-    data=filtered.to_csv(index=False).encode("utf-8"),
+    data=download_df.to_csv(index=False).encode("utf-8"),
     file_name="hr_salaries_filtered.csv",
     mime="text/csv",
 )
