@@ -10,13 +10,34 @@ edge cases required for validation:
 
 from __future__ import annotations
 
-import csv
+import argparse
+import logging
 import random
+from dataclasses import dataclass
 from datetime import date, timedelta
 from pathlib import Path
 
-AS_OF_DATE = date(2026, 12, 15)
+from hr_config import DEFAULT_AS_OF_DATE, REQUIRED_RAW_COLUMNS
+from io_utils import write_csv_rows
+
+logger = logging.getLogger(__name__)
+
+AS_OF_DATE = DEFAULT_AS_OF_DATE
 SEED = 42
+
+
+@dataclass(frozen=True)
+class GenerationSummary:
+    """Metadata describing a synthetic dataset generation run."""
+
+    output_path: str
+    seed: int
+    as_of_date: str
+    total_rows: int
+    base_employee_count: int
+    exact_duplicates_injected: int
+    conflicting_duplicates_injected: int
+    future_hires_injected: int
 
 DEPARTMENTS = [
     {
@@ -105,14 +126,32 @@ def _random_hire_date(rng: random.Random, start: date, end: date) -> date:
     return start + timedelta(days=rng.randint(0, span))
 
 
-def build_raw_dataset(output_path: Path) -> int:
+def build_raw_dataset(
+    output_path: Path,
+    seed: int = SEED,
+    as_of_date: date = AS_OF_DATE,
+) -> int:
     """Build and write the raw HR & Education salary CSV file."""
-    rng = random.Random(SEED)
+    return generate_dataset_with_summary(output_path, seed=seed, as_of_date=as_of_date).total_rows
+
+
+def generate_dataset_with_summary(
+    output_path: Path,
+    seed: int = SEED,
+    as_of_date: date = AS_OF_DATE,
+) -> GenerationSummary:
+    """Build and write the raw HR CSV and return a structured generation summary."""
+    start_date = date(2024, 1, 5)
+    if as_of_date < start_date:
+        raise ValueError(f"as_of_date ({as_of_date}) must be on or after {start_date}")
+
+    rng = random.Random(seed)
     rows: list[dict[str, str]] = []
 
     emp_num = 1001
     # 200 valid base employees distributed across 6 departments (~33-34 per dept)
     dept_counts = [36, 34, 32, 36, 32, 30]
+    base_employee_count = sum(dept_counts)
 
     for dept, count in zip(DEPARTMENTS, dept_counts):
         for i in range(count):
@@ -125,7 +164,7 @@ def build_raw_dataset(output_path: Path) -> int:
             # Round salary to nearest $500 so organic + intentional ties appear cleanly
             base_salary = rng.randrange(sal_min, sal_max + 1, 500)
             bonus = rng.randrange(1000, 12000, 500) if job_level in ("Senior", "Lead", "Director") else rng.randrange(0, 4500, 500)
-            hire_dt = _random_hire_date(rng, date(2024, 1, 5), AS_OF_DATE)
+            hire_dt = _random_hire_date(rng, start_date, as_of_date)
 
             edu = rng.choice(EDUCATION_LEVELS)
             if dept["name"] == "Academic Instruction" and job_level in ("Senior", "Lead", "Director"):
@@ -232,31 +271,45 @@ def build_raw_dataset(output_path: Path) -> int:
     # Shuffle deterministically so duplicates and future hires are interleaved realistically
     rng.shuffle(rows)
 
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    fieldnames = [
-        "employee_id",
-        "full_name",
-        "department_name",
-        "job_title",
-        "job_level",
-        "education_level",
-        "employment_type",
-        "location",
-        "hire_date",
-        "base_salary",
-        "bonus",
-        "record_updated_at",
-    ]
-    with output_path.open("w", newline="", encoding="utf-8") as fh:
-        writer = csv.DictWriter(fh, fieldnames=fieldnames)
-        writer.writeheader()
-        writer.writerows(rows)
+    total_written = write_csv_rows(output_path, rows, REQUIRED_RAW_COLUMNS)
+    logger.info("Generated %d raw HR records at %s (seed=%d)", total_written, output_path, seed)
+    return GenerationSummary(
+        output_path=str(output_path),
+        seed=seed,
+        as_of_date=as_of_date.isoformat(),
+        total_rows=total_written,
+        base_employee_count=base_employee_count,
+        exact_duplicates_injected=len(exact_dup_ids),
+        conflicting_duplicates_injected=len(conflict_dup_ids),
+        future_hires_injected=len(future_hires),
+    )
 
-    return len(rows)
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Generate reproducible synthetic HR & Education salary dataset.")
+    project_root = Path(__file__).resolve().parent.parent
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=project_root / "data" / "raw" / "hr_education_salaries_raw.csv",
+        help="Destination path for the generated raw CSV.",
+    )
+    parser.add_argument("--seed", type=int, default=SEED, help="Random seed for deterministic output.")
+    parser.add_argument(
+        "--as-of-date",
+        default=AS_OF_DATE.isoformat(),
+        help="Reference cutoff date YYYY-MM-DD for historical hires.",
+    )
+    args = parser.parse_args()
+
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
+    summary = generate_dataset_with_summary(
+        output_path=args.output,
+        seed=args.seed,
+        as_of_date=date.fromisoformat(args.as_of_date),
+    )
+    print(f"Generated {summary.total_rows} raw HR records at {summary.output_path} (seed={summary.seed})")
 
 
 if __name__ == "__main__":
-    project_root = Path(__file__).resolve().parent.parent
-    raw_file = project_root / "data" / "raw" / "hr_education_salaries_raw.csv"
-    total = build_raw_dataset(raw_file)
-    print(f"Generated {total} raw HR records at {raw_file}")
+    main()
