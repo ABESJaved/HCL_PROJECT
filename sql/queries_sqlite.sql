@@ -70,9 +70,26 @@ GROUP BY d.department_name, sb.band_sort_order, sb.salary_band_label
 ORDER BY d.department_name, sb.band_sort_order;
 
 -- QUERY: q4_monthly_hiring_mom_lag.csv
--- Q4: How do monthly hires trend over time with month-over-month (LAG) changes?
--- Oracle diff: Replace dt.year_month with TO_CHAR(TRUNC(f.hire_date, 'MM'), 'YYYY-MM') if querying without dim_date.
-WITH monthly AS (
+-- Q4: How do monthly hires trend over time with continuous-month MoM (LAG) changes?
+-- Note: Generates a continuous month spine (min..max hire month) so zero-hire months
+--       such as 2026-09 are preserved and LAG() compares strictly consecutive months.
+-- Oracle diff: Replace WITH RECURSIVE spine with CONNECT BY LEVEL or a pre-populated calendar dim.
+WITH RECURSIVE bounds AS (
+    SELECT
+        MIN(dt.year_month) AS min_ym,
+        MAX(dt.year_month) AS max_ym
+    FROM fact_employee_compensation f
+    JOIN dim_date dt
+      ON f.hire_date_key = dt.date_key
+),
+month_spine(hire_month) AS (
+    SELECT min_ym || '-01' FROM bounds
+    UNION ALL
+    SELECT date(hire_month, '+1 month')
+    FROM month_spine, bounds
+    WHERE strftime('%Y-%m', date(hire_month, '+1 month')) <= bounds.max_ym
+),
+actual_monthly AS (
     SELECT
         dt.year_month AS hire_month,
         COUNT(*) AS monthly_hires,
@@ -81,6 +98,15 @@ WITH monthly AS (
     JOIN dim_date dt
       ON f.hire_date_key = dt.date_key
     GROUP BY dt.year_month
+),
+monthly AS (
+    SELECT
+        strftime('%Y-%m', ms.hire_month) AS hire_month,
+        COALESCE(am.monthly_hires, 0) AS monthly_hires,
+        am.avg_hire_salary
+    FROM month_spine ms
+    LEFT JOIN actual_monthly am
+      ON strftime('%Y-%m', ms.hire_month) = am.hire_month
 )
 SELECT
     hire_month,
@@ -88,7 +114,7 @@ SELECT
     LAG(monthly_hires, 1, 0) OVER (ORDER BY hire_month) AS prev_month_hires,
     monthly_hires - LAG(monthly_hires, 1, 0) OVER (ORDER BY hire_month) AS mom_hire_delta,
     SUM(monthly_hires) OVER (ORDER BY hire_month) AS cumulative_hires,
-    avg_hire_salary
+    COALESCE(avg_hire_salary, 0.0) AS avg_hire_salary
 FROM monthly
 ORDER BY hire_month;
 
@@ -150,3 +176,58 @@ SELECT
     avg_hire_salary
 FROM dept_yr
 ORDER BY department_name, hire_year;
+
+-- QUERY: q8_location_salary_summary.csv
+-- Q8: How do headcount, base salary, and bonus compare across campuses and Remote work?
+SELECT
+    f.location,
+    COUNT(*) AS headcount,
+    ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 2) AS pct_of_workforce,
+    ROUND(AVG(f.base_salary), 2) AS avg_base_salary,
+    MIN(f.base_salary) AS min_base_salary,
+    MAX(f.base_salary) AS max_base_salary,
+    ROUND(AVG(f.bonus), 2) AS avg_bonus,
+    ROUND(100.0 * SUM(f.bonus) / SUM(f.base_salary), 2) AS bonus_pct_of_base
+FROM fact_employee_compensation f
+GROUP BY f.location
+ORDER BY avg_base_salary DESC, f.location;
+
+-- QUERY: q9_job_level_progression.csv
+-- Q9: What is the salary progression from Junior to Director within each department?
+SELECT
+    d.department_name,
+    f.job_level,
+    CASE f.job_level
+        WHEN 'Junior' THEN 1
+        WHEN 'Mid' THEN 2
+        WHEN 'Senior' THEN 3
+        WHEN 'Lead' THEN 4
+        WHEN 'Director' THEN 5
+        ELSE 99
+    END AS level_order,
+    COUNT(*) AS headcount,
+    ROUND(AVG(f.base_salary), 2) AS avg_base_salary,
+    MIN(f.base_salary) AS min_base_salary,
+    MAX(f.base_salary) AS max_base_salary,
+    ROUND(AVG(f.total_compensation), 2) AS avg_total_comp
+FROM fact_employee_compensation f
+JOIN dim_department d
+  ON f.department_key = d.department_key
+GROUP BY d.department_name, f.job_level, level_order
+ORDER BY d.department_name, level_order;
+
+-- QUERY: q10_bonus_compensation_ratio.csv
+-- Q10: How does bonus payout share (% of base salary) vary by department and job level?
+SELECT
+    d.department_name,
+    f.job_level,
+    COUNT(*) AS headcount,
+    SUM(f.base_salary) AS total_base_payroll,
+    SUM(f.bonus) AS total_bonus_pool,
+    ROUND(100.0 * SUM(f.bonus) / SUM(f.base_salary), 2) AS bonus_pct_of_base,
+    ROUND(AVG(f.total_compensation), 2) AS avg_total_comp
+FROM fact_employee_compensation f
+JOIN dim_department d
+  ON f.department_key = d.department_key
+GROUP BY d.department_name, f.job_level
+ORDER BY bonus_pct_of_base DESC, d.department_name, f.job_level;
